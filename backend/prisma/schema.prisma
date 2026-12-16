@@ -1,0 +1,579 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum AuthRole {
+  ADMIN
+  STAFF
+  STUDENT
+}
+
+enum EmployeeRole {
+  TEACHER
+  ACCOUNTANT
+  LIBRARIAN
+  CLERK
+  SUPPORT_STAFF
+  OTHER
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  ON_LEAVE
+  HOLIDAY
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PayrollStatus {
+  DRAFT
+  GENERATED
+  PAID
+}
+
+enum FeeStatus {
+  PENDING
+  PARTIAL
+  PAID
+  UNDER_REVIEW
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+// ============================================================================
+// CORE AUTH & SECURITY
+// ============================================================================
+
+model Admin {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  role         AuthRole @default(ADMIN)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  reviewedCorrections  AttendanceCorrection[] @relation("AdminReviewedCorrections")
+  reviewedStaffLeaves  StaffLeave[]           @relation("AdminReviewedStaffLeaves")
+  createdNotifications Notification[]         @relation("AdminCreatedNotifications")
+  verifiedFeePayments  FeePayment[]           @relation("AdminVerifiedFeePayments")
+
+  @@index([isActive])
+}
+
+model RefreshToken {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  userId     String
+  userRole   AuthRole
+  deviceInfo String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([userId, userRole])
+  @@index([expiresAt])
+}
+
+model PasswordOtp {
+  id         String    @id @default(cuid())
+  identifier String
+  userRole   AuthRole
+  otpHash    String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([identifier, userRole])
+  @@index([expiresAt])
+}
+
+model DeviceToken {
+  id        String   @id @default(cuid())
+  userId    String
+  userRole  AuthRole
+  fcmToken  String   @unique
+  platform  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, userRole])
+}
+
+// ============================================================================
+// ADMIN MASTER SETUP
+// ============================================================================
+
+model SchoolProfile {
+  id            String   @id @default(cuid())
+  schoolName    String
+  schoolCode    String?  @unique
+  address       String?
+  city          String?
+  state         String?
+  pincode       String?
+  phone         String?
+  email         String?
+  website       String?
+  principalName String?
+  logoKey       String?
+  academicYear  String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Department {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  code        String     @unique
+  headName    String?
+  description String?
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  employees Employee[]
+
+  @@index([isActive])
+}
+
+model NumberSeries {
+  id            String   @id @default(cuid())
+  moduleName    String   @unique
+  prefix        String
+  currentNumber Int      @default(0)
+  paddingLength Int      @default(4)
+  suffix        String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Holiday {
+  id          String   @id @default(cuid())
+  title       String
+  date        DateTime @db.Date
+  type        String
+  description String?
+  isOptional  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([date])
+}
+
+// ============================================================================
+// EMPLOYEES, STAFF PORTAL, ATTENDANCE, LEAVE & PAYROLL
+// ============================================================================
+
+model Employee {
+  id               String       @id @default(cuid())
+  staffId          String       @unique
+  firstName        String
+  lastName         String
+  email            String       @unique
+  phone            String?
+  passwordHash     String
+  authRole         AuthRole     @default(STAFF)
+  employeeRole     EmployeeRole @default(TEACHER)
+  departmentId     String
+  designation      String?
+  dateOfJoining    DateTime     @db.Date
+  gender           String?
+  dateOfBirth      DateTime?    @db.Date
+  address          String?
+  emergencyContact String?
+  bankName         String?
+  bankAccountNo    String?
+  ifscCode         String?
+  panNumber        String?
+  baseSalary       Decimal      @db.Decimal(12, 2)
+  hra              Decimal      @default(0) @db.Decimal(12, 2)
+  allowances       Decimal      @default(0) @db.Decimal(12, 2)
+  pfDeduction      Decimal      @default(0) @db.Decimal(12, 2)
+  taxDeduction     Decimal      @default(0) @db.Decimal(12, 2)
+  isVerified       Boolean      @default(false)
+  isActive         Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  department            Department             @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  attendances           StaffAttendance[]
+  attendanceCorrections AttendanceCorrection[]
+  leaves                StaffLeave[]
+  payrolls              Payroll[]
+  documents             StaffDocument[]
+
+  @@index([departmentId])
+  @@index([employeeRole])
+  @@index([isActive])
+}
+
+model StaffAttendance {
+  id           String           @id @default(cuid())
+  employeeId   String
+  date         DateTime         @db.Date
+  punchInTime  DateTime?
+  punchOutTime DateTime?
+  status       AttendanceStatus @default(PRESENT)
+  workHours    Decimal?         @db.Decimal(5, 2)
+  punchInLat   Float?
+  punchInLng   Float?
+  punchOutLat  Float?
+  punchOutLng  Float?
+  remarks      String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, date])
+  @@index([date])
+  @@index([status])
+}
+
+model AttendanceCorrection {
+  id                String         @id @default(cuid())
+  employeeId        String
+  attendanceDate    DateTime       @db.Date
+  requestedPunchIn  DateTime?
+  requestedPunchOut DateTime?
+  reason            String
+  status            ApprovalStatus @default(PENDING)
+  reviewedByAdminId String?
+  adminRemarks      String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  employee        Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  reviewedByAdmin Admin?   @relation("AdminReviewedCorrections", fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([employeeId, attendanceDate])
+  @@index([status])
+  @@index([reviewedByAdminId])
+}
+
+model StaffLeave {
+  id                String         @id @default(cuid())
+  employeeId        String
+  leaveType         String
+  fromDate          DateTime       @db.Date
+  toDate            DateTime       @db.Date
+  totalDays         Float
+  reason            String
+  status            ApprovalStatus @default(PENDING)
+  reviewedByAdminId String?
+  adminRemarks      String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  employee        Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  reviewedByAdmin Admin?   @relation("AdminReviewedStaffLeaves", fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([employeeId])
+  @@index([status])
+  @@index([fromDate, toDate])
+  @@index([reviewedByAdminId])
+}
+
+model Payroll {
+  id              String        @id @default(cuid())
+  employeeId      String
+  month           Int
+  year            Int
+  workingDays     Int
+  presentDays     Float
+  leaveDays       Float
+  absentDays      Float
+  basicSalary     Decimal       @db.Decimal(12, 2)
+  hra             Decimal       @default(0) @db.Decimal(12, 2)
+  allowances      Decimal       @default(0) @db.Decimal(12, 2)
+  grossSalary     Decimal       @db.Decimal(12, 2)
+  pfDeduction     Decimal       @default(0) @db.Decimal(12, 2)
+  taxDeduction    Decimal       @default(0) @db.Decimal(12, 2)
+  otherDeductions Decimal       @default(0) @db.Decimal(12, 2)
+  netSalary       Decimal       @db.Decimal(12, 2)
+  status          PayrollStatus @default(DRAFT)
+  paidAt          DateTime?
+  payslipNumber   String        @unique
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, month, year])
+  @@index([year, month])
+  @@index([status])
+}
+
+model StaffDocument {
+  id               String   @id @default(cuid())
+  employeeId       String
+  title            String
+  documentType     String
+  storageKey       String
+  originalFileName String
+  mimeType         String
+  fileSize         Int
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([employeeId])
+}
+
+// ============================================================================
+// STUDENTS, ACADEMICS, FEES & PAYMENTS
+// ============================================================================
+
+model Student {
+  id            String    @id @default(cuid())
+  studentCode   String    @unique
+  rollNumber    String    @unique
+  firstName     String
+  lastName      String
+  email         String    @unique
+  phone         String?
+  passwordHash  String
+  authRole      AuthRole  @default(STUDENT)
+  className     String
+  section       String
+  academicYear  String
+  guardianName  String?
+  guardianPhone String?
+  dateOfBirth   DateTime? @db.Date
+  gender        String?
+  address       String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  attendances StudentAttendance[]
+  examResults ExamResult[]
+  leaves      StudentLeave[]
+  feeRecords  FeeRecord[]
+  feePayments FeePayment[]
+
+  @@index([className, section])
+  @@index([academicYear])
+  @@index([isActive])
+}
+
+model StudentAttendance {
+  id        String           @id @default(cuid())
+  studentId String
+  date      DateTime         @db.Date
+  status    AttendanceStatus
+  remarks   String?
+  markedBy  String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, date])
+  @@index([date])
+  @@index([status])
+}
+
+model Timetable {
+  id           String   @id @default(cuid())
+  className    String
+  section      String
+  dayOfWeek    String
+  periodNumber Int
+  startTime    String
+  endTime      String
+  subject      String
+  teacherName  String?
+  roomNumber   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([className, section, dayOfWeek, periodNumber])
+  @@index([className, section])
+}
+
+model ExamSchedule {
+  id         String   @id @default(cuid())
+  examName   String
+  className  String
+  section    String
+  subject    String
+  examDate   DateTime @db.Date
+  startTime  String
+  endTime    String
+  maxMarks   Float
+  roomNumber String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  results ExamResult[]
+
+  @@index([className, section, examDate])
+  @@index([examName])
+}
+
+model ExamResult {
+  id             String   @id @default(cuid())
+  studentId      String
+  examScheduleId String
+  marksObtained  Float
+  maxMarks       Float
+  grade          String?
+  remarks        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  student      Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  examSchedule ExamSchedule @relation(fields: [examScheduleId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, examScheduleId])
+  @@index([examScheduleId])
+}
+
+model StudentLeave {
+  id           String         @id @default(cuid())
+  studentId    String
+  fromDate     DateTime       @db.Date
+  toDate       DateTime       @db.Date
+  reason       String
+  status       ApprovalStatus @default(PENDING)
+  adminRemarks String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([status])
+  @@index([fromDate, toDate])
+}
+
+model Notification {
+  id               String    @id @default(cuid())
+  title            String
+  message          String
+  targetRole       AuthRole?
+  targetClass      String?
+  isGlobal         Boolean   @default(false)
+  createdByAdminId String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  createdByAdmin Admin? @relation("AdminCreatedNotifications", fields: [createdByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([targetRole, targetClass])
+  @@index([isGlobal])
+  @@index([createdByAdminId])
+}
+
+model PaymentConfig {
+  id                String   @id @default(cuid())
+  gatewayName       String
+  upiId             String?
+  accountHolderName String?
+  bankName          String?
+  accountNumber     String?
+  ifscCode          String?
+  qrImageKey        String?
+  instructions      String?
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model FeeRecord {
+  id           String    @id @default(cuid())
+  studentId    String
+  feeTitle     String
+  academicYear String
+  dueDate      DateTime  @db.Date
+  totalAmount  Decimal   @db.Decimal(12, 2)
+  paidAmount   Decimal   @default(0) @db.Decimal(12, 2)
+  status       FeeStatus @default(PENDING)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  student  Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  payments FeePayment[]
+
+  @@index([studentId])
+  @@index([status])
+  @@index([dueDate])
+}
+
+model FeePayment {
+  id                String         @id @default(cuid())
+  feeRecordId       String
+  studentId         String
+  amount            Decimal        @db.Decimal(12, 2)
+  paymentMethod     String
+  transactionRef    String?
+  receiptNumber     String         @unique
+  proofImageKey     String?
+  status            ApprovalStatus @default(PENDING)
+  paidAt            DateTime       @default(now())
+  verifiedByAdminId String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  feeRecord       FeeRecord @relation(fields: [feeRecordId], references: [id], onDelete: Cascade)
+  student         Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  verifiedByAdmin Admin?    @relation("AdminVerifiedFeePayments", fields: [verifiedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([feeRecordId])
+  @@index([studentId])
+  @@index([status])
+  @@index([verifiedByAdminId])
+}
+
+// ============================================================================
+// SUPPORT TICKETS (SHARED FOR STAFF & STUDENTS)
+// ============================================================================
+
+model SupportTicket {
+  id           String       @id @default(cuid())
+  ticketNumber String       @unique
+  raisedById   String
+  raisedByRole AuthRole
+  subject      String
+  category     String
+  message      String
+  status       TicketStatus @default(OPEN)
+  adminReply   String?
+  resolvedAt   DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([raisedById, raisedByRole])
+  @@index([status])
+}
