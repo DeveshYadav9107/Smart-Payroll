@@ -6,3 +6,15 @@ npm-debug.log*
 coverage/
 dist/
 .DS_Store
+
+# Environment secrets (kabhi push nahi honge)
+.env
+.env.*
+!.env.example
+
+# Dependencies & Build folders
+node_modules/
+dist/
+build/
+.DS_Store
+*.log

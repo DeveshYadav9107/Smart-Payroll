@@ -1,11 +1,17 @@
+import './config/env.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import hpp from 'hpp';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
-import healthRoutes from './modules/health/health.routes.js';
+import { generalApiLimiter } from './middlewares/rateLimit.middleware.js';
 import { notFoundHandler, errorHandler } from './middlewares/error.middleware.js';
+import healthRoutes from './modules/health/health.routes.js';
+import authRoutes from './modules/auth/auth.routes.js';
+import systemRoutes from './modules/system/system.routes.js';
+import adminRoutes from './modules/admin/admin.routes.js';
+import staffRoutes from './modules/staff/staff.routes.js';
+import studentRoutes from './modules/student/student.routes.js';
 
 const app = express();
 
@@ -33,26 +39,18 @@ app.use(
   })
 );
 
-const apiRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 300,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: 'Too many requests, please try again later.',
-    data: null,
-    errors: null,
-  },
-});
-
-app.use('/api', apiRateLimiter);
+app.use('/api/v1', generalApiLimiter);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(cookieParser());
 
 // API v1 routes
 app.use('/api/v1/health', healthRoutes);
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/system', systemRoutes);
+app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/staff', staffRoutes);
+app.use('/api/v1/student', studentRoutes);
 
 // Fallback & central error handler
 app.use(notFoundHandler);

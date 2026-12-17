@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { sendError } from '../utils/apiResponse.js';
 
 export class AppError extends Error {
@@ -16,9 +17,9 @@ export function notFoundHandler(req, res) {
   });
 }
 
-export function errorHandler(err, req, res, _next) {
+export function errorHandler(err, _req, res, _next) {
   if (err?.name === 'ZodError') {
-    const formatted = err.errors.map((issue) => ({
+    const formatted = (err.issues || err.errors || []).map((issue) => ({
       field: issue.path.join('.'),
       message: issue.message,
     }));
@@ -29,10 +30,56 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === 'P2002') {
+      const target = Array.isArray(err.meta?.target)
+        ? err.meta.target.join(', ')
+        : 'record';
+      return sendError(res, {
+        statusCode: 409,
+        message: `Duplicate value already exists for ${target}.`,
+        errors: [{ field: target, message: 'Already exists' }],
+      });
+    }
+    if (err.code === 'P2025') {
+      return sendError(res, {
+        statusCode: 404,
+        message: 'Requested record was not found.',
+      });
+    }
+    if (err.code === 'P2003') {
+      return sendError(res, {
+        statusCode: 400,
+        message: 'Invalid reference: related record does not exist.',
+      });
+    }
+  }
+
+  if (
+    err?.name === 'JsonWebTokenError' ||
+    err?.name === 'TokenExpiredError' ||
+    err?.name === 'NotBeforeError'
+  ) {
+    return sendError(res, {
+      statusCode: 401,
+      message:
+        err.name === 'TokenExpiredError'
+          ? 'Token has expired.'
+          : 'Invalid authentication token.',
+    });
+  }
+
   if (err?.name === 'MulterError') {
     return sendError(res, {
       statusCode: 400,
       message: `File upload error: ${err.message}`,
+    });
+  }
+
+  if (err?.message === 'CORS origin not allowed') {
+    return sendError(res, {
+      statusCode: 403,
+      message: 'Origin not allowed by CORS policy.',
     });
   }
 
