@@ -1,6 +1,7 @@
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../middlewares/error.middleware.js';
 import { hashPassword } from '../../utils/hash.js';
+import { assertIdentifiersGloballyUnique } from '../../utils/identifierCheck.js';
 import { generateNextNumber } from '../../utils/numberSeries.js';
 import { enumerateUtcDates, toUtcDateOnly } from '../../utils/date.js';
 
@@ -117,6 +118,12 @@ export async function createStudent(payload) {
 
     const resolvedRollNumber = rollNumber || resolvedStudentCode;
 
+    await assertIdentifiersGloballyUnique(tx, [
+      rest.email,
+      resolvedStudentCode,
+      resolvedRollNumber,
+    ]);
+
     return tx.student.create({
       data: {
         ...rest,
@@ -138,6 +145,12 @@ export async function updateStudent(id, payload) {
   }
 
   const { studentCode, rollNumber, ...rest } = payload;
+
+  await assertIdentifiersGloballyUnique(
+    prisma,
+    [rest.email, studentCode, rollNumber].filter(Boolean),
+    { excludeRole: 'STUDENT', excludeId: id }
+  );
 
   return prisma.student.update({
     where: { id },

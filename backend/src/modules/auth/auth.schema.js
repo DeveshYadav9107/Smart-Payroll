@@ -21,6 +21,16 @@ function normalizeIdentifierInput(input) {
   };
 }
 
+export const unifiedLoginSchema = z.object({
+  identifier: z
+    .string({ required_error: 'User ID is required' })
+    .trim()
+    .min(1, 'User ID is required'),
+  password: z
+    .string({ required_error: 'Password is required' })
+    .min(1, 'Password is required'),
+});
+
 export const adminLoginSchema = z.object({
   email: z.string({ required_error: 'Email is required' }).trim().email('Invalid email address').toLowerCase(),
   password: z.string({ required_error: 'Password is required' }).min(1, 'Password is required'),

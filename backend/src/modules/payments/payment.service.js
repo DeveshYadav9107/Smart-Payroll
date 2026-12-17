@@ -7,6 +7,7 @@ import {
 } from '../../config/storage.js';
 import { AppError } from '../../middlewares/error.middleware.js';
 import { roundMoney, toUtcDateOnly } from '../../utils/date.js';
+import { applyActiveScholarshipsToFee } from '../../utils/feeScholarship.js';
 
 const QR_MIME_TO_EXT = {
   'image/png': 'png',
@@ -27,9 +28,15 @@ export async function signOptionalObjectUrl(key, expiresInSeconds = 300) {
 export function serializeFeeRecord(record) {
   if (!record) return null;
   const totalAmount = roundMoney(record.totalAmount);
+  const originalAmount = roundMoney(record.originalAmount ?? totalAmount);
+  const scholarshipDiscount = roundMoney(record.scholarshipDiscount || 0);
   const paidAmount = roundMoney(record.paidAmount);
   return {
     ...record,
+    feeCategory: record.feeCategory || 'TUITION',
+    originalAmount,
+    scholarshipDiscount,
+    scholarshipLabel: record.scholarshipLabel || null,
     totalAmount,
     paidAmount,
     pendingAmount: Math.max(0, roundMoney(totalAmount - paidAmount)),
@@ -142,11 +149,13 @@ export async function listAdminFeeRecords({
   className,
   section,
   academicYear,
+  feeCategory,
   status,
 }) {
   const where = {};
   if (studentId) where.studentId = studentId;
   if (academicYear) where.academicYear = academicYear;
+  if (feeCategory) where.feeCategory = feeCategory;
   if (status) where.status = status;
 
   const studentWhere = {};
@@ -182,6 +191,7 @@ export async function createFeeRecords({
   className,
   section,
   feeTitle,
+  feeCategory = 'TUITION',
   academicYear,
   dueDate,
   totalAmount,
@@ -197,28 +207,39 @@ export async function createFeeRecords({
       throw new AppError('Selected student not found.', 404);
     }
 
-    const record = await prisma.feeRecord.create({
-      data: {
-        studentId,
-        feeTitle,
-        academicYear,
-        dueDate: dueOnly,
-        totalAmount: roundMoney(totalAmount),
-        paidAmount: 0,
-        status: 'PENDING',
-      },
-      include: {
-        student: {
-          select: {
-            id: true,
-            rollNumber: true,
-            firstName: true,
-            lastName: true,
-            className: true,
-            section: true,
+    const record = await prisma.$transaction(async (tx) => {
+      const calc = await applyActiveScholarshipsToFee(tx, studentId, {
+        feeCategory,
+        originalAmount: totalAmount,
+      });
+
+      return tx.feeRecord.create({
+        data: {
+          studentId,
+          feeTitle,
+          feeCategory,
+          academicYear,
+          dueDate: dueOnly,
+          originalAmount: calc.originalAmount,
+          scholarshipDiscount: calc.scholarshipDiscount,
+          scholarshipLabel: calc.scholarshipLabel,
+          totalAmount: calc.totalAmount,
+          paidAmount: 0,
+          status: calc.totalAmount <= 0 ? 'PAID' : 'PENDING',
+        },
+        include: {
+          student: {
+            select: {
+              id: true,
+              rollNumber: true,
+              firstName: true,
+              lastName: true,
+              className: true,
+              section: true,
+            },
           },
         },
-      },
+      });
     });
 
     return {
@@ -243,21 +264,35 @@ export async function createFeeRecords({
     );
   }
 
-  const created = await prisma.$transaction(
-    targetStudents.map((stu) =>
-      prisma.feeRecord.create({
+  const created = await prisma.$transaction(async (tx) => {
+    const rows = [];
+    for (const stu of targetStudents) {
+      // eslint-disable-next-line no-await-in-loop
+      const calc = await applyActiveScholarshipsToFee(tx, stu.id, {
+        feeCategory,
+        originalAmount: totalAmount,
+      });
+
+      // eslint-disable-next-line no-await-in-loop
+      const row = await tx.feeRecord.create({
         data: {
           studentId: stu.id,
           feeTitle,
+          feeCategory,
           academicYear,
           dueDate: dueOnly,
-          totalAmount: roundMoney(totalAmount),
+          originalAmount: calc.originalAmount,
+          scholarshipDiscount: calc.scholarshipDiscount,
+          scholarshipLabel: calc.scholarshipLabel,
+          totalAmount: calc.totalAmount,
           paidAmount: 0,
-          status: 'PENDING',
+          status: calc.totalAmount <= 0 ? 'PAID' : 'PENDING',
         },
-      })
-    )
-  );
+      });
+      rows.push(row);
+    }
+    return rows;
+  });
 
   return {
     createdCount: created.length,
@@ -265,42 +300,57 @@ export async function createFeeRecords({
   };
 }
 
-export async function updateFeeRecord(id, { feeTitle, academicYear, dueDate, totalAmount }) {
+export async function updateFeeRecord(
+  id,
+  { feeTitle, feeCategory, academicYear, dueDate, totalAmount }
+) {
   const existing = await prisma.feeRecord.findUnique({ where: { id } });
   if (!existing) {
     throw new AppError('Fee record not found.', 404);
   }
 
-  const paid = roundMoney(existing.paidAmount);
-  const nextTotal = roundMoney(totalAmount);
-  if (nextTotal < paid) {
-    throw new AppError(
-      `Total amount (${nextTotal}) cannot be less than already paid amount (${paid}).`,
-      400
-    );
-  }
-
   const dueOnly = toUtcDateOnly(dueDate);
   if (!dueOnly) throw new AppError('Invalid due date.', 400);
 
-  const nextStatus =
-    existing.status === 'UNDER_REVIEW'
-      ? 'UNDER_REVIEW'
-      : paid >= nextTotal
-        ? 'PAID'
-        : paid > 0
-          ? 'PARTIAL'
-          : 'PENDING';
+  const nextCategory = feeCategory || existing.feeCategory || 'TUITION';
 
-  const updated = await prisma.feeRecord.update({
-    where: { id },
-    data: {
-      feeTitle,
-      academicYear,
-      dueDate: dueOnly,
-      totalAmount: nextTotal,
-      status: nextStatus,
-    },
+  const updated = await prisma.$transaction(async (tx) => {
+    const paid = roundMoney(existing.paidAmount);
+    const calc = await applyActiveScholarshipsToFee(tx, existing.studentId, {
+      feeCategory: nextCategory,
+      originalAmount: totalAmount,
+    });
+
+    if (calc.totalAmount < paid) {
+      throw new AppError(
+        `Net payable amount (${calc.totalAmount}) cannot be less than already paid amount (${paid}).`,
+        400
+      );
+    }
+
+    const nextStatus =
+      existing.status === 'UNDER_REVIEW'
+        ? 'UNDER_REVIEW'
+        : paid >= calc.totalAmount
+          ? 'PAID'
+          : paid > 0
+            ? 'PARTIAL'
+            : 'PENDING';
+
+    return tx.feeRecord.update({
+      where: { id },
+      data: {
+        feeTitle,
+        feeCategory: nextCategory,
+        academicYear,
+        dueDate: dueOnly,
+        originalAmount: calc.originalAmount,
+        scholarshipDiscount: calc.scholarshipDiscount,
+        scholarshipLabel: calc.scholarshipLabel,
+        totalAmount: calc.totalAmount,
+        status: nextStatus,
+      },
+    });
   });
 
   return serializeFeeRecord(updated);
@@ -346,7 +396,11 @@ export async function listAdminFeePayments({ status, studentId }) {
         select: {
           id: true,
           feeTitle: true,
+          feeCategory: true,
           academicYear: true,
+          originalAmount: true,
+          scholarshipDiscount: true,
+          scholarshipLabel: true,
           totalAmount: true,
           paidAmount: true,
           status: true,

@@ -83,7 +83,7 @@ export function StudentLeavesPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Leave Application</h1>
+          <h1 className="text-lg font-bold text-[#0B2545]">Leave Application</h1>
           <p className="text-xs text-slate-500">
             Apply for student leave and check administrator review status
           </p>
@@ -95,7 +95,7 @@ export function StudentLeavesPage() {
             setFormError('');
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-700"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
         >
           <Plus className="h-4 w-4" />
           <span>Apply Leave</span>
@@ -113,17 +113,17 @@ export function StudentLeavesPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-[#FAF6EC] text-[#0B2545]">
               <tr>
-                <th className="px-4 py-3 font-semibold">From</th>
-                <th className="px-4 py-3 font-semibold">To</th>
-                <th className="px-4 py-3 font-semibold">Reason</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Admin Remarks</th>
-                <th className="px-4 py-3 text-right font-semibold">Action</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">From</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">To</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Reason</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Admin Remarks</th>
+                <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -221,14 +221,14 @@ export function StudentLeavesPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 disabled:opacity-60"
+              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {saving ? 'Submitting...' : 'Submit Application'}
             </button>

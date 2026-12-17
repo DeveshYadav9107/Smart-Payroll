@@ -3,89 +3,51 @@ import { authenticate } from '../../middlewares/auth.middleware.js';
 import { authStrictLimiter } from '../../middlewares/rateLimit.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import {
-  adminLoginController,
-  changePasswordController,
-  forgotPasswordController,
+  disabledEndpointController,
   logoutController,
   meController,
   refreshController,
-  resetPasswordController,
-  staffLoginController,
-  staffRegisterController,
-  staffVerifyOtpController,
-  studentLoginController,
+  unifiedLoginController,
 } from './auth.controller.js';
-import {
-  adminLoginSchema,
-  changePasswordSchema,
-  forgotPasswordSchema,
-  identifierLoginSchema,
-  refreshBodySchema,
-  resetPasswordSchema,
-  staffRegisterSchema,
-  verifyStaffOtpSchema,
-} from './auth.schema.js';
+import { refreshBodySchema, unifiedLoginSchema } from './auth.schema.js';
 
 const router = Router();
 
+// Single unified login entrypoint across Admin, Staff, and Student portals
 router.post(
-  '/admin/login',
+  '/login',
   authStrictLimiter,
-  validate(adminLoginSchema),
-  adminLoginController
+  validate(unifiedLoginSchema),
+  unifiedLoginController
 );
 
+// Public self-registration & self OTP flows are disabled; credentials are issued by Administration
 router.post(
   '/staff/register',
   authStrictLimiter,
-  validate(staffRegisterSchema),
-  staffRegisterController
+  disabledEndpointController(
+    'Self-registration is disabled. Accounts are issued by School Administration.'
+  )
 );
 
 router.post(
   '/staff/verify-otp',
   authStrictLimiter,
-  validate(verifyStaffOtpSchema),
-  staffVerifyOtpController
-);
-
-router.post(
-  '/staff/login',
-  authStrictLimiter,
-  validate(identifierLoginSchema),
-  staffLoginController
-);
-
-router.post(
-  '/student/login',
-  authStrictLimiter,
-  validate(identifierLoginSchema),
-  studentLoginController
-);
-
-router.post(
-  '/forgot-password',
-  authStrictLimiter,
-  validate(forgotPasswordSchema),
-  forgotPasswordController
-);
-
-router.post(
-  '/reset-password',
-  authStrictLimiter,
-  validate(resetPasswordSchema),
-  resetPasswordController
+  disabledEndpointController(
+    'Self-registration is disabled. Accounts are issued by School Administration.'
+  )
 );
 
 router.post('/refresh', validate(refreshBodySchema), refreshController);
 router.post('/logout', validate(refreshBodySchema), logoutController);
 
 router.get('/me', authenticate, meController);
+
+// Self-service password changes are managed by Administration for now
 router.post(
   '/change-password',
   authenticate,
-  validate(changePasswordSchema),
-  changePasswordController
+  disabledEndpointController('Password changes are managed by Administration for now.')
 );
 
 export default router;

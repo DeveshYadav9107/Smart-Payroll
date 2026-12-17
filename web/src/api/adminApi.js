@@ -248,4 +248,68 @@ export const adminApi = {
     const res = await axiosClient.delete(`/admin/notifications/${id}`);
     return res.data;
   },
+
+  // Transport & Facilities
+  async listTransportRoutes() {
+    const res = await axiosClient.get('/admin/transport/routes');
+    return res.data;
+  },
+  async createTransportRoute(payload) {
+    const res = await axiosClient.post('/admin/transport/routes', payload);
+    return res.data;
+  },
+  async updateTransportRoute(id, payload) {
+    const res = await axiosClient.put(`/admin/transport/routes/${id}`, payload);
+    return res.data;
+  },
+  async deleteTransportRoute(id) {
+    const res = await axiosClient.delete(`/admin/transport/routes/${id}`);
+    return res.data;
+  },
+  async createTransportStop(routeId, payload) {
+    const res = await axiosClient.post(`/admin/transport/routes/${routeId}/stops`, payload);
+    return res.data;
+  },
+  async updateTransportStop(stopId, payload) {
+    const res = await axiosClient.put(`/admin/transport/stops/${stopId}`, payload);
+    return res.data;
+  },
+  async deleteTransportStop(stopId) {
+    const res = await axiosClient.delete(`/admin/transport/stops/${stopId}`);
+    return res.data;
+  },
+  async listTransportAllocations(params = {}) {
+    const res = await axiosClient.get('/admin/transport/allocations', { params });
+    return res.data;
+  },
+
+  // Scholarships
+  async listScholarshipSchemes() {
+    const res = await axiosClient.get('/admin/scholarships/schemes');
+    return res.data;
+  },
+  async createScholarshipScheme(payload) {
+    const res = await axiosClient.post('/admin/scholarships/schemes', payload);
+    return res.data;
+  },
+  async updateScholarshipScheme(id, payload) {
+    const res = await axiosClient.put(`/admin/scholarships/schemes/${id}`, payload);
+    return res.data;
+  },
+  async deleteScholarshipScheme(id) {
+    const res = await axiosClient.delete(`/admin/scholarships/schemes/${id}`);
+    return res.data;
+  },
+  async listScholarshipAwards(params = {}) {
+    const res = await axiosClient.get('/admin/scholarships/awards', { params });
+    return res.data;
+  },
+  async awardScholarshipDirect(payload) {
+    const res = await axiosClient.post('/admin/scholarships/awards', payload);
+    return res.data;
+  },
+  async reviewScholarshipAward(id, payload) {
+    const res = await axiosClient.patch(`/admin/scholarships/awards/${id}`, payload);
+    return res.data;
+  },
 };

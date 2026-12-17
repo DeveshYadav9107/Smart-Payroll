@@ -86,10 +86,10 @@ export function StudentPayFeeModal({ isOpen, onClose, feeRecord, onSuccess }) {
     >
       <div className="space-y-4">
         {/* Payment Gateway Info Box */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/60 p-4">
           <div className="mb-2 flex items-center gap-2">
-            <QrCode className="h-4 w-4 text-amber-600" />
-            <h3 className="text-xs font-semibold text-slate-900">
+            <QrCode className="h-4 w-4 text-[#85662D]" />
+            <h3 className="text-xs font-semibold text-[#0B2545]">
               Official School Payment Details
             </h3>
           </div>
@@ -171,7 +171,7 @@ export function StudentPayFeeModal({ isOpen, onClose, feeRecord, onSuccess }) {
                 step="0.01"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
               />
             </div>
 
@@ -222,14 +222,14 @@ export function StudentPayFeeModal({ isOpen, onClose, feeRecord, onSuccess }) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 disabled:opacity-60"
+              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {submitting ? 'Submitting...' : 'Submit Payment for Verification'}
             </button>

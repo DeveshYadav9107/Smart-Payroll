@@ -115,7 +115,7 @@ export function AdminPaymentGatewayPage() {
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-xs text-slate-500">
+      <div className="rounded-xl border border-[#E5E9F2] bg-white p-6 text-xs text-slate-500">
         Loading payment gateway settings...
       </div>
     );
@@ -124,7 +124,7 @@ export function AdminPaymentGatewayPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-lg font-semibold text-slate-900">Payment Gateway (Settings)</h1>
+        <h1 className="text-lg font-bold text-[#0B2545]">Payment Gateway (Settings)</h1>
         <p className="text-xs text-slate-500">
           Configure school UPI, bank details, and cloud-hosted QR code shown to students during fee payment
         </p>
@@ -143,13 +143,13 @@ export function AdminPaymentGatewayPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* QR Upload Card */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-sm font-semibold text-slate-900">Payment QR Code</h2>
+        <div className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
+          <h2 className="text-sm font-semibold text-[#0B2545]">Payment QR Code</h2>
           <p className="mt-0.5 text-xs text-slate-500">
             PNG, JPEG, or WEBP up to 5 MB (stored in S3/R2 cloud storage)
           </p>
 
-          <div className="mt-4 flex h-48 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3">
+          <div className="mt-4 flex h-48 items-center justify-center rounded-lg border border-dashed border-[#C5A059]/50 bg-[#FAF6EC]/40 p-3">
             {qrImageUrl ? (
               <img
                 src={qrImageUrl}
@@ -158,18 +158,18 @@ export function AdminPaymentGatewayPage() {
               />
             ) : (
               <div className="text-center text-slate-400">
-                <QrCode className="mx-auto mb-1.5 h-8 w-8" />
+                <QrCode className="mx-auto mb-1.5 h-8 w-8 text-[#85662D]" />
                 <p className="text-xs">No QR code uploaded</p>
               </div>
             )}
           </div>
 
           <label
-            className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 ${
+            className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#E5E9F2] bg-white px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC] ${
               !configId || uploadingQr ? 'pointer-events-none opacity-60' : ''
             }`}
           >
-            <Upload className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5 text-[#85662D]" />
             <span>{uploadingQr ? 'Uploading...' : 'Upload / Replace QR'}</span>
             <input
               type="file"
@@ -190,7 +190,7 @@ export function AdminPaymentGatewayPage() {
         {/* Gateway Form */}
         <form
           onSubmit={handleSave}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2"
+          className="space-y-4 rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs lg:col-span-2"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -290,7 +290,7 @@ export function AdminPaymentGatewayPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-indigo-600 px-5 py-2 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="rounded-lg bg-[#0B2545] px-5 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {saving ? 'Saving...' : 'Save Payment Gateway'}
             </button>

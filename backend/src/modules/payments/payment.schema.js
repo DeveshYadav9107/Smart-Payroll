@@ -22,11 +22,14 @@ export const upsertPaymentConfigSchema = z.object({
   isActive: z.boolean().optional().default(true),
 });
 
+export const FEE_CATEGORIES = ['TUITION', 'TRANSPORT', 'FACILITY', 'OTHER'];
+
 export const listAdminFeeRecordsQuerySchema = z.object({
   studentId: z.string().trim().optional(),
   className: z.string().trim().max(30).optional(),
   section: z.string().trim().max(20).optional(),
   academicYear: z.string().trim().max(30).optional(),
+  feeCategory: z.enum(FEE_CATEGORIES).optional(),
   status: z.enum(['PENDING', 'PARTIAL', 'PAID', 'UNDER_REVIEW']).optional(),
 });
 
@@ -36,6 +39,7 @@ export const createFeeRecordSchema = z
     className: emptyStringToNull(z.string().trim().min(1).max(30)),
     section: emptyStringToNull(z.string().trim().max(20)),
     feeTitle: z.string({ required_error: 'Fee title is required' }).trim().min(2).max(120),
+    feeCategory: z.enum(FEE_CATEGORIES).optional().default('TUITION'),
     academicYear: z
       .string({ required_error: 'Academic year is required' })
       .trim()
@@ -51,6 +55,7 @@ export const createFeeRecordSchema = z
 
 export const updateFeeRecordSchema = z.object({
   feeTitle: z.string({ required_error: 'Fee title is required' }).trim().min(2).max(120),
+  feeCategory: z.enum(FEE_CATEGORIES).optional().default('TUITION'),
   academicYear: z
     .string({ required_error: 'Academic year is required' })
     .trim()

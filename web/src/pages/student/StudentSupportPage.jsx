@@ -63,7 +63,7 @@ export function StudentSupportPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Help &amp; Support</h1>
+          <h1 className="text-lg font-bold text-[#0B2545]">Help &amp; Support</h1>
           <p className="text-xs text-slate-500">
             Raise support tickets for fees, academics, or portal assistance
           </p>
@@ -75,7 +75,7 @@ export function StudentSupportPage() {
             setFormError('');
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-amber-700"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
         >
           <Plus className="h-4 w-4" />
           <span>Raise Ticket</span>
@@ -93,16 +93,16 @@ export function StudentSupportPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-[#FAF6EC] text-[#0B2545]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Ticket #</th>
-                <th className="px-4 py-3 font-semibold">Category</th>
-                <th className="px-4 py-3 font-semibold">Subject &amp; Message</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Admin Reply</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Ticket #</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Category</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Subject &amp; Message</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Admin Reply</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -196,14 +196,14 @@ export function StudentSupportPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 disabled:opacity-60"
+              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {saving ? 'Submitting...' : 'Submit Ticket'}
             </button>

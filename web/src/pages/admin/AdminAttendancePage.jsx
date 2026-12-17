@@ -218,7 +218,7 @@ export function AdminAttendancePage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">
+          <h1 className="text-lg font-bold text-[#0B2545]">
             Attendance &amp; Leave Approvals
           </h1>
           <p className="text-xs text-slate-500">
@@ -231,9 +231,9 @@ export function AdminAttendancePage() {
             type="button"
             disabled={runningJob}
             onClick={handleRunScheduler}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E9F2] bg-white px-3.5 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC] disabled:opacity-60"
           >
-            <Play className="h-3.5 w-3.5" />
+            <Play className="h-3.5 w-3.5 text-[#85662D]" />
             <span>{runningJob ? 'Running...' : 'Run Daily Auto-Attendance'}</span>
           </button>
 
@@ -243,7 +243,7 @@ export function AdminAttendancePage() {
               setMarkError('');
               setMarkOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
           >
             <Plus className="h-4 w-4" />
             <span>Mark Attendance</span>
@@ -252,7 +252,7 @@ export function AdminAttendancePage() {
       </div>
 
       {/* 3-Tab Switcher */}
-      <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs sm:w-fit">
+      <div className="flex gap-1 rounded-xl border border-[#E5E9F2] bg-white p-1 shadow-xs sm:w-fit">
         {[
           { key: 'logs', label: 'Daily Logs' },
           { key: 'corrections', label: 'Correction Requests' },
@@ -262,10 +262,10 @@ export function AdminAttendancePage() {
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key)}
-            className={`rounded-lg px-4 py-1.5 text-xs font-medium transition ${
+            className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
               activeTab === tab.key
-                ? 'bg-indigo-600 text-white'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-[#0B2545] text-[#E3C68A]'
+                : 'text-slate-600 hover:bg-[#FAF6EC] hover:text-[#0B2545]'
             }`}
           >
             {tab.label}
@@ -287,7 +287,7 @@ export function AdminAttendancePage() {
       {/* TAB 1: DAILY LOGS */}
       {activeTab === 'logs' && (
         <div className="space-y-4">
-          <div className="grid gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:grid-cols-3">
+          <div className="grid gap-2.5 rounded-xl border border-[#E5E9F2] bg-white p-3.5 shadow-xs sm:grid-cols-3">
             <input
               type="date"
               value={dateFilter}
@@ -320,19 +320,19 @@ export function AdminAttendancePage() {
             </select>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600">
+                <thead className="bg-[#FAF6EC] text-[#0B2545]">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Staff ID</th>
-                    <th className="px-4 py-3 font-semibold">Employee</th>
-                    <th className="px-4 py-3 font-semibold">Department</th>
-                    <th className="px-4 py-3 font-semibold">Date</th>
-                    <th className="px-4 py-3 font-semibold">Punch In / Out</th>
-                    <th className="px-4 py-3 font-semibold">Hours</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 font-semibold">Remarks</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Staff ID</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Employee</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Department</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Date</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Punch In / Out</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Hours</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Remarks</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -399,17 +399,17 @@ export function AdminAttendancePage() {
             </select>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600">
+                <thead className="bg-[#FAF6EC] text-[#0B2545]">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Employee</th>
-                    <th className="px-4 py-3 font-semibold">Date</th>
-                    <th className="px-4 py-3 font-semibold">Requested In / Out</th>
-                    <th className="px-4 py-3 font-semibold">Reason</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 text-right font-semibold">Review</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Employee</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Date</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Requested In / Out</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Reason</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                    <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider">Review</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -494,17 +494,17 @@ export function AdminAttendancePage() {
             </select>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600">
+                <thead className="bg-[#FAF6EC] text-[#0B2545]">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Employee</th>
-                    <th className="px-4 py-3 font-semibold">Type</th>
-                    <th className="px-4 py-3 font-semibold">Dates (Days)</th>
-                    <th className="px-4 py-3 font-semibold">Reason</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 text-right font-semibold">Review</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Employee</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Type</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Dates (Days)</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Reason</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                    <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider">Review</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -667,14 +667,14 @@ export function AdminAttendancePage() {
             <button
               type="button"
               onClick={() => setMarkOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={markSaving}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {markSaving ? 'Saving...' : 'Save Attendance'}
             </button>
@@ -700,9 +700,9 @@ export function AdminAttendancePage() {
           )}
 
           <div className="flex items-center gap-2 text-xs text-slate-600">
-            <CalendarCheck2 className="h-4 w-4 text-indigo-600" />
+            <CalendarCheck2 className="h-4 w-4 text-[#85662D]" />
             <span>
-              Decision: <strong>{reviewStatus}</strong>
+              Decision: <strong className="text-[#0B2545]">{reviewStatus}</strong>
             </span>
           </div>
 

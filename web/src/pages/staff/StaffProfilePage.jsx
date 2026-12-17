@@ -78,7 +78,7 @@ export function StaffProfilePage() {
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 text-xs text-slate-500">
+      <div className="rounded-xl border border-[#E5E9F2] bg-white p-6 text-xs text-slate-500">
         Loading profile...
       </div>
     );
@@ -87,7 +87,7 @@ export function StaffProfilePage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-lg font-semibold text-slate-900">Personal Information</h1>
+        <h1 className="text-lg font-bold text-[#0B2545]">Personal Information</h1>
         <p className="text-xs text-slate-500">
           Update your contact details and review your employment & salary structure
         </p>
@@ -108,9 +108,9 @@ export function StaffProfilePage() {
         {/* Editable Personal Info */}
         <form
           onSubmit={handleSave}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+          className="space-y-4 rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs"
         >
-          <h2 className="border-b border-slate-100 pb-2 text-sm font-semibold text-slate-900">
+          <h2 className="border-b border-slate-100 pb-2 text-sm font-semibold text-[#0B2545]">
             Editable Contact Details
           </h2>
 
@@ -121,7 +121,7 @@ export function StaffProfilePage() {
                 type="text"
                 value={form.phone}
                 onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
               />
             </div>
 
@@ -135,7 +135,7 @@ export function StaffProfilePage() {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, emergencyContact: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
               />
             </div>
 
@@ -144,7 +144,7 @@ export function StaffProfilePage() {
               <select
                 value={form.gender}
                 onChange={(e) => setForm((p) => ({ ...p, gender: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
               >
                 <option value="">Select</option>
                 <option value="Male">Male</option>
@@ -161,7 +161,7 @@ export function StaffProfilePage() {
                 type="date"
                 value={form.dateOfBirth}
                 onChange={(e) => setForm((p) => ({ ...p, dateOfBirth: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
               />
             </div>
           </div>
@@ -172,7 +172,7 @@ export function StaffProfilePage() {
               rows={2}
               value={form.address}
               onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
             />
           </div>
 
@@ -180,7 +180,7 @@ export function StaffProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {saving ? 'Saving...' : 'Save Personal Info'}
             </button>
@@ -188,52 +188,52 @@ export function StaffProfilePage() {
         </form>
 
         {/* Read-only Job, Bank & Salary Summary */}
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="border-b border-slate-100 pb-2 text-sm font-semibold text-slate-900">
+        <div className="space-y-4 rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
+          <h2 className="border-b border-slate-100 pb-2 text-sm font-semibold text-[#0B2545]">
             Job, Bank &amp; Salary Structure (Read-Only)
           </h2>
 
           <dl className="grid gap-3 text-xs sm:grid-cols-2">
-            <div className="rounded-lg bg-slate-50 p-3">
+            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
               <dt className="text-slate-500">Full Name</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">
+              <dd className="mt-0.5 font-semibold text-[#0B2545]">
                 {profile?.firstName} {profile?.lastName}
               </dd>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
+            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
               <dt className="text-slate-500">Staff ID</dt>
-              <dd className="mt-0.5 font-mono font-semibold text-slate-900">
+              <dd className="mt-0.5 font-mono font-semibold text-[#0B2545]">
                 {profile?.staffId}
               </dd>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
+            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
               <dt className="text-slate-500">Department</dt>
-              <dd className="mt-0.5 font-medium text-slate-900">
+              <dd className="mt-0.5 font-medium text-[#0B2545]">
                 {profile?.department?.name || '—'}
               </dd>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
+            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
               <dt className="text-slate-500">Role / Designation</dt>
-              <dd className="mt-0.5 font-medium text-slate-900">
+              <dd className="mt-0.5 font-medium text-[#0B2545]">
                 {profile?.employeeRole} {profile?.designation ? `(${profile.designation})` : ''}
               </dd>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
+            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
               <dt className="text-slate-500">Bank &amp; Account</dt>
-              <dd className="mt-0.5 font-medium text-slate-900">
+              <dd className="mt-0.5 font-medium text-[#0B2545]">
                 {profile?.bankName || '—'} {profile?.bankAccountNo ? `• ${profile.bankAccountNo}` : ''}
               </dd>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
+            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
               <dt className="text-slate-500">IFSC / PAN</dt>
-              <dd className="mt-0.5 font-mono font-medium text-slate-900">
+              <dd className="mt-0.5 font-mono font-medium text-[#0B2545]">
                 {[profile?.ifscCode, profile?.panNumber].filter(Boolean).join(' / ') || '—'}
               </dd>
             </div>
           </dl>
 
-          <div className="rounded-lg border border-slate-200 p-3 text-xs">
-            <p className="mb-2 font-semibold text-slate-700">Monthly Salary Breakdown</p>
+          <div className="rounded-lg border border-[#E5E9F2] p-3 text-xs">
+            <p className="mb-2 font-semibold text-[#0B2545]">Monthly Salary Breakdown</p>
             <div className="grid grid-cols-2 gap-y-1">
               <span className="text-slate-500">Base Salary</span>
               <span className="text-right font-medium">{formatMoney(profile?.baseSalary)}</span>
@@ -245,10 +245,10 @@ export function StaffProfilePage() {
               <span className="text-right font-medium text-rose-700">
                 -{formatMoney((profile?.pfDeduction || 0) + (profile?.taxDeduction || 0))}
               </span>
-              <span className="border-t border-slate-100 pt-1 font-semibold text-slate-900">
+              <span className="border-t border-slate-100 pt-1 font-semibold text-[#0B2545]">
                 Estimated Net
               </span>
-              <span className="border-t border-slate-100 pt-1 text-right font-semibold text-emerald-700">
+              <span className="border-t border-slate-100 pt-1 text-right font-bold text-[#0B2545]">
                 {formatMoney(profile?.netSalary)}
               </span>
             </div>

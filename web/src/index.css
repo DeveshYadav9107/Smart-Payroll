@@ -1,7 +1,45 @@
 @import "tailwindcss";
 
+:root {
+  --rms-navy: #0B2545;
+  --rms-navy-light: #123663;
+  --rms-navy-dark: #081B33;
+  --rms-gold: #C5A059;
+  --rms-gold-light: #E3C68A;
+  --rms-gold-rim: #DEBF81;
+  --rms-gold-dark: #85662D;
+  --rms-gold-soft: #F2E6CA;
+  --rms-cream: #FAF6EC;
+  --rms-canvas: #F7F8FB;
+  --rms-surface: #FFFFFF;
+  --rms-border: #E5E9F2;
+  --rms-text: #0B2545;
+  --rms-body: #334155;
+  --rms-muted: #64748B;
+}
+
+@theme {
+  --color-rms-navy: #0B2545;
+  --color-rms-navy-light: #123663;
+  --color-rms-navy-dark: #081B33;
+  --color-rms-gold: #C5A059;
+  --color-rms-gold-light: #E3C68A;
+  --color-rms-gold-rim: #DEBF81;
+  --color-rms-gold-dark: #85662D;
+  --color-rms-gold-soft: #F2E6CA;
+  --color-rms-cream: #FAF6EC;
+  --color-rms-canvas: #F7F8FB;
+  --color-rms-border: #E5E9F2;
+}
+
 @layer base {
   body {
+    background-color: var(--rms-canvas);
+    color: var(--rms-text);
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  h1, h2, h3 {
+    color: var(--rms-navy);
   }
 }

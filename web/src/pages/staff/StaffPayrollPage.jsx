@@ -62,7 +62,7 @@ export function StaffPayrollPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Salary &amp; Payslip</h1>
+          <h1 className="text-lg font-bold text-[#0B2545]">Salary &amp; Payslip</h1>
           <p className="text-xs text-slate-500">
             View generated and paid monthly payslips with printable receipts
           </p>
@@ -88,18 +88,18 @@ export function StaffPayrollPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-[#FAF6EC] text-[#0B2545]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Month / Year</th>
-                <th className="px-4 py-3 font-semibold">Payslip #</th>
-                <th className="px-4 py-3 font-semibold">Gross</th>
-                <th className="px-4 py-3 font-semibold">Deductions</th>
-                <th className="px-4 py-3 font-semibold">Net Salary</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Receipt</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Month / Year</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Payslip #</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Gross</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Deductions</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Net Salary</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider">Receipt</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -144,7 +144,7 @@ export function StaffPayrollPage() {
                         <button
                           type="button"
                           onClick={() => openReceipt(p.id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E5E9F2] px-2.5 py-1 text-[11px] font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
                         >
                           <FileText className="h-3 w-3" /> View Receipt
                         </button>

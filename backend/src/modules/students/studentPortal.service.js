@@ -376,9 +376,13 @@ export async function listStudentFeesAndPayments(studentId) {
     })
   );
 
+  let totalOriginalFees = 0;
+  let totalScholarshipDiscount = 0;
   let totalFees = 0;
   let totalPaid = 0;
   for (const r of serializedRecords) {
+    totalOriginalFees += r.originalAmount;
+    totalScholarshipDiscount += r.scholarshipDiscount;
     totalFees += r.totalAmount;
     totalPaid += r.paidAmount;
   }
@@ -387,6 +391,8 @@ export async function listStudentFeesAndPayments(studentId) {
     records: serializedRecords,
     payments: serializedPayments,
     summary: {
+      totalOriginalFees: roundMoney(totalOriginalFees),
+      totalScholarshipDiscount: roundMoney(totalScholarshipDiscount),
       totalFees: roundMoney(totalFees),
       totalPaid: roundMoney(totalPaid),
       totalPending: Math.max(0, roundMoney(totalFees - totalPaid)),

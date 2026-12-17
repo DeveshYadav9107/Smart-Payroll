@@ -52,17 +52,7 @@ axiosClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-const AUTH_SKIP_REFRESH_PATHS = [
-  '/auth/refresh',
-  '/auth/logout',
-  '/auth/admin/login',
-  '/auth/staff/login',
-  '/auth/staff/register',
-  '/auth/staff/verify-otp',
-  '/auth/student/login',
-  '/auth/forgot-password',
-  '/auth/reset-password',
-];
+const AUTH_SKIP_REFRESH_PATHS = ['/auth/login', '/auth/refresh', '/auth/logout'];
 
 function shouldSkipRefresh(url = '') {
   return AUTH_SKIP_REFRESH_PATHS.some((path) => url.includes(path));

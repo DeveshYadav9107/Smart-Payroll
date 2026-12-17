@@ -5,6 +5,8 @@ import { extractApiError } from '../../../api/authApi.js';
 import { StatusBadge } from '../../../components/StatusBadge.jsx';
 import { ModalShell } from '../../../components/ModalShell.jsx';
 import { ConfirmModal } from '../../../components/ConfirmModal.jsx';
+import { PasswordGeneratorInput } from '../../../components/PasswordGeneratorInput.jsx';
+import { CredentialsIssuedModal } from '../../../components/CredentialsIssuedModal.jsx';
 
 const EMPTY_FORM = {
   studentCode: '',
@@ -50,6 +52,7 @@ export function StudentsDirectoryTab() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [issuedCreds, setIssuedCreds] = useState(null);
 
   const loadStudents = useCallback(
     async (targetPage = page) => {
@@ -138,8 +141,20 @@ export function StudentsDirectoryTab() {
         await adminApi.updateStudent(editing.id, payload);
         setNotice('Student updated.');
       } else {
-        await adminApi.createStudent({ ...payload, password: form.password });
+        const plainPassword = form.password;
+        const res = await adminApi.createStudent({ ...payload, password: plainPassword });
+        const created = res.data?.student;
         setNotice('Student created.');
+        if (created) {
+          setIssuedCreds({
+            title: 'Student Login Credentials Ready',
+            name: `${created.firstName} ${created.lastName}`.trim(),
+            subtitle: `Class ${created.className} - ${created.section}`,
+            userId: created.studentCode || created.rollNumber,
+            email: created.email,
+            password: plainPassword,
+          });
+        }
       }
       setModalOpen(false);
       await loadStudents(page);
@@ -169,10 +184,20 @@ export function StudentsDirectoryTab() {
     setPwSaving(true);
     setNotice('');
     try {
-      await adminApi.resetStudentPassword(pwTarget.id, newPassword);
-      setNotice(`Password reset for ${pwTarget.firstName} ${pwTarget.lastName}.`);
+      const issuedPassword = newPassword;
+      const targetStudent = pwTarget;
+      await adminApi.resetStudentPassword(targetStudent.id, issuedPassword);
+      setNotice(`Password reset for ${targetStudent.firstName} ${targetStudent.lastName}.`);
       setPwTarget(null);
       setNewPassword('');
+      setIssuedCreds({
+        title: 'Student Login Credentials Ready',
+        name: `${targetStudent.firstName} ${targetStudent.lastName}`.trim(),
+        subtitle: `Class ${targetStudent.className} - ${targetStudent.section}`,
+        userId: targetStudent.studentCode || targetStudent.rollNumber,
+        email: targetStudent.email,
+        password: issuedPassword,
+      });
     } catch (err) {
       setPwError(extractApiError(err, 'Failed to reset password.'));
     } finally {
@@ -208,7 +233,7 @@ export function StudentsDirectoryTab() {
           className="flex flex-wrap gap-2"
         >
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#85662D]" />
             <input
               type="text"
               value={search}
@@ -233,7 +258,7 @@ export function StudentsDirectoryTab() {
           />
           <button
             type="submit"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-[#E5E9F2] bg-white px-3 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
           >
             Filter
           </button>
@@ -242,7 +267,7 @@ export function StudentsDirectoryTab() {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
         >
           <Plus className="h-4 w-4" />
           <span>Add Student</span>
@@ -260,18 +285,18 @@ export function StudentsDirectoryTab() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-[#FAF6EC] text-[#0B2545]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Roll # / Code</th>
-                <th className="px-4 py-3 font-semibold">Name</th>
-                <th className="px-4 py-3 font-semibold">Email</th>
-                <th className="px-4 py-3 font-semibold">Class</th>
-                <th className="px-4 py-3 font-semibold">Guardian</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Roll # / Code</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Name</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Email</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Class</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Guardian</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -315,7 +340,7 @@ export function StudentsDirectoryTab() {
                         <button
                           type="button"
                           onClick={() => openEdit(s)}
-                          className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
                           title="Edit Student"
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -327,7 +352,7 @@ export function StudentsDirectoryTab() {
                             setNewPassword('');
                             setPwError('');
                           }}
-                          className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
                           title="Reset Password"
                         >
                           <KeyRound className="h-3.5 w-3.5" />
@@ -335,7 +360,7 @@ export function StudentsDirectoryTab() {
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(s)}
-                          className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
                           title={s.isActive ? 'Deactivate' : 'Activate'}
                         >
                           <Power className="h-3.5 w-3.5" />
@@ -360,7 +385,7 @@ export function StudentsDirectoryTab() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+        <div className="flex items-center justify-between border-t border-[#E5E9F2] bg-[#FAF6EC]/50 px-4 py-2.5 text-xs text-slate-600">
           <span>
             Page <strong>{pagination.page}</strong> of <strong>{pagination.totalPages}</strong> (
             {pagination.total} students)
@@ -546,19 +571,13 @@ export function StudentsDirectoryTab() {
               />
             </div>
             {!editing && (
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Initial Password *
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={form.password}
-                  onChange={updateField('password')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                />
-              </div>
+              <PasswordGeneratorInput
+                label="Initial Password *"
+                value={form.password}
+                onChange={(val) => setForm((p) => ({ ...p, password: val }))}
+                minLength={6}
+                placeholder="Min 6 characters"
+              />
             )}
           </div>
 
@@ -566,14 +585,14 @@ export function StudentsDirectoryTab() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {saving ? 'Saving...' : editing ? 'Update Student' : 'Create Student'}
             </button>
@@ -594,31 +613,25 @@ export function StudentsDirectoryTab() {
               {pwError}
             </div>
           )}
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              New Password * (min 6 chars)
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
+          <PasswordGeneratorInput
+            label="New Password * (min 6 chars)"
+            value={newPassword}
+            onChange={setNewPassword}
+            minLength={6}
+            placeholder="Min 6 characters"
+          />
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
             <button
               type="button"
               onClick={() => setPwTarget(null)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={pwSaving}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white disabled:opacity-60"
+              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {pwSaving ? 'Resetting...' : 'Reset Password'}
             </button>
@@ -634,6 +647,17 @@ export function StudentsDirectoryTab() {
         message={`Delete ${deleteTarget?.firstName} ${deleteTarget?.lastName} (${deleteTarget?.rollNumber})?`}
         loading={deleting}
         error={deleteError}
+      />
+
+      <CredentialsIssuedModal
+        isOpen={Boolean(issuedCreds)}
+        onClose={() => setIssuedCreds(null)}
+        title={issuedCreds?.title || 'Student Login Credentials Ready'}
+        name={issuedCreds?.name}
+        subtitle={issuedCreds?.subtitle}
+        userId={issuedCreds?.userId}
+        email={issuedCreds?.email}
+        password={issuedCreds?.password}
       />
     </div>
   );

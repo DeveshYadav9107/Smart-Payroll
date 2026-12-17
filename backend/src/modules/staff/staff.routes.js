@@ -36,6 +36,7 @@ import {
   updateStaffProfileSchema,
   uploadDocumentSchema,
 } from './staff.schema.js';
+import { staffMarksRouter } from '../marks/marks.routes.js';
 
 const router = Router();
 
@@ -104,5 +105,8 @@ router.post(
   validate(createSupportTicketSchema),
   createStaffSupportTicketController
 );
+
+// Student Marks Entry
+router.use('/marks', staffMarksRouter);
 
 export default router;

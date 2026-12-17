@@ -78,7 +78,7 @@ export function AdminReportsPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Reports</h1>
+          <h1 className="text-lg font-bold text-[#0B2545]">Reports</h1>
           <p className="text-xs text-slate-500">
             Dynamic payroll payout analytics and monthly staff attendance reports
           </p>
@@ -129,14 +129,14 @@ export function AdminReportsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs sm:w-fit">
+      <div className="flex gap-1 rounded-xl border border-[#E5E9F2] bg-white p-1 shadow-xs sm:w-fit">
         <button
           type="button"
           onClick={() => setActiveTab('payroll')}
-          className={`rounded-lg px-4 py-1.5 text-xs font-medium transition ${
+          className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
             activeTab === 'payroll'
-              ? 'bg-indigo-600 text-white'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-[#0B2545] text-[#E3C68A]'
+              : 'text-slate-600 hover:bg-[#FAF6EC] hover:text-[#0B2545]'
           }`}
         >
           Payroll Summary Report
@@ -144,10 +144,10 @@ export function AdminReportsPage() {
         <button
           type="button"
           onClick={() => setActiveTab('attendance')}
-          className={`rounded-lg px-4 py-1.5 text-xs font-medium transition ${
+          className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
             activeTab === 'attendance'
-              ? 'bg-indigo-600 text-white'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-[#0B2545] text-[#E3C68A]'
+              : 'text-slate-600 hover:bg-[#FAF6EC] hover:text-[#0B2545]'
           }`}
         >
           Attendance Summary Report
@@ -176,18 +176,18 @@ export function AdminReportsPage() {
             ].map((card) => (
               <div
                 key={card.label}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs"
               >
                 <p className="text-xs text-slate-500">{card.label}</p>
-                <p className="mt-2 text-xl font-semibold text-slate-900">
+                <p className="mt-2 text-xl font-bold text-[#0B2545]">
                   {loading ? '—' : card.value}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="mb-1 text-sm font-semibold text-slate-900">
+          <div className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
+            <h2 className="mb-1 text-sm font-semibold text-[#0B2545]">
               Department-wise Net Payout
             </h2>
             <p className="mb-4 text-xs text-slate-500">
@@ -195,18 +195,18 @@ export function AdminReportsPage() {
             </p>
 
             {byDepartment.length === 0 ? (
-              <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-500">
+              <div className="flex h-64 items-center justify-center rounded-lg border border-dashed border-[#E5E9F2] bg-[#FAF6EC]/40 text-xs text-slate-500">
                 No payroll records generated for this period yet.
               </div>
             ) : (
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={byDepartment}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="department" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E9F2" />
+                    <XAxis dataKey="department" tick={{ fontSize: 12, fill: '#334155' }} />
+                    <YAxis tick={{ fontSize: 12, fill: '#334155' }} />
                     <Tooltip />
-                    <Bar dataKey="totalNet" name="Net Payout" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="totalNet" name="Net Payout" fill="#0B2545" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -230,29 +230,29 @@ export function AdminReportsPage() {
             ].map((card) => (
               <div
                 key={card.label}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#0B2545] bg-white p-4 shadow-xs"
               >
                 <p className="text-xs text-slate-500">{card.label}</p>
-                <p className="mt-2 text-xl font-semibold text-slate-900">
+                <p className="mt-2 text-xl font-bold text-[#0B2545]">
                   {loading ? '—' : card.value}
                 </p>
               </div>
             ))}
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600">
+                <thead className="bg-[#FAF6EC] text-[#0B2545]">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Staff ID</th>
-                    <th className="px-4 py-3 font-semibold">Employee</th>
-                    <th className="px-4 py-3 font-semibold">Department</th>
-                    <th className="px-4 py-3 font-semibold">Present</th>
-                    <th className="px-4 py-3 font-semibold">Half Day</th>
-                    <th className="px-4 py-3 font-semibold">On Leave</th>
-                    <th className="px-4 py-3 font-semibold">Absent</th>
-                    <th className="px-4 py-3 font-semibold">Attendance %</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Staff ID</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Employee</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Department</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Present</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Half Day</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">On Leave</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Absent</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Attendance %</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

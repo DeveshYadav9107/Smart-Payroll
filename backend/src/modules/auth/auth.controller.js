@@ -1,3 +1,4 @@
+import { AppError } from '../../middlewares/error.middleware.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { sendSuccess } from '../../utils/apiResponse.js';
 import {
@@ -11,6 +12,7 @@ import {
   loginAdmin,
   loginStaff,
   loginStudent,
+  loginUnified,
   logoutSession,
   registerStaff,
   resetPassword,
@@ -43,6 +45,24 @@ function sendAuthSessionResponse(req, res, { message, session }) {
     message,
     data: responseData,
   });
+}
+
+export const unifiedLoginController = asyncHandler(async (req, res) => {
+  const session = await loginUnified({
+    identifier: req.body.identifier,
+    password: req.body.password,
+    deviceInfo: req.headers['user-agent'],
+  });
+  return sendAuthSessionResponse(req, res, {
+    message: 'Login successful',
+    session,
+  });
+});
+
+export function disabledEndpointController(message) {
+  return (_req, _res, next) => {
+    next(new AppError(message, 403));
+  };
 }
 
 export const adminLoginController = asyncHandler(async (req, res) => {

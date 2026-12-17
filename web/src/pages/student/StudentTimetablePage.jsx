@@ -32,7 +32,7 @@ export function StudentTimetablePage() {
   return (
     <section className="space-y-5">
       <div>
-        <h1 className="text-lg font-semibold text-slate-900">Class Time Table</h1>
+        <h1 className="text-lg font-bold text-[#0B2545]">Class Time Table</h1>
         <p className="text-xs text-slate-500">
           {data ? `Class ${data.className} - Section ${data.section}` : 'Weekly period schedule'}
         </p>
@@ -45,7 +45,7 @@ export function StudentTimetablePage() {
       )}
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500">
+        <div className="rounded-xl border border-[#E5E9F2] bg-white p-6 text-center text-xs text-slate-500">
           Loading timetable...
         </div>
       ) : (
@@ -55,9 +55,9 @@ export function StudentTimetablePage() {
             return (
               <div
                 key={day}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                className="rounded-xl border border-[#E5E9F2] bg-white p-4 shadow-xs"
               >
-                <h2 className="mb-3 border-b border-slate-100 pb-2 text-xs font-semibold uppercase tracking-wide text-amber-700">
+                <h2 className="mb-3 border-b border-[#F2E6CA] pb-2 text-xs font-bold uppercase tracking-wide text-[#0B2545]">
                   {day}
                 </h2>
                 {slots.length === 0 ? (
@@ -67,10 +67,10 @@ export function StudentTimetablePage() {
                     {slots.map((slot) => (
                       <div
                         key={slot.id}
-                        className="rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-xs"
+                        className="rounded-lg border border-[#F2E6CA]/70 bg-[#FAF6EC]/50 p-2.5 text-xs"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-slate-900">
+                          <span className="font-semibold text-[#0B2545]">
                             P{slot.periodNumber}: {slot.subject}
                           </span>
                           <span className="font-mono text-[11px] text-slate-600">

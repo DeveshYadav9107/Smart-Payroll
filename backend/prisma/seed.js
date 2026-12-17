@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import '../src/config/env.js';
 import { prisma } from '../src/config/prisma.js';
+import { seedTransportAndScholarship } from './seedTransportAndScholarship.js';
 
 function isPresent(value) {
   return value !== undefined && String(value).trim() !== '';
@@ -173,6 +174,7 @@ async function main() {
   await seedAdmin();
   await seedStaff();
   await seedStudent();
+  await seedTransportAndScholarship(prisma);
   console.log('[Seed] Completed.');
 }
 

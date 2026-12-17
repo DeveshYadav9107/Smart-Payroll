@@ -1,6 +1,7 @@
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../middlewares/error.middleware.js';
 import { hashPassword } from '../../utils/hash.js';
+import { assertIdentifiersGloballyUnique } from '../../utils/identifierCheck.js';
 import { generateNextNumber } from '../../utils/numberSeries.js';
 
 export const EMPLOYEE_SAFE_SELECT = {
@@ -150,6 +151,8 @@ export async function createEmployee(payload) {
       });
     }
 
+    await assertIdentifiersGloballyUnique(tx, [rest.email, resolvedStaffId]);
+
     return tx.employee.create({
       data: {
         ...rest,
@@ -181,6 +184,12 @@ export async function updateEmployee(id, payload) {
   }
 
   const { staffId, ...rest } = payload;
+
+  await assertIdentifiersGloballyUnique(
+    prisma,
+    [rest.email, staffId].filter(Boolean),
+    { excludeRole: 'STAFF', excludeId: id }
+  );
 
   const updated = await prisma.employee.update({
     where: { id },

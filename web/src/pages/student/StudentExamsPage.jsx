@@ -34,20 +34,20 @@ export function StudentExamsPage() {
   return (
     <section className="space-y-5">
       <div>
-        <h1 className="text-lg font-semibold text-slate-900">Examination</h1>
+        <h1 className="text-lg font-bold text-[#0B2545]">Examination</h1>
         <p className="text-xs text-slate-500">
           View upcoming exam schedules and published marksheets
         </p>
       </div>
 
-      <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs sm:w-fit">
+      <div className="flex gap-1 rounded-xl border border-[#E5E9F2] bg-white p-1 shadow-xs sm:w-fit">
         <button
           type="button"
           onClick={() => setActiveTab('schedules')}
-          className={`rounded-lg px-4 py-1.5 text-xs font-medium transition ${
+          className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
             activeTab === 'schedules'
-              ? 'bg-amber-600 text-white'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-[#0B2545] text-[#E3C68A]'
+              : 'text-slate-600 hover:bg-[#FAF6EC] hover:text-[#0B2545]'
           }`}
         >
           Exam Schedule
@@ -55,10 +55,10 @@ export function StudentExamsPage() {
         <button
           type="button"
           onClick={() => setActiveTab('results')}
-          className={`rounded-lg px-4 py-1.5 text-xs font-medium transition ${
+          className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${
             activeTab === 'results'
-              ? 'bg-amber-600 text-white'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-[#0B2545] text-[#E3C68A]'
+              : 'text-slate-600 hover:bg-[#FAF6EC] hover:text-[#0B2545]'
           }`}
         >
           Results
@@ -72,17 +72,17 @@ export function StudentExamsPage() {
       )}
 
       {activeTab === 'schedules' && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600">
+              <thead className="bg-[#FAF6EC] text-[#0B2545]">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Exam Name</th>
-                  <th className="px-4 py-3 font-semibold">Subject</th>
-                  <th className="px-4 py-3 font-semibold">Date</th>
-                  <th className="px-4 py-3 font-semibold">Time</th>
-                  <th className="px-4 py-3 font-semibold">Max Marks</th>
-                  <th className="px-4 py-3 font-semibold">Room</th>
+                  <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Exam Name</th>
+                  <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Subject</th>
+                  <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Date</th>
+                  <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Time</th>
+                  <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Max Marks</th>
+                  <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Room</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -123,37 +123,37 @@ export function StudentExamsPage() {
       {activeTab === 'results' && (
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#0B2545] bg-white p-4 shadow-xs">
               <p className="text-xs text-slate-500">Exams Graded</p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900">
+              <p className="mt-1 text-2xl font-bold text-[#0B2545]">
                 {summary.totalExamsWithResults ?? 0}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#0B2545] bg-white p-4 shadow-xs">
               <p className="text-xs text-slate-500">Total Marks</p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900">
+              <p className="mt-1 text-2xl font-bold text-[#0B2545]">
                 {summary.totalMarksObtained ?? 0} / {summary.totalMaxMarks ?? 0}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs">
               <p className="text-xs text-slate-500">Overall Percentage</p>
-              <p className="mt-1 text-2xl font-semibold text-amber-700">
+              <p className="mt-1 text-2xl font-bold text-[#85662D]">
                 {summary.overallPercentage ?? 0}%
               </p>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600">
+                <thead className="bg-[#FAF6EC] text-[#0B2545]">
                   <tr>
-                    <th className="px-4 py-3 font-semibold">Exam Name</th>
-                    <th className="px-4 py-3 font-semibold">Subject</th>
-                    <th className="px-4 py-3 font-semibold">Marks Obtained</th>
-                    <th className="px-4 py-3 font-semibold">Max Marks</th>
-                    <th className="px-4 py-3 font-semibold">Grade</th>
-                    <th className="px-4 py-3 font-semibold">Remarks</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Exam Name</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Subject</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Marks Obtained</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Max Marks</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Grade</th>
+                    <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Remarks</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">

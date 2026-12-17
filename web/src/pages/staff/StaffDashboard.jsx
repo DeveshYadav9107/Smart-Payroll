@@ -101,11 +101,11 @@ export function StaffDashboard() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">
+          <h1 className="text-lg font-bold text-[#0B2545]">
             Welcome, {user?.firstName || user?.name}
           </h1>
           <p className="text-xs text-slate-500">
-            Staff ID: <span className="font-mono">{user?.staffId || 'N/A'}</span> • Role:{' '}
+            Staff ID: <span className="font-mono font-medium text-[#0B2545]">{user?.staffId || 'N/A'}</span> • Role:{' '}
             {user?.employeeRole || 'STAFF'}
           </p>
         </div>
@@ -114,7 +114,7 @@ export function StaffDashboard() {
           type="button"
           onClick={loadDashboard}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E9F2] bg-white px-3 py-1.5 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
@@ -133,14 +133,14 @@ export function StaffDashboard() {
       )}
 
       {/* Today's Attendance Quick Punch Widget */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
             <Clock className="h-5 w-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-slate-900">Today&apos;s Attendance</h2>
+              <h2 className="text-sm font-semibold text-[#0B2545]">Today&apos;s Attendance</h2>
               <StatusBadge
                 label={
                   today.punchedOut
@@ -171,7 +171,7 @@ export function StaffDashboard() {
               type="button"
               disabled={punching || loading}
               onClick={() => handlePunch('in')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               <LogIn className="h-3.5 w-3.5" />
               <span>{punching ? 'Recording...' : 'Punch In'}</span>
@@ -182,7 +182,7 @@ export function StaffDashboard() {
               type="button"
               disabled={punching || loading}
               onClick={() => handlePunch('out')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C5A059] px-4 py-2 text-xs font-semibold text-[#0B2545] hover:bg-[#DEBF81] disabled:opacity-60"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>{punching ? 'Recording...' : 'Punch Out'}</span>
@@ -194,9 +194,9 @@ export function StaffDashboard() {
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
-          <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p className="text-xs text-slate-500">{card.label}</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-900">
+          <div key={card.label} className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-slate-500">{card.label}</p>
+            <p className="mt-2 text-2xl font-bold text-[#0B2545]">
               {loading && !data ? '—' : card.value}
             </p>
           </div>
@@ -204,13 +204,15 @@ export function StaffDashboard() {
       </div>
 
       {/* Upcoming Holidays */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
         <div className="mb-3 flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-emerald-600" />
-          <h2 className="text-sm font-semibold text-slate-900">Upcoming Holidays</h2>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
+            <CalendarDays className="h-4 w-4" />
+          </span>
+          <h2 className="text-sm font-semibold text-[#0B2545]">Upcoming Holidays</h2>
         </div>
         {holidays.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 py-4 text-center text-xs text-slate-500">
+          <p className="rounded-lg border border-dashed border-[#E5E9F2] bg-[#FAF6EC]/40 py-4 text-center text-xs text-slate-500">
             No upcoming holidays scheduled.
           </p>
         ) : (
@@ -221,11 +223,11 @@ export function StaffDashboard() {
                 className="flex items-center justify-between py-2.5 text-xs"
               >
                 <div>
-                  <p className="font-medium text-slate-900">{h.title}</p>
+                  <p className="font-medium text-[#0B2545]">{h.title}</p>
                   {h.description && <p className="text-slate-500">{h.description}</p>}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700">
+                  <span className="rounded-full border border-[#F2E6CA] bg-[#FAF6EC] px-2.5 py-0.5 text-[11px] font-medium text-[#0B2545]">
                     {h.type}
                   </span>
                   <span className="font-medium text-slate-700">{formatDate(h.date)}</span>

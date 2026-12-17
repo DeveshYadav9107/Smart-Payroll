@@ -52,11 +52,11 @@ export function StudentDashboard() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">
+          <h1 className="text-lg font-bold text-[#0B2545]">
             Welcome, {user?.firstName || user?.name}
           </h1>
           <p className="text-xs text-slate-500">
-            Roll #: <span className="font-mono">{user?.rollNumber || 'N/A'}</span> • Class:{' '}
+            Roll #: <span className="font-mono font-medium text-[#0B2545]">{user?.rollNumber || 'N/A'}</span> • Class:{' '}
             {user?.className || '-'}-{user?.section || ''} ({user?.academicYear || ''})
           </p>
         </div>
@@ -65,7 +65,7 @@ export function StudentDashboard() {
           type="button"
           onClick={loadDashboard}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E9F2] bg-white px-3 py-1.5 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
@@ -80,9 +80,9 @@ export function StudentDashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
-          <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p className="text-xs text-slate-500">{card.label}</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-900">
+          <div key={card.label} className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs">
+            <p className="text-xs font-medium text-slate-500">{card.label}</p>
+            <p className="mt-2 text-2xl font-bold text-[#0B2545]">
               {loading && !data ? '—' : card.value}
             </p>
           </div>
@@ -91,13 +91,15 @@ export function StudentDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Today's Timetable */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
           <div className="mb-3 flex items-center gap-2">
-            <CalendarDays className="h-4 w-4 text-amber-600" />
-            <h2 className="text-sm font-semibold text-slate-900">Today&apos;s Classes</h2>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
+              <CalendarDays className="h-4 w-4" />
+            </span>
+            <h2 className="text-sm font-semibold text-[#0B2545]">Today&apos;s Classes</h2>
           </div>
           {todayTimetable.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 py-5 text-center text-xs text-slate-500">
+            <p className="rounded-lg border border-dashed border-[#E5E9F2] bg-[#FAF6EC]/40 py-5 text-center text-xs text-slate-500">
               No classes scheduled for today.
             </p>
           ) : (
@@ -108,14 +110,14 @@ export function StudentDashboard() {
                   className="flex items-center justify-between py-2.5 text-xs"
                 >
                   <div>
-                    <p className="font-semibold text-slate-900">
+                    <p className="font-semibold text-[#0B2545]">
                       P{slot.periodNumber}: {slot.subject}
                     </p>
                     <p className="text-slate-500">
                       {slot.teacherName || 'TBA'} {slot.roomNumber ? `• Room ${slot.roomNumber}` : ''}
                     </p>
                   </div>
-                  <span className="font-mono text-slate-700">
+                  <span className="font-mono text-[#0B2545]">
                     {slot.startTime} - {slot.endTime}
                   </span>
                 </div>
@@ -125,13 +127,15 @@ export function StudentDashboard() {
         </div>
 
         {/* Recent Notices */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
           <div className="mb-3 flex items-center gap-2">
-            <Bell className="h-4 w-4 text-amber-600" />
-            <h2 className="text-sm font-semibold text-slate-900">Recent Notices</h2>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
+              <Bell className="h-4 w-4" />
+            </span>
+            <h2 className="text-sm font-semibold text-[#0B2545]">Recent Notices</h2>
           </div>
           {notices.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 py-5 text-center text-xs text-slate-500">
+            <p className="rounded-lg border border-dashed border-[#E5E9F2] bg-[#FAF6EC]/40 py-5 text-center text-xs text-slate-500">
               No announcements posted yet.
             </p>
           ) : (
@@ -139,7 +143,7 @@ export function StudentDashboard() {
               {notices.map((n) => (
                 <div key={n.id} className="space-y-1 py-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold text-slate-900">{n.title}</p>
+                    <p className="font-semibold text-[#0B2545]">{n.title}</p>
                     <StatusBadge
                       label={n.isGlobal ? 'Global' : n.targetClass ? `Class ${n.targetClass}` : 'Students'}
                       tone={n.isGlobal ? 'success' : 'neutral'}

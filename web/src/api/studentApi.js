@@ -74,4 +74,34 @@ export const studentApi = {
     const res = await axiosClient.post('/student/support-tickets', payload);
     return res.data;
   },
+
+  // Transport & Facilities
+  async getTransportRoutes() {
+    const res = await axiosClient.get('/student/transport/routes');
+    return res.data;
+  },
+  async optInTransport(payload) {
+    const res = await axiosClient.post('/student/transport/opt-in', payload);
+    return res.data;
+  },
+  async optOutTransport() {
+    const res = await axiosClient.post('/student/transport/opt-out', {});
+    return res.data;
+  },
+
+  // Scholarships
+  async getScholarships() {
+    const res = await axiosClient.get('/student/scholarships');
+    return res.data;
+  },
+  async applyScholarship(schemeId) {
+    const res = await axiosClient.post('/student/scholarships/apply', { schemeId });
+    return res.data;
+  },
+
+  // My Marks
+  async getMyMarks() {
+    const res = await axiosClient.get('/student/marks');
+    return res.data;
+  },
 };

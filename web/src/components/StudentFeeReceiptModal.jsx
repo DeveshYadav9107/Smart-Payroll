@@ -49,21 +49,19 @@ export function StudentFeeReceiptModal({
             {/* School Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
               <div className="flex items-center gap-3">
-                {school?.logoUrl && (
-                  <img
-                    src={school.logoUrl}
-                    alt="School Logo"
-                    className="h-12 w-12 rounded object-contain"
-                  />
-                )}
+                <img
+                  src={school?.logoUrl || '/rms-logo.png'}
+                  alt="School Logo"
+                  className="h-12 w-12 rounded object-contain"
+                />
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    {school?.schoolName || 'Smart-Payroll Institution'}
+                  <h3 className="text-base font-bold text-[#0B2545]">
+                    {school?.schoolName || 'RMS World School'}
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#64748B]">
                     {[school?.address, school?.city, school?.state]
                       .filter(Boolean)
-                      .join(', ') || 'Official Student Fee Receipt'}
+                      .join(', ') || 'Official Student Fee Receipt • RMS Group of Institutions'}
                   </p>
                 </div>
               </div>
@@ -117,16 +115,33 @@ export function StudentFeeReceiptModal({
                 </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-slate-600">Total Fee Amount</span>
-                <span>{money(feeRecord?.totalAmount)}</span>
+                <span className="text-slate-600">Original Fee Amount</span>
+                <span>₹{money(feeRecord?.originalAmount ?? feeRecord?.totalAmount)}</span>
+              </div>
+              {Number(feeRecord?.scholarshipDiscount || 0) > 0 && (
+                <div className="flex justify-between py-1 text-emerald-700">
+                  <span>
+                    Less: Scholarship Concession
+                    {feeRecord?.scholarshipLabel ? ` (${feeRecord.scholarshipLabel})` : ''}
+                  </span>
+                  <span className="font-semibold">- ₹{money(feeRecord.scholarshipDiscount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between py-1 font-medium text-[#0B2545]">
+                <span>Net Payable Fee</span>
+                <span>₹{money(feeRecord?.totalAmount)}</span>
+              </div>
+              <div className="flex justify-between py-1">
+                <span className="text-slate-600">Total Paid</span>
+                <span className="font-medium text-emerald-700">₹{money(feeRecord?.paidAmount)}</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-slate-600">Remaining Balance</span>
-                <span>{money(feeRecord?.pendingAmount)}</span>
+                <span>₹{money(feeRecord?.pendingAmount)}</span>
               </div>
-              <div className="mt-2 flex justify-between border-t border-slate-100 pt-2 text-sm font-bold text-slate-900">
-                <span>Amount Submitted</span>
-                <span>{money(payment.amount)}</span>
+              <div className="mt-2 flex justify-between border-t border-slate-100 pt-2 text-sm font-bold text-[#0B2545]">
+                <span>Amount Submitted (This Receipt)</span>
+                <span>₹{money(payment.amount)}</span>
               </div>
             </div>
 
@@ -136,9 +151,9 @@ export function StudentFeeReceiptModal({
                   href={payment.proofImageUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0B2545] hover:text-[#85662D] hover:underline"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#C5A059]" />
                   <span>View Uploaded Payment Proof</span>
                 </a>
               </div>
@@ -149,16 +164,16 @@ export function StudentFeeReceiptModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[#E5E9F2] px-4 py-2 text-xs font-medium text-[#334155] hover:bg-slate-50"
             >
               Close
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-4 py-2 text-xs font-medium text-white hover:bg-amber-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-medium text-white hover:bg-[#123663]"
             >
-              <Printer className="h-3.5 w-3.5" />
+              <Printer className="h-3.5 w-3.5 text-[#E3C68A]" />
               <span>Print / Save PDF</span>
             </button>
           </div>

@@ -8,6 +8,12 @@ import {
 
 const AuthContext = createContext(null);
 
+export const HOME_ROUTE_BY_ROLE = {
+  ADMIN: '/admin',
+  STAFF: '/staff',
+  STUDENT: '/student',
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -63,6 +69,15 @@ export function AuthProvider({ children }) {
     };
   }, [clearSession, setSession]);
 
+  const login = useCallback(
+    async (identifier, password) => {
+      const res = await authApi.login({ identifier, password });
+      setSession(res.data);
+      return res.data?.user || null;
+    },
+    [setSession]
+  );
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
@@ -86,12 +101,13 @@ export function AuthProvider({ children }) {
       user,
       loading,
       isAuthenticated: Boolean(user),
+      login,
       setSession,
       clearSession,
       logout,
       refreshProfile,
     }),
-    [user, loading, setSession, clearSession, logout, refreshProfile]
+    [user, loading, login, setSession, clearSession, logout, refreshProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -100,7 +116,7 @@ export function AuthProvider({ children }) {
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {
-    throw new Error('useAuth must be used inside AuthProvider');
+    throw new Error('useAuth must be used within AuthProvider');
   }
   return ctx;
 }

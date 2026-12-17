@@ -46,7 +46,7 @@ export function StudentAttendancePage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">My Attendance</h1>
+          <h1 className="text-lg font-bold text-[#0B2545]">My Attendance</h1>
           <p className="text-xs text-slate-500">Monthly attendance summary and daily status logs</p>
         </div>
 
@@ -95,21 +95,21 @@ export function StudentAttendancePage() {
           { label: 'On Leave', value: summary.onLeave ?? 0 },
           { label: 'Absent', value: summary.absent ?? 0 },
         ].map((c) => (
-          <div key={c.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div key={c.label} className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs">
             <p className="text-xs text-slate-500">{c.label}</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-900">{c.value}</p>
+            <p className="mt-2 text-2xl font-bold text-[#0B2545]">{c.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-[#FAF6EC] text-[#0B2545]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Date</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Remarks</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Date</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Remarks</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">

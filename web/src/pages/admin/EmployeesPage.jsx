@@ -6,6 +6,8 @@ import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { ModalShell } from '../../components/ModalShell.jsx';
 import { ConfirmModal } from '../../components/ConfirmModal.jsx';
+import { PasswordGeneratorInput } from '../../components/PasswordGeneratorInput.jsx';
+import { CredentialsIssuedModal } from '../../components/CredentialsIssuedModal.jsx';
 
 const EMPLOYEE_ROLES = [
   'TEACHER',
@@ -80,6 +82,7 @@ export function EmployeesPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [issuedCreds, setIssuedCreds] = useState(null);
 
   const loadDepartments = useCallback(async () => {
     try {
@@ -221,8 +224,19 @@ export function EmployeesPage() {
         await employeeApi.updateEmployee(editingEmployee.id, payload);
         setNotice('Employee updated successfully.');
       } else {
-        await employeeApi.createEmployee({ ...payload, password: form.password });
+        const plainPassword = form.password;
+        const res = await employeeApi.createEmployee({ ...payload, password: plainPassword });
+        const created = res.data?.employee;
         setNotice('Employee added successfully.');
+        if (created) {
+          setIssuedCreds({
+            name: `${created.firstName} ${created.lastName}`.trim(),
+            subtitle: `${created.department?.name || 'Staff'} • ${created.employeeRole}`,
+            userId: created.staffId,
+            email: created.email,
+            password: plainPassword,
+          });
+        }
       }
 
       setModalOpen(false);
@@ -268,7 +282,7 @@ export function EmployeesPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Employees</h1>
+          <h1 className="text-lg font-bold text-[#0B2545]">Employees</h1>
           <p className="text-xs text-slate-500">
             Manage staff profiles, departments, bank details, and salary structures
           </p>
@@ -277,7 +291,7 @@ export function EmployeesPage() {
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
         >
           <Plus className="h-4 w-4" />
           <span>Add Employee</span>
@@ -287,16 +301,16 @@ export function EmployeesPage() {
       {/* Filters */}
       <form
         onSubmit={handleFilterSubmit}
-        className="grid gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs sm:grid-cols-2 lg:grid-cols-5"
+        className="grid gap-2.5 rounded-xl border border-[#E5E9F2] bg-white p-3.5 shadow-xs sm:grid-cols-2 lg:grid-cols-5"
       >
         <div className="relative lg:col-span-2">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#85662D]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, staff ID, email, phone..."
-            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-xs focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-xs focus:border-[#C5A059] focus:outline-none"
           />
         </div>
 
@@ -306,7 +320,7 @@ export function EmployeesPage() {
             setDepartmentFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#C5A059] focus:outline-none"
         >
           <option value="">All Departments</option>
           {departments.map((d) => (
@@ -322,7 +336,7 @@ export function EmployeesPage() {
             setRoleFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#C5A059] focus:outline-none"
         >
           <option value="">All Roles</option>
           {EMPLOYEE_ROLES.map((role) => (
@@ -339,7 +353,7 @@ export function EmployeesPage() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+            className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#C5A059] focus:outline-none"
           >
             <option value="">All Status</option>
             <option value="true">Active</option>
@@ -347,7 +361,7 @@ export function EmployeesPage() {
           </select>
           <button
             type="submit"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-[#E5E9F2] px-3 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
           >
             Go
           </button>
@@ -366,19 +380,19 @@ export function EmployeesPage() {
       )}
 
       {/* Employees Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-[#FAF6EC] text-[#0B2545]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Staff ID</th>
-                <th className="px-4 py-3 font-semibold">Name</th>
-                <th className="px-4 py-3 font-semibold">Email</th>
-                <th className="px-4 py-3 font-semibold">Department</th>
-                <th className="px-4 py-3 font-semibold">Role</th>
-                <th className="px-4 py-3 font-semibold">Gross Salary</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Staff ID</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Name</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Email</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Department</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Role</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Gross Salary</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -422,7 +436,7 @@ export function EmployeesPage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(emp)}
-                          className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
                           title="View / Edit Employee"
                         >
                           <Pencil className="h-3.5 w-3.5" />
@@ -430,7 +444,7 @@ export function EmployeesPage() {
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(emp)}
-                          className="rounded-md border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100"
+                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
                           title={emp.isActive ? 'Deactivate' : 'Activate'}
                         >
                           <Power className="h-3.5 w-3.5" />
@@ -456,7 +470,7 @@ export function EmployeesPage() {
         </div>
 
         {/* Pagination */}
-        <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+        <div className="flex items-center justify-between border-t border-[#E5E9F2] bg-[#FAF6EC]/50 px-4 py-2.5 text-xs text-slate-600">
           <span>
             Showing page <strong>{pagination.page}</strong> of{' '}
             <strong>{pagination.totalPages}</strong> ({pagination.total} total)
@@ -511,7 +525,7 @@ export function EmployeesPage() {
                   required
                   value={form.firstName}
                   onChange={updateField('firstName')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -523,7 +537,7 @@ export function EmployeesPage() {
                   required
                   value={form.lastName}
                   onChange={updateField('lastName')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -533,7 +547,7 @@ export function EmployeesPage() {
                   required
                   value={form.email}
                   onChange={updateField('email')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -542,7 +556,7 @@ export function EmployeesPage() {
                   type="text"
                   value={form.phone}
                   onChange={updateField('phone')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -550,7 +564,7 @@ export function EmployeesPage() {
                 <select
                   value={form.gender}
                   onChange={updateField('gender')}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 >
                   <option value="">Select</option>
                   <option value="Male">Male</option>
@@ -566,7 +580,7 @@ export function EmployeesPage() {
                   type="date"
                   value={form.dateOfBirth}
                   onChange={updateField('dateOfBirth')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -577,7 +591,7 @@ export function EmployeesPage() {
                   type="text"
                   value={form.emergencyContact}
                   onChange={updateField('emergencyContact')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -586,24 +600,17 @@ export function EmployeesPage() {
                   type="text"
                   value={form.address}
                   onChange={updateField('address')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               {!editingEmployee && (
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-700">
-                    Initial Password *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    minLength={6}
-                    value={form.password}
-                    onChange={updateField('password')}
-                    placeholder="Min 6 characters"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
+                <PasswordGeneratorInput
+                  label="Initial Password *"
+                  value={form.password}
+                  onChange={(val) => setForm((prev) => ({ ...prev, password: val }))}
+                  minLength={6}
+                  placeholder="Min 6 characters"
+                />
               )}
             </div>
           </div>
@@ -623,7 +630,7 @@ export function EmployeesPage() {
                   value={form.staffId}
                   onChange={updateField('staffId')}
                   placeholder="Auto via Number Series"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -634,7 +641,7 @@ export function EmployeesPage() {
                   required
                   value={form.departmentId}
                   onChange={updateField('departmentId')}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 >
                   <option value="">Select Department</option>
                   {departments.map((d) => (
@@ -651,7 +658,7 @@ export function EmployeesPage() {
                 <select
                   value={form.employeeRole}
                   onChange={updateField('employeeRole')}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 >
                   {EMPLOYEE_ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -668,7 +675,7 @@ export function EmployeesPage() {
                   type="text"
                   value={form.designation}
                   onChange={updateField('designation')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -680,7 +687,7 @@ export function EmployeesPage() {
                   required
                   value={form.dateOfJoining}
                   onChange={updateField('dateOfJoining')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
             </div>
@@ -698,7 +705,7 @@ export function EmployeesPage() {
                   type="text"
                   value={form.bankName}
                   onChange={updateField('bankName')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -709,7 +716,7 @@ export function EmployeesPage() {
                   type="text"
                   value={form.bankAccountNo}
                   onChange={updateField('bankAccountNo')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -718,7 +725,7 @@ export function EmployeesPage() {
                   type="text"
                   value={form.ifscCode}
                   onChange={updateField('ifscCode')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm uppercase focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm uppercase focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -727,7 +734,7 @@ export function EmployeesPage() {
                   type="text"
                   value={form.panNumber}
                   onChange={updateField('panNumber')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm uppercase focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm uppercase focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
             </div>
@@ -750,7 +757,7 @@ export function EmployeesPage() {
                   required
                   value={form.baseSalary}
                   onChange={updateField('baseSalary')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -761,7 +768,7 @@ export function EmployeesPage() {
                   step="0.01"
                   value={form.hra}
                   onChange={updateField('hra')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -772,7 +779,7 @@ export function EmployeesPage() {
                   step="0.01"
                   value={form.allowances}
                   onChange={updateField('allowances')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -785,7 +792,7 @@ export function EmployeesPage() {
                   step="0.01"
                   value={form.pfDeduction}
                   onChange={updateField('pfDeduction')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
               <div>
@@ -798,12 +805,12 @@ export function EmployeesPage() {
                   step="0.01"
                   value={form.taxDeduction}
                   onChange={updateField('taxDeduction')}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-[#C5A059] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-6 rounded-lg border border-indigo-100 bg-indigo-50 px-4 py-2.5 text-xs text-indigo-900">
+            <div className="mt-3 flex flex-wrap gap-6 rounded-lg border border-[#F2E6CA] bg-[#FAF6EC] px-4 py-2.5 text-xs text-[#0B2545]">
               <span>
                 Gross Salary: <strong>{formatMoney(salaryPreview.gross)}</strong>
               </span>
@@ -817,14 +824,14 @@ export function EmployeesPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {saving ? 'Saving...' : editingEmployee ? 'Update Employee' : 'Create Employee'}
             </button>
@@ -840,6 +847,17 @@ export function EmployeesPage() {
         message={`Are you sure you want to delete ${deleteTarget?.firstName} ${deleteTarget?.lastName} (${deleteTarget?.staffId})?`}
         loading={deleting}
         error={deleteError}
+      />
+
+      <CredentialsIssuedModal
+        isOpen={Boolean(issuedCreds)}
+        onClose={() => setIssuedCreds(null)}
+        title="Staff Login Credentials Ready"
+        name={issuedCreds?.name}
+        subtitle={issuedCreds?.subtitle}
+        userId={issuedCreds?.userId}
+        email={issuedCreds?.email}
+        password={issuedCreds?.password}
       />
     </section>
   );

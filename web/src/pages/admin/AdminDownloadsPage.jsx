@@ -74,7 +74,7 @@ export function AdminDownloadsPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Downloads</h1>
+          <h1 className="text-lg font-bold text-[#0B2545]">Downloads</h1>
           <p className="text-xs text-slate-500">
             Stream live PostgreSQL CSV exports directly from memory (zero server disk files)
           </p>
@@ -119,10 +119,10 @@ export function AdminDownloadsPage() {
         {cards.map((card) => (
           <div
             key={card.key}
-            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+            className="flex flex-col justify-between rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-5 shadow-xs"
           >
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">{card.title}</h2>
+              <h2 className="text-sm font-semibold text-[#0B2545]">{card.title}</h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">{card.description}</p>
             </div>
 
@@ -139,7 +139,7 @@ export function AdminDownloadsPage() {
                     fallbackFilename: card.filename,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>

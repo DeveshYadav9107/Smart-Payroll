@@ -30,7 +30,7 @@ export function StudentNotificationsPage() {
   return (
     <section className="space-y-5">
       <div>
-        <h1 className="text-lg font-semibold text-slate-900">Notifications</h1>
+        <h1 className="text-lg font-bold text-[#0B2545]">Notifications</h1>
         <p className="text-xs text-slate-500">
           School-wide and class-specific announcements
         </p>
@@ -55,12 +55,14 @@ export function StudentNotificationsPage() {
           notifications.map((n) => (
             <div
               key={n.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+              className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-5 shadow-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Bell className="h-4 w-4 text-amber-600" />
-                  <h2 className="text-sm font-semibold text-slate-900">{n.title}</h2>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
+                    <Bell className="h-3.5 w-3.5" />
+                  </span>
+                  <h2 className="text-sm font-semibold text-[#0B2545]">{n.title}</h2>
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge

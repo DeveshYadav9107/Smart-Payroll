@@ -29,6 +29,9 @@ import {
   submitFeePaymentSchema,
   updateStudentProfileSchema,
 } from './studentPortal.schema.js';
+import { studentTransportRouter } from '../transport/transport.routes.js';
+import { studentScholarshipRouter } from '../scholarships/scholarship.routes.js';
+import { studentMarksRouter } from '../marks/marks.routes.js';
 
 const router = Router();
 
@@ -65,6 +68,10 @@ router.get(
   validate(idParamSchema, 'params'),
   getStudentFeeReceiptController
 );
+
+router.use('/transport', studentTransportRouter);
+router.use('/scholarships', studentScholarshipRouter);
+router.use('/marks', studentMarksRouter);
 
 router.get('/support-tickets', listStudentSupportTicketsController);
 router.post(

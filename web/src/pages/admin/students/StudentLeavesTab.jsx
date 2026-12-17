@@ -98,17 +98,17 @@ export function StudentLeavesTab() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-slate-50 text-slate-600">
+            <thead className="bg-[#FAF6EC] text-[#0B2545]">
               <tr>
-                <th className="px-4 py-3 font-semibold">Student</th>
-                <th className="px-4 py-3 font-semibold">Class</th>
-                <th className="px-4 py-3 font-semibold">Dates</th>
-                <th className="px-4 py-3 font-semibold">Reason</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 text-right font-semibold">Review</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Student</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Class</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Dates</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Reason</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
+                <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider">Review</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -209,7 +209,7 @@ export function StudentLeavesTab() {
             <button
               type="button"
               onClick={() => setReviewModal(null)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
             >
               Cancel
             </button>

@@ -97,4 +97,32 @@ export const staffApi = {
     const res = await axiosClient.post('/staff/support-tickets', payload);
     return res.data;
   },
+
+  // Student Marks Entry
+  async listMarkClasses() {
+    const res = await axiosClient.get('/staff/marks/classes');
+    return res.data;
+  },
+  async listMarkStudents(params = {}) {
+    const res = await axiosClient.get('/staff/marks/students', { params });
+    return res.data;
+  },
+  async listMarkSubjects(params = {}) {
+    const res = await axiosClient.get('/staff/marks/subjects', { params });
+    return res.data;
+  },
+  async createMarkSubject(payload) {
+    const res = await axiosClient.post('/staff/marks/subjects', payload);
+    return res.data;
+  },
+  async getMarkEntries(examScheduleId) {
+    const res = await axiosClient.get('/staff/marks/entries', {
+      params: { examScheduleId },
+    });
+    return res.data;
+  },
+  async bulkSaveMarks(payload) {
+    const res = await axiosClient.post('/staff/marks/entries/bulk', payload);
+    return res.data;
+  },
 };

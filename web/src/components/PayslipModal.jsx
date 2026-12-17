@@ -68,21 +68,19 @@ export function PayslipModal({ isOpen, onClose, receipt, loading = false, error 
             {/* School Header */}
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div className="flex items-center gap-3">
-                {school?.logoUrl && (
-                  <img
-                    src={school.logoUrl}
-                    alt="School Logo"
-                    className="h-12 w-12 rounded object-contain"
-                  />
-                )}
+                <img
+                  src={school?.logoUrl || '/rms-logo.png'}
+                  alt="School Logo"
+                  className="h-12 w-12 rounded object-contain"
+                />
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    {school?.schoolName || 'Smart-Payroll Institution'}
+                  <h3 className="text-base font-bold text-[#0B2545]">
+                    {school?.schoolName || 'RMS World School'}
                   </h3>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#64748B]">
                     {[school?.address, school?.city, school?.state, school?.pincode]
                       .filter(Boolean)
-                      .join(', ') || 'Official Salary Payslip'}
+                      .join(', ') || 'Official Salary Payslip • RMS Group of Institutions'}
                   </p>
                 </div>
               </div>
@@ -193,7 +191,7 @@ export function PayslipModal({ isOpen, onClose, receipt, loading = false, error 
             </div>
 
             {/* Net Salary Bar */}
-            <div className="flex flex-wrap items-center justify-between rounded-lg bg-indigo-50 px-4 py-3 text-sm text-indigo-950">
+            <div className="flex flex-wrap items-center justify-between rounded-lg border border-[#C5A059]/40 bg-[#FAF6EC] px-4 py-3 text-sm text-[#0B2545]">
               <span className="font-semibold">Net Payable Salary</span>
               <span className="text-lg font-bold">{money(payroll.netSalary)}</span>
             </div>
@@ -204,16 +202,16 @@ export function PayslipModal({ isOpen, onClose, receipt, loading = false, error 
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[#E5E9F2] px-4 py-2 text-xs font-medium text-[#334155] hover:bg-slate-50"
             >
               Close
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-medium text-white hover:bg-[#123663]"
             >
-              <Printer className="h-3.5 w-3.5" />
+              <Printer className="h-3.5 w-3.5 text-[#E3C68A]" />
               <span>Print / Save PDF</span>
             </button>
           </div>

@@ -2,6 +2,7 @@ import { prisma } from '../../config/prisma.js';
 import { sendEmail } from '../../config/mailer.js';
 import { AppError } from '../../middlewares/error.middleware.js';
 import { hashPassword } from '../../utils/hash.js';
+import { assertIdentifiersGloballyUnique } from '../../utils/identifierCheck.js';
 
 const CREDENTIALS_SELECT = {
   id: true,
@@ -97,17 +98,10 @@ export async function updateStaffId(id, { staffId }) {
     throw new AppError('Staff account not found.', 404);
   }
 
-  const duplicate = await prisma.employee.findFirst({
-    where: {
-      staffId,
-      id: { not: id },
-    },
-    select: { id: true },
+  await assertIdentifiersGloballyUnique(prisma, [staffId], {
+    excludeRole: 'STAFF',
+    excludeId: id,
   });
-
-  if (duplicate) {
-    throw new AppError(`Staff ID '${staffId}' is already assigned to another employee.`, 409);
-  }
 
   return prisma.employee.update({
     where: { id },

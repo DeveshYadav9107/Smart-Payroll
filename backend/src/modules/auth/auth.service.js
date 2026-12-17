@@ -42,6 +42,7 @@ export function clearRefreshCookie(res) {
 function formatAdminProfile(admin) {
   return {
     id: admin.id,
+    userId: admin.email,
     role: 'ADMIN',
     name: admin.name,
     email: admin.email,
@@ -53,6 +54,7 @@ function formatAdminProfile(admin) {
 function formatStaffProfile(employee) {
   return {
     id: employee.id,
+    userId: employee.staffId,
     role: 'STAFF',
     staffId: employee.staffId,
     name: `${employee.firstName} ${employee.lastName}`.trim(),
@@ -73,6 +75,7 @@ function formatStaffProfile(employee) {
 function formatStudentProfile(student) {
   return {
     id: student.id,
+    userId: student.studentCode || student.rollNumber,
     role: 'STUDENT',
     studentCode: student.studentCode,
     rollNumber: student.rollNumber,
@@ -214,6 +217,92 @@ async function verifyOtpOrThrow({ email, userRole, otp }) {
   }
 
   return record;
+}
+
+export async function loginUnified({ identifier, password, deviceInfo }) {
+  const cleanIdentifier = String(identifier || '').trim();
+
+  const [admin, employee, student] = await Promise.all([
+    prisma.admin.findFirst({
+      where: {
+        email: { equals: cleanIdentifier, mode: 'insensitive' },
+      },
+    }),
+    prisma.employee.findFirst({
+      where: {
+        OR: [
+          { staffId: { equals: cleanIdentifier, mode: 'insensitive' } },
+          { email: { equals: cleanIdentifier, mode: 'insensitive' } },
+        ],
+      },
+      include: { department: { select: { id: true, name: true, code: true } } },
+    }),
+    prisma.student.findFirst({
+      where: {
+        OR: [
+          { studentCode: { equals: cleanIdentifier, mode: 'insensitive' } },
+          { rollNumber: { equals: cleanIdentifier, mode: 'insensitive' } },
+          { email: { equals: cleanIdentifier, mode: 'insensitive' } },
+        ],
+      },
+    }),
+  ]);
+
+  const candidates = [
+    admin ? { role: 'ADMIN', record: admin } : null,
+    employee ? { role: 'STAFF', record: employee } : null,
+    student ? { role: 'STUDENT', record: student } : null,
+  ].filter(Boolean);
+
+  let matchedCandidate = null;
+  for (const candidate of candidates) {
+    // Verify password across candidate(s) before checking account status to prevent user enumeration.
+    // eslint-disable-next-line no-await-in-loop
+    const isMatch = await comparePassword(password, candidate.record.passwordHash);
+    if (isMatch) {
+      matchedCandidate = candidate;
+      break;
+    }
+  }
+
+  if (!matchedCandidate) {
+    throw new AppError('Invalid User ID or password.', 401);
+  }
+
+  const { role, record } = matchedCandidate;
+
+  if (!record.isActive) {
+    throw new AppError(
+      'Your account has been deactivated. Please contact school administration.',
+      403
+    );
+  }
+
+  if (role === 'STAFF' && !record.isVerified) {
+    throw new AppError(
+      'Your account is not verified yet. Please contact school administration.',
+      403
+    );
+  }
+
+  const tokens = await issueSessionTokens({
+    userId: record.id,
+    role,
+    email: record.email,
+    deviceInfo,
+  });
+
+  const formattedUser =
+    role === 'ADMIN'
+      ? formatAdminProfile(record)
+      : role === 'STAFF'
+        ? formatStaffProfile(record)
+        : formatStudentProfile(record);
+
+  return {
+    ...tokens,
+    user: formattedUser,
+  };
 }
 
 export async function loginAdmin({ email, password, deviceInfo }) {

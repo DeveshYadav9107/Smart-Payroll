@@ -22,6 +22,8 @@ import {
   adminFeesRouter,
   adminPaymentConfigRouter,
 } from '../payments/payment.routes.js';
+import { adminTransportRouter } from '../transport/transport.routes.js';
+import { adminScholarshipRouter } from '../scholarships/scholarship.routes.js';
 
 const router = Router();
 
@@ -44,5 +46,7 @@ router.use('/student-leaves', adminStudentLeavesRouter);
 router.use('/notifications', adminNotificationsRouter);
 router.use('/payment-config', adminPaymentConfigRouter);
 router.use('/fees', adminFeesRouter);
+router.use('/transport', adminTransportRouter);
+router.use('/scholarships', adminScholarshipRouter);
 
 export default router;
