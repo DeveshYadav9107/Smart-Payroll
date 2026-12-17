@@ -70,9 +70,13 @@ export function errorHandler(err, _req, res, _next) {
   }
 
   if (err?.name === 'MulterError') {
+    const multerMessage =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Uploaded file exceeds the maximum allowed size.'
+        : `File upload error: ${err.message}`;
     return sendError(res, {
       statusCode: 400,
-      message: `File upload error: ${err.message}`,
+      message: multerMessage,
     });
   }
 

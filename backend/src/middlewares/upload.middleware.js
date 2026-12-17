@@ -1,33 +1,50 @@
 import multer from 'multer';
 import { AppError } from './error.middleware.js';
 
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+const DEFAULT_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+const LOGO_MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
-const ALLOWED_MIME_TYPES = new Set([
+const DEFAULT_MIME_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
   'application/pdf',
-]);
+];
+
+const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 /**
- * Strictly uses multer.memoryStorage() so uploaded files never touch local disk.
- * Buffers are streamed directly to S3 / Cloudflare R2 via config/storage.js.
+ * Factory for in-memory Multer uploaders (zero local disk writes).
  */
-export const uploadMemory = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: MAX_FILE_SIZE_BYTES,
-  },
-  fileFilter(_req, file, cb) {
-    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
-      return cb(
-        new AppError(
-          'Unsupported file type. Allowed types: JPEG, PNG, WEBP, PDF.',
-          400
-        )
-      );
-    }
-    return cb(null, true);
-  },
+export function createMemoryUpload({
+  allowedMimeTypes = DEFAULT_MIME_TYPES,
+  maxFileSizeBytes = DEFAULT_MAX_FILE_SIZE_BYTES,
+  invalidTypeMessage = 'Unsupported file type.',
+} = {}) {
+  const allowedSet = new Set(allowedMimeTypes);
+
+  return multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: maxFileSizeBytes,
+    },
+    fileFilter(_req, file, cb) {
+      if (!allowedSet.has(file.mimetype)) {
+        return cb(new AppError(invalidTypeMessage, 400));
+      }
+      return cb(null, true);
+    },
+  });
+}
+
+export const uploadMemory = createMemoryUpload({
+  allowedMimeTypes: DEFAULT_MIME_TYPES,
+  maxFileSizeBytes: DEFAULT_MAX_FILE_SIZE_BYTES,
+  invalidTypeMessage: 'Unsupported file type. Allowed types: JPEG, PNG, WEBP, PDF.',
+});
+
+export const uploadLogoMemory = createMemoryUpload({
+  allowedMimeTypes: IMAGE_MIME_TYPES,
+  maxFileSizeBytes: LOGO_MAX_FILE_SIZE_BYTES,
+  invalidTypeMessage: 'Unsupported image format. Allowed types: PNG, JPEG, WEBP (max 2 MB).',
 });

@@ -32,14 +32,20 @@ import { StaffLoginPage } from '../pages/auth/StaffLoginPage.jsx';
 import { StaffRegisterPage } from '../pages/auth/StaffRegisterPage.jsx';
 import { StaffVerifyOtpPage } from '../pages/auth/StaffVerifyOtpPage.jsx';
 import { StudentLoginPage } from '../pages/auth/StudentLoginPage.jsx';
-import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage.jsx';
+import { DashboardHome } from '../pages/admin/DashboardHome.jsx';
+import { SchoolProfilePage } from '../pages/admin/SchoolProfilePage.jsx';
+import { NumberSeriesPage } from '../pages/admin/NumberSeriesPage.jsx';
+import { DepartmentsPage } from '../pages/admin/DepartmentsPage.jsx';
+import { EmployeesPage } from '../pages/admin/EmployeesPage.jsx';
+import { StaffCredentialsPage } from '../pages/admin/StaffCredentialsPage.jsx';
+import { HolidaysPage } from '../pages/admin/HolidaysPage.jsx';
 import { StaffDashboardPage } from '../pages/staff/StaffDashboardPage.jsx';
 import { StaffChangePasswordPage } from '../pages/staff/StaffChangePasswordPage.jsx';
 import { StudentDashboardPage } from '../pages/student/StudentDashboardPage.jsx';
 
 const adminNavItems = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/school-profile', label: 'School Profile', icon: Building },
+  { to: '/admin/school', label: 'School Profile', icon: Building },
   { to: '/admin/number-series', label: 'Number Series', icon: Hash },
   { to: '/admin/departments', label: 'Departments', icon: FolderOpen },
   { to: '/admin/employees', label: 'Employees', icon: Users },
@@ -94,57 +100,13 @@ export function AppRouter() {
           path="/admin"
           element={<PortalLayout portalTitle="Admin Portal" navItems={adminNavItems} />}
         >
-          <Route index element={<AdminDashboardPage />} />
-          <Route
-            path="school-profile"
-            element={
-              <ModulePlaceholderPage
-                title="School Profile"
-                description="Manage institution profile, logo, academic year, and contact details."
-                phase="Phase 2"
-              />
-            }
-          />
-          <Route
-            path="number-series"
-            element={
-              <ModulePlaceholderPage
-                title="Number Series"
-                description="Configure auto-increment prefixes and padding for payslips, receipts, and tickets."
-                phase="Phase 2"
-              />
-            }
-          />
-          <Route
-            path="departments"
-            element={
-              <ModulePlaceholderPage
-                title="Departments"
-                description="Create and manage academic and administrative departments."
-                phase="Phase 2"
-              />
-            }
-          />
-          <Route
-            path="employees"
-            element={
-              <ModulePlaceholderPage
-                title="Employees"
-                description="Onboard staff, manage salary components, and verify profiles."
-                phase="Phase 2"
-              />
-            }
-          />
-          <Route
-            path="staff-credentials"
-            element={
-              <ModulePlaceholderPage
-                title="Staff ID & Password"
-                description="Manage staff account verification status and credential resets."
-                phase="Phase 2"
-              />
-            }
-          />
+          <Route index element={<DashboardHome />} />
+          <Route path="school" element={<SchoolProfilePage />} />
+          <Route path="school-profile" element={<Navigate to="/admin/school" replace />} />
+          <Route path="number-series" element={<NumberSeriesPage />} />
+          <Route path="departments" element={<DepartmentsPage />} />
+          <Route path="employees" element={<EmployeesPage />} />
+          <Route path="staff-credentials" element={<StaffCredentialsPage />} />
           <Route
             path="attendance"
             element={
@@ -155,16 +117,7 @@ export function AppRouter() {
               />
             }
           />
-          <Route
-            path="holidays"
-            element={
-              <ModulePlaceholderPage
-                title="Holidays"
-                description="Maintain institutional holiday calendar and optional holidays."
-                phase="Phase 2"
-              />
-            }
-          />
+          <Route path="holidays" element={<HolidaysPage />} />
           <Route
             path="payroll"
             element={
