@@ -77,4 +77,69 @@ export const adminApi = {
     const res = await axiosClient.patch(`/admin/staff-credentials/${id}/verify`);
     return res.data;
   },
+
+  // Admin Attendance & Corrections
+  async listAttendance(params = {}) {
+    const res = await axiosClient.get('/admin/attendance', { params });
+    return res.data;
+  },
+  async markAttendance(payload) {
+    const res = await axiosClient.post('/admin/attendance/mark', payload);
+    return res.data;
+  },
+  async listAttendanceCorrections(params = {}) {
+    const res = await axiosClient.get('/admin/attendance/corrections', { params });
+    return res.data;
+  },
+  async reviewAttendanceCorrection(id, payload) {
+    const res = await axiosClient.patch(`/admin/attendance/corrections/${id}/review`, payload);
+    return res.data;
+  },
+  async runAttendanceScheduler(date = null) {
+    const res = await axiosClient.post('/admin/attendance/run-scheduler', date ? { date } : {});
+    return res.data;
+  },
+
+  // Admin Staff Leave Approvals
+  async listLeaves(params = {}) {
+    const res = await axiosClient.get('/admin/leaves', { params });
+    return res.data;
+  },
+  async reviewLeave(id, payload) {
+    const res = await axiosClient.patch(`/admin/leaves/${id}/review`, payload);
+    return res.data;
+  },
+
+  // Admin Reports
+  async getAttendanceReport(params = {}) {
+    const res = await axiosClient.get('/admin/reports/attendance', { params });
+    return res.data;
+  },
+  async getPayrollReport(params = {}) {
+    const res = await axiosClient.get('/admin/reports/payroll', { params });
+    return res.data;
+  },
+  async getLeavesReport(params = {}) {
+    const res = await axiosClient.get('/admin/reports/leaves', { params });
+    return res.data;
+  },
+
+  // Admin Support Tickets
+  async listSupportTickets(params = {}) {
+    const res = await axiosClient.get('/admin/support-tickets', { params });
+    return res.data;
+  },
+  async updateSupportTicket(id, payload) {
+    const res = await axiosClient.patch(`/admin/support-tickets/${id}`, payload);
+    return res.data;
+  },
+
+  // CSV Downloads (in-memory stream -> Blob)
+  async downloadCsv(endpoint, params = {}) {
+    const res = await axiosClient.get(`/admin/downloads/${endpoint}`, {
+      params,
+      responseType: 'blob',
+    });
+    return res;
+  },
 };

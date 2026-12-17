@@ -39,7 +39,18 @@ import { DepartmentsPage } from '../pages/admin/DepartmentsPage.jsx';
 import { EmployeesPage } from '../pages/admin/EmployeesPage.jsx';
 import { StaffCredentialsPage } from '../pages/admin/StaffCredentialsPage.jsx';
 import { HolidaysPage } from '../pages/admin/HolidaysPage.jsx';
-import { StaffDashboardPage } from '../pages/staff/StaffDashboardPage.jsx';
+import { AdminAttendancePage } from '../pages/admin/AdminAttendancePage.jsx';
+import { AdminPayrollPage } from '../pages/admin/AdminPayrollPage.jsx';
+import { AdminReportsPage } from '../pages/admin/AdminReportsPage.jsx';
+import { AdminSupportPage } from '../pages/admin/AdminSupportPage.jsx';
+import { AdminDownloadsPage } from '../pages/admin/AdminDownloadsPage.jsx';
+import { StaffDashboard } from '../pages/staff/StaffDashboard.jsx';
+import { StaffProfilePage } from '../pages/staff/StaffProfilePage.jsx';
+import { StaffAttendancePage } from '../pages/staff/StaffAttendancePage.jsx';
+import { StaffLeavesPage } from '../pages/staff/StaffLeavesPage.jsx';
+import { StaffPayrollPage } from '../pages/staff/StaffPayrollPage.jsx';
+import { StaffDocumentsPage } from '../pages/staff/StaffDocumentsPage.jsx';
+import { StaffSupportPage } from '../pages/staff/StaffSupportPage.jsx';
 import { StaffChangePasswordPage } from '../pages/staff/StaffChangePasswordPage.jsx';
 import { StudentDashboardPage } from '../pages/student/StudentDashboardPage.jsx';
 
@@ -107,37 +118,10 @@ export function AppRouter() {
           <Route path="departments" element={<DepartmentsPage />} />
           <Route path="employees" element={<EmployeesPage />} />
           <Route path="staff-credentials" element={<StaffCredentialsPage />} />
-          <Route
-            path="attendance"
-            element={
-              <ModulePlaceholderPage
-                title="Staff Attendance"
-                description="Review punch logs, approve attendance corrections, and monitor leaves."
-                phase="Phase 3"
-              />
-            }
-          />
+          <Route path="attendance" element={<AdminAttendancePage />} />
           <Route path="holidays" element={<HolidaysPage />} />
-          <Route
-            path="payroll"
-            element={
-              <ModulePlaceholderPage
-                title="Payroll"
-                description="Generate monthly payroll runs, deductions, and mark payslips paid."
-                phase="Phase 3"
-              />
-            }
-          />
-          <Route
-            path="reports"
-            element={
-              <ModulePlaceholderPage
-                title="Reports"
-                description="View payroll summaries, attendance metrics, and fee collection reports."
-                phase="Phase 4"
-              />
-            }
-          />
+          <Route path="payroll" element={<AdminPayrollPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
           <Route
             path="students"
             element={
@@ -158,26 +142,8 @@ export function AppRouter() {
               />
             }
           />
-          <Route
-            path="support"
-            element={
-              <ModulePlaceholderPage
-                title="Help & Support"
-                description="Respond to and resolve staff and student support tickets."
-                phase="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="downloads"
-            element={
-              <ModulePlaceholderPage
-                title="Downloads"
-                description="Export payslip registers, attendance sheets, and fee statements."
-                phase="Phase 4"
-              />
-            }
-          />
+          <Route path="support" element={<AdminSupportPage />} />
+          <Route path="downloads" element={<AdminDownloadsPage />} />
         </Route>
       </Route>
 
@@ -187,58 +153,14 @@ export function AppRouter() {
           path="/staff"
           element={<PortalLayout portalTitle="Staff Portal" navItems={staffNavItems} />}
         >
-          <Route index element={<StaffDashboardPage />} />
-          <Route path="profile" element={<ProfileViewCard title="Personal Information" />} />
-          <Route
-            path="attendance"
-            element={
-              <ModulePlaceholderPage
-                title="Attendance & Punch"
-                description="Punch in/out with GPS coordinates and request attendance corrections."
-                phase="Phase 3"
-              />
-            }
-          />
-          <Route
-            path="leaves"
-            element={
-              <ModulePlaceholderPage
-                title="Leave Management"
-                description="Apply for staff leave and track admin approval status."
-                phase="Phase 3"
-              />
-            }
-          />
-          <Route
-            path="payslips"
-            element={
-              <ModulePlaceholderPage
-                title="Salary & Payslip"
-                description="View monthly salary breakdown and download payslips."
-                phase="Phase 3"
-              />
-            }
-          />
-          <Route
-            path="documents"
-            element={
-              <ModulePlaceholderPage
-                title="My Documents"
-                description="Upload and access your verified documents stored in cloud object storage."
-                phase="Phase 3"
-              />
-            }
-          />
-          <Route
-            path="support"
-            element={
-              <ModulePlaceholderPage
-                title="Help & Support"
-                description="Submit and track HR, payroll, or IT support tickets."
-                phase="Phase 4"
-              />
-            }
-          />
+          <Route index element={<StaffDashboard />} />
+          <Route path="profile" element={<StaffProfilePage />} />
+          <Route path="attendance" element={<StaffAttendancePage />} />
+          <Route path="leaves" element={<StaffLeavesPage />} />
+          <Route path="payslips" element={<StaffPayrollPage />} />
+          <Route path="payroll" element={<Navigate to="/staff/payslips" replace />} />
+          <Route path="documents" element={<StaffDocumentsPage />} />
+          <Route path="support" element={<StaffSupportPage />} />
           <Route path="change-password" element={<StaffChangePasswordPage />} />
         </Route>
       </Route>

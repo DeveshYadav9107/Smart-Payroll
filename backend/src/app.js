@@ -14,6 +14,7 @@ import staffRoutes from './modules/staff/staff.routes.js';
 import studentRoutes from './modules/student/student.routes.js';
 import employeeRoutes from './modules/employees/employee.routes.js';
 import holidayRoutes from './modules/holidays/holiday.routes.js';
+import payrollRoutes from './modules/payroll/payroll.routes.js';
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use('/api/v1/system', systemRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/employees', employeeRoutes);
 app.use('/api/v1/holidays', holidayRoutes);
+app.use('/api/v1/payroll', payrollRoutes);
 app.use('/api/v1/staff', staffRoutes);
 app.use('/api/v1/student', studentRoutes);
 

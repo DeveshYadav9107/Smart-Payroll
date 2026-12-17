@@ -12,6 +12,7 @@ const DEFAULT_MIME_TYPES = [
 ];
 
 const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+const DOCUMENT_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
 /**
  * Factory for in-memory Multer uploaders (zero local disk writes).
@@ -47,4 +48,10 @@ export const uploadLogoMemory = createMemoryUpload({
   allowedMimeTypes: IMAGE_MIME_TYPES,
   maxFileSizeBytes: LOGO_MAX_FILE_SIZE_BYTES,
   invalidTypeMessage: 'Unsupported image format. Allowed types: PNG, JPEG, WEBP (max 2 MB).',
+});
+
+export const uploadDocumentMemory = createMemoryUpload({
+  allowedMimeTypes: DOCUMENT_MIME_TYPES,
+  maxFileSizeBytes: DEFAULT_MAX_FILE_SIZE_BYTES,
+  invalidTypeMessage: 'Unsupported document format. Allowed types: PDF, JPEG, PNG (max 5 MB).',
 });

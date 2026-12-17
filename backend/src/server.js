@@ -1,5 +1,9 @@
 import { validateEnvOnStartup, getNumericEnv } from './config/env.js';
 import { prisma } from './config/prisma.js';
+import {
+  startAttendanceScheduler,
+  stopAttendanceScheduler,
+} from './jobs/attendance.scheduler.js';
 import app from './app.js';
 
 async function startServer() {
@@ -19,10 +23,12 @@ async function startServer() {
     console.log(
       `[Server] Smart-Payroll backend listening on port ${port} (${process.env.NODE_ENV})`
     );
+    startAttendanceScheduler();
   });
 
   const shutdown = async (signal) => {
     console.log(`\n[Server] Received ${signal}. Shutting down gracefully...`);
+    stopAttendanceScheduler();
     server.close(async () => {
       await prisma.$disconnect();
       console.log('[Server] Closed HTTP server and PostgreSQL connection.');

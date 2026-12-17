@@ -6,6 +6,11 @@ import schoolRoutes from './school.routes.js';
 import numberSeriesRoutes from './numberSeries.routes.js';
 import departmentRoutes from './department.routes.js';
 import staffCredentialsRoutes from './staffCredentials.routes.js';
+import attendanceRoutes from '../attendance/attendance.routes.js';
+import leaveRoutes from '../leave/leave.routes.js';
+import reportsRoutes from './reports.routes.js';
+import supportTicketsRoutes from './supportTickets.routes.js';
+import downloadsRoutes from './downloads.routes.js';
 
 const router = Router();
 
@@ -16,5 +21,10 @@ router.use('/school', schoolRoutes);
 router.use('/number-series', numberSeriesRoutes);
 router.use('/departments', departmentRoutes);
 router.use('/staff-credentials', staffCredentialsRoutes);
+router.use('/attendance', attendanceRoutes);
+router.use('/leaves', leaveRoutes);
+router.use('/reports', reportsRoutes);
+router.use('/support-tickets', supportTicketsRoutes);
+router.use('/downloads', downloadsRoutes);
 
 export default router;

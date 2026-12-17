@@ -1,41 +1,108 @@
 import { Router } from 'express';
-import { prisma } from '../../config/prisma.js';
 import { authenticate } from '../../middlewares/auth.middleware.js';
 import { authorizeRoles } from '../../middlewares/rbac.middleware.js';
-import { asyncHandler } from '../../utils/asyncHandler.js';
-import { sendSuccess } from '../../utils/apiResponse.js';
+import { uploadDocumentMemory } from '../../middlewares/upload.middleware.js';
+import { validate } from '../../middlewares/validate.middleware.js';
+import { idParamSchema } from '../../utils/commonSchemas.js';
+import {
+  applyStaffLeaveController,
+  attendanceHistoryController,
+  cancelStaffLeaveController,
+  createCorrectionController,
+  createStaffSupportTicketController,
+  deleteStaffDocumentController,
+  getStaffDocumentDownloadUrlController,
+  getStaffPayslipReceiptController,
+  getStaffProfileController,
+  getTodayAttendanceController,
+  listCorrectionsController,
+  listStaffDocumentsController,
+  listStaffLeavesController,
+  listStaffPayslipsController,
+  listStaffSupportTicketsController,
+  punchInController,
+  punchOutController,
+  staffDashboardController,
+  updateStaffProfileController,
+  uploadStaffDocumentController,
+} from './staff.controller.js';
+import {
+  applyLeaveSchema,
+  attendanceHistoryQuerySchema,
+  createCorrectionSchema,
+  createSupportTicketSchema,
+  payslipsQuerySchema,
+  punchInOutSchema,
+  updateStaffProfileSchema,
+  uploadDocumentSchema,
+} from './staff.schema.js';
 
 const router = Router();
 
 router.use(authenticate, authorizeRoles('STAFF'));
 
+router.get('/dashboard', staffDashboardController);
+router.get('/profile', getStaffProfileController);
+router.put('/profile', validate(updateStaffProfileSchema), updateStaffProfileController);
+
+// Attendance & Corrections
+router.get('/attendance/today', getTodayAttendanceController);
+router.post('/attendance/punch-in', validate(punchInOutSchema), punchInController);
+router.post('/attendance/punch-out', validate(punchInOutSchema), punchOutController);
 router.get(
-  '/dashboard',
-  asyncHandler(async (req, res) => {
-    const employeeId = req.user.id;
+  '/attendance/history',
+  validate(attendanceHistoryQuerySchema, 'query'),
+  attendanceHistoryController
+);
+router.get('/attendance/corrections', listCorrectionsController);
+router.post(
+  '/attendance/corrections',
+  validate(createCorrectionSchema),
+  createCorrectionController
+);
 
-    const [attendanceCount, pendingLeaves, payrollCount, openTickets] = await Promise.all([
-      prisma.staffAttendance.count({ where: { employeeId } }),
-      prisma.staffLeave.count({ where: { employeeId, status: 'PENDING' } }),
-      prisma.payroll.count({ where: { employeeId } }),
-      prisma.supportTicket.count({
-        where: { raisedById: employeeId, raisedByRole: 'STAFF', status: { in: ['OPEN', 'IN_PROGRESS'] } },
-      }),
-    ]);
+// Leave Management
+router.get('/leaves', listStaffLeavesController);
+router.post('/leaves', validate(applyLeaveSchema), applyStaffLeaveController);
+router.delete('/leaves/:id', validate(idParamSchema, 'params'), cancelStaffLeaveController);
 
-    return sendSuccess(res, {
-      statusCode: 200,
-      message: 'Staff dashboard summary fetched.',
-      data: {
-        stats: {
-          attendanceCount,
-          pendingLeaves,
-          payrollCount,
-          openTickets,
-        },
-      },
-    });
-  })
+// Salary & Payslips
+router.get(
+  '/payroll/payslips',
+  validate(payslipsQuerySchema, 'query'),
+  listStaffPayslipsController
+);
+router.get(
+  '/payroll/payslips/:id/receipt',
+  validate(idParamSchema, 'params'),
+  getStaffPayslipReceiptController
+);
+
+// Documents Vault
+router.get('/documents', listStaffDocumentsController);
+router.post(
+  '/documents',
+  uploadDocumentMemory.single('file'),
+  validate(uploadDocumentSchema),
+  uploadStaffDocumentController
+);
+router.get(
+  '/documents/:id/download-url',
+  validate(idParamSchema, 'params'),
+  getStaffDocumentDownloadUrlController
+);
+router.delete(
+  '/documents/:id',
+  validate(idParamSchema, 'params'),
+  deleteStaffDocumentController
+);
+
+// Help & Support
+router.get('/support-tickets', listStaffSupportTicketsController);
+router.post(
+  '/support-tickets',
+  validate(createSupportTicketSchema),
+  createStaffSupportTicketController
 );
 
 export default router;
