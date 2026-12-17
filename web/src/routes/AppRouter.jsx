@@ -24,8 +24,6 @@ import {
 } from 'lucide-react';
 import { PortalLayout } from '../layouts/PortalLayout.jsx';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
-import { ModulePlaceholderPage } from '../components/ModulePlaceholderPage.jsx';
-import { ProfileViewCard } from '../components/ProfileViewCard.jsx';
 import { RoleSelectionPage } from '../pages/auth/RoleSelectionPage.jsx';
 import { AdminLoginPage } from '../pages/auth/AdminLoginPage.jsx';
 import { StaffLoginPage } from '../pages/auth/StaffLoginPage.jsx';
@@ -38,10 +36,12 @@ import { NumberSeriesPage } from '../pages/admin/NumberSeriesPage.jsx';
 import { DepartmentsPage } from '../pages/admin/DepartmentsPage.jsx';
 import { EmployeesPage } from '../pages/admin/EmployeesPage.jsx';
 import { StaffCredentialsPage } from '../pages/admin/StaffCredentialsPage.jsx';
-import { HolidaysPage } from '../pages/admin/HolidaysPage.jsx';
 import { AdminAttendancePage } from '../pages/admin/AdminAttendancePage.jsx';
+import { HolidaysPage } from '../pages/admin/HolidaysPage.jsx';
 import { AdminPayrollPage } from '../pages/admin/AdminPayrollPage.jsx';
 import { AdminReportsPage } from '../pages/admin/AdminReportsPage.jsx';
+import { AdminStudentsPage } from '../pages/admin/AdminStudentsPage.jsx';
+import { AdminPaymentGatewayPage } from '../pages/admin/AdminPaymentGatewayPage.jsx';
 import { AdminSupportPage } from '../pages/admin/AdminSupportPage.jsx';
 import { AdminDownloadsPage } from '../pages/admin/AdminDownloadsPage.jsx';
 import { StaffDashboard } from '../pages/staff/StaffDashboard.jsx';
@@ -52,7 +52,15 @@ import { StaffPayrollPage } from '../pages/staff/StaffPayrollPage.jsx';
 import { StaffDocumentsPage } from '../pages/staff/StaffDocumentsPage.jsx';
 import { StaffSupportPage } from '../pages/staff/StaffSupportPage.jsx';
 import { StaffChangePasswordPage } from '../pages/staff/StaffChangePasswordPage.jsx';
-import { StudentDashboardPage } from '../pages/student/StudentDashboardPage.jsx';
+import { StudentDashboard } from '../pages/student/StudentDashboard.jsx';
+import { StudentProfilePage } from '../pages/student/StudentProfilePage.jsx';
+import { StudentAttendancePage } from '../pages/student/StudentAttendancePage.jsx';
+import { StudentFeesPage } from '../pages/student/StudentFeesPage.jsx';
+import { StudentTimetablePage } from '../pages/student/StudentTimetablePage.jsx';
+import { StudentExamsPage } from '../pages/student/StudentExamsPage.jsx';
+import { StudentLeavesPage } from '../pages/student/StudentLeavesPage.jsx';
+import { StudentNotificationsPage } from '../pages/student/StudentNotificationsPage.jsx';
+import { StudentSupportPage } from '../pages/student/StudentSupportPage.jsx';
 
 const adminNavItems = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -122,26 +130,8 @@ export function AppRouter() {
           <Route path="holidays" element={<HolidaysPage />} />
           <Route path="payroll" element={<AdminPayrollPage />} />
           <Route path="reports" element={<AdminReportsPage />} />
-          <Route
-            path="students"
-            element={
-              <ModulePlaceholderPage
-                title="Students"
-                description="Manage student admissions, class sections, attendance, and fee records."
-                phase="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="payment-gateway"
-            element={
-              <ModulePlaceholderPage
-                title="Payment Gateway (Settings)"
-                description="Configure UPI, bank details, QR code, and verify fee payment proofs."
-                phase="Phase 4"
-              />
-            }
-          />
+          <Route path="students" element={<AdminStudentsPage />} />
+          <Route path="payment-gateway" element={<AdminPaymentGatewayPage />} />
           <Route path="support" element={<AdminSupportPage />} />
           <Route path="downloads" element={<AdminDownloadsPage />} />
         </Route>
@@ -171,78 +161,15 @@ export function AppRouter() {
           path="/student"
           element={<PortalLayout portalTitle="Student Portal" navItems={studentNavItems} />}
         >
-          <Route index element={<StudentDashboardPage />} />
-          <Route path="profile" element={<ProfileViewCard title="My Profile" />} />
-          <Route
-            path="attendance"
-            element={
-              <ModulePlaceholderPage
-                title="Attendance"
-                description="View daily attendance status and monthly presence summary."
-                phase="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="fees"
-            element={
-              <ModulePlaceholderPage
-                title="Fee Management"
-                description="View fee dues, upload payment proof, and download verified receipts."
-                phase="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="timetable"
-            element={
-              <ModulePlaceholderPage
-                title="Time Table"
-                description="View weekly class schedule, subjects, teachers, and room numbers."
-                phase="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="exams"
-            element={
-              <ModulePlaceholderPage
-                title="Examination"
-                description="Check upcoming exam schedules and published marksheets."
-                phase="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="leaves"
-            element={
-              <ModulePlaceholderPage
-                title="Leave Application"
-                description="Submit student leave applications and track approval status."
-                phase="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="notifications"
-            element={
-              <ModulePlaceholderPage
-                title="Notifications"
-                description="Read school-wide and class-specific announcements."
-                phase="Phase 4"
-              />
-            }
-          />
-          <Route
-            path="support"
-            element={
-              <ModulePlaceholderPage
-                title="Help & Support"
-                description="Raise and track academic, fee, or portal support tickets."
-                phase="Phase 4"
-              />
-            }
-          />
+          <Route index element={<StudentDashboard />} />
+          <Route path="profile" element={<StudentProfilePage />} />
+          <Route path="attendance" element={<StudentAttendancePage />} />
+          <Route path="fees" element={<StudentFeesPage />} />
+          <Route path="timetable" element={<StudentTimetablePage />} />
+          <Route path="exams" element={<StudentExamsPage />} />
+          <Route path="leaves" element={<StudentLeavesPage />} />
+          <Route path="notifications" element={<StudentNotificationsPage />} />
+          <Route path="support" element={<StudentSupportPage />} />
         </Route>
       </Route>
 

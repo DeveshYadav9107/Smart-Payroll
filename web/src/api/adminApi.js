@@ -142,4 +142,110 @@ export const adminApi = {
     });
     return res;
   },
+
+  // Admin Students CRUD & Academics
+  async listStudents(params = {}) {
+    const res = await axiosClient.get('/admin/students', { params });
+    return res.data;
+  },
+  async createStudent(payload) {
+    const res = await axiosClient.post('/admin/students', payload);
+    return res.data;
+  },
+  async updateStudent(id, payload) {
+    const res = await axiosClient.put(`/admin/students/${id}`, payload);
+    return res.data;
+  },
+  async toggleStudentStatus(id, isActive) {
+    const res = await axiosClient.patch(`/admin/students/${id}/status`, { isActive });
+    return res.data;
+  },
+  async resetStudentPassword(id, newPassword) {
+    const res = await axiosClient.patch(`/admin/students/${id}/reset-password`, {
+      newPassword,
+    });
+    return res.data;
+  },
+  async deleteStudent(id) {
+    const res = await axiosClient.delete(`/admin/students/${id}`);
+    return res.data;
+  },
+
+  // Student Attendance
+  async listStudentAttendance(params = {}) {
+    const res = await axiosClient.get('/admin/students/attendance', { params });
+    return res.data;
+  },
+  async bulkMarkStudentAttendance(payload) {
+    const res = await axiosClient.post('/admin/students/attendance/bulk-mark', payload);
+    return res.data;
+  },
+
+  // Timetable
+  async listTimetable(params = {}) {
+    const res = await axiosClient.get('/admin/timetable', { params });
+    return res.data;
+  },
+  async createTimetableSlot(payload) {
+    const res = await axiosClient.post('/admin/timetable', payload);
+    return res.data;
+  },
+  async updateTimetableSlot(id, payload) {
+    const res = await axiosClient.put(`/admin/timetable/${id}`, payload);
+    return res.data;
+  },
+  async deleteTimetableSlot(id) {
+    const res = await axiosClient.delete(`/admin/timetable/${id}`);
+    return res.data;
+  },
+
+  // Exams & Results
+  async listExamSchedules(params = {}) {
+    const res = await axiosClient.get('/admin/exams/schedules', { params });
+    return res.data;
+  },
+  async createExamSchedule(payload) {
+    const res = await axiosClient.post('/admin/exams/schedules', payload);
+    return res.data;
+  },
+  async updateExamSchedule(id, payload) {
+    const res = await axiosClient.put(`/admin/exams/schedules/${id}`, payload);
+    return res.data;
+  },
+  async deleteExamSchedule(id) {
+    const res = await axiosClient.delete(`/admin/exams/schedules/${id}`);
+    return res.data;
+  },
+  async listExamResults(params = {}) {
+    const res = await axiosClient.get('/admin/exams/results', { params });
+    return res.data;
+  },
+  async bulkUpsertExamResults(payload) {
+    const res = await axiosClient.post('/admin/exams/results/bulk', payload);
+    return res.data;
+  },
+
+  // Student Leaves
+  async listStudentLeaves(params = {}) {
+    const res = await axiosClient.get('/admin/student-leaves', { params });
+    return res.data;
+  },
+  async reviewStudentLeave(id, payload) {
+    const res = await axiosClient.patch(`/admin/student-leaves/${id}/review`, payload);
+    return res.data;
+  },
+
+  // Notifications
+  async listNotifications() {
+    const res = await axiosClient.get('/admin/notifications');
+    return res.data;
+  },
+  async createNotification(payload) {
+    const res = await axiosClient.post('/admin/notifications', payload);
+    return res.data;
+  },
+  async deleteNotification(id) {
+    const res = await axiosClient.delete(`/admin/notifications/${id}`);
+    return res.data;
+  },
 };

@@ -55,3 +55,9 @@ export const uploadDocumentMemory = createMemoryUpload({
   maxFileSizeBytes: DEFAULT_MAX_FILE_SIZE_BYTES,
   invalidTypeMessage: 'Unsupported document format. Allowed types: PDF, JPEG, PNG (max 5 MB).',
 });
+
+export const uploadQrMemory = createMemoryUpload({
+  allowedMimeTypes: IMAGE_MIME_TYPES,
+  maxFileSizeBytes: DEFAULT_MAX_FILE_SIZE_BYTES,
+  invalidTypeMessage: 'Unsupported QR image format. Allowed types: PNG, JPEG, WEBP (max 5 MB).',
+});

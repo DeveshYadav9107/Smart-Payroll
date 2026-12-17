@@ -1,0 +1,510 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Check, ExternalLink, Plus, Trash2, X } from 'lucide-react';
+import { adminApi } from '../../../api/adminApi.js';
+import { paymentApi } from '../../../api/paymentApi.js';
+import { extractApiError } from '../../../api/authApi.js';
+import { StatusBadge } from '../../../components/StatusBadge.jsx';
+import { ModalShell } from '../../../components/ModalShell.jsx';
+import { ConfirmModal } from '../../../components/ConfirmModal.jsx';
+
+function money(val) {
+  return Number(val || 0).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
+function feeStatusTone(status) {
+  if (status === 'PAID' || status === 'APPROVED') return 'success';
+  if (status === 'PARTIAL' || status === 'UNDER_REVIEW' || status === 'PENDING') return 'warning';
+  if (status === 'REJECTED') return 'danger';
+  return 'neutral';
+}
+
+export function FeesVerificationTab() {
+  const [feeRecords, setFeeRecords] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [students, setStudents] = useState([]);
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState('PENDING');
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  // Assign Fee Modal
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [scope, setScope] = useState('CLASS'); // 'STUDENT' | 'CLASS'
+  const [form, setForm] = useState({
+    studentId: '',
+    className: '',
+    section: '',
+    feeTitle: '',
+    academicYear: '2026-2027',
+    dueDate: '',
+    totalAmount: '',
+  });
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  // Delete Fee Record Modal
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [recRes, payRes, stuRes] = await Promise.all([
+        paymentApi.listFeeRecords(),
+        paymentApi.listFeePayments(
+          paymentStatusFilter ? { status: paymentStatusFilter } : {}
+        ),
+        adminApi.listStudents({ page: 1, limit: 100, isActive: 'true' }),
+      ]);
+      setFeeRecords(recRes.data?.records || []);
+      setPayments(payRes.data?.payments || []);
+      const stuList = stuRes.data?.students || [];
+      setStudents(stuList);
+      setForm((p) => ({ ...p, studentId: p.studentId || stuList[0]?.id || '' }));
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to load fee records and payments.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [paymentStatusFilter]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleAssignFee = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setSaving(true);
+    setNotice('');
+    try {
+      const payload = {
+        ...(scope === 'STUDENT'
+          ? { studentId: form.studentId }
+          : { className: form.className, section: form.section }),
+        feeTitle: form.feeTitle,
+        academicYear: form.academicYear,
+        dueDate: form.dueDate,
+        totalAmount: Number(form.totalAmount),
+      };
+      const res = await paymentApi.createFeeRecords(payload);
+      setAssignOpen(false);
+      setForm((p) => ({ ...p, feeTitle: '', totalAmount: '', dueDate: '' }));
+      setNotice(res.message || 'Fee record(s) assigned.');
+      await loadData();
+    } catch (err) {
+      setFormError(extractApiError(err, 'Failed to assign fee.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleVerifyPayment = async (payment, status) => {
+    setError('');
+    setNotice('');
+    try {
+      await paymentApi.verifyFeePayment(payment.id, status);
+      setNotice(`Payment ${payment.receiptNumber} ${status.toLowerCase()}.`);
+      await loadData();
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to verify payment.'));
+    }
+  };
+
+  const handleDeleteRecord = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await paymentApi.deleteFeeRecord(deleteTarget.id);
+      setDeleteTarget(null);
+      setNotice('Fee record deleted.');
+      await loadData();
+    } catch (err) {
+      setDeleteError(extractApiError(err, 'Unable to delete fee record.'));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+          {notice}
+        </div>
+      )}
+
+      {/* Pending / All Payment Verifications */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-slate-900">
+            Student Fee Payment Verification
+          </h2>
+          <select
+            value={paymentStatusFilter}
+            onChange={(e) => setPaymentStatusFilter(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+          >
+            <option value="PENDING">Pending Verification</option>
+            <option value="">All Payments</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Receipt #</th>
+                  <th className="px-4 py-3 font-semibold">Student</th>
+                  <th className="px-4 py-3 font-semibold">Fee Title</th>
+                  <th className="px-4 py-3 font-semibold">Amount</th>
+                  <th className="px-4 py-3 font-semibold">Method / Ref</th>
+                  <th className="px-4 py-3 font-semibold">Proof</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold">Verify</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {loading ? (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-6 text-center text-slate-500">
+                      Loading payments...
+                    </td>
+                  </tr>
+                ) : payments.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-6 text-center text-slate-500">
+                      No fee payments matching filter.
+                    </td>
+                  </tr>
+                ) : (
+                  payments.map((p) => (
+                    <tr key={p.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3 font-mono font-medium text-slate-800">
+                        {p.receiptNumber}
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-900">
+                          {p.student?.firstName} {p.student?.lastName}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {p.student?.rollNumber} • {p.student?.className}-{p.student?.section}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-slate-700">{p.feeRecord?.feeTitle}</td>
+                      <td className="px-4 py-3 font-semibold text-slate-900">
+                        {money(p.amount)}
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        {p.paymentMethod} {p.transactionRef ? `• ${p.transactionRef}` : ''}
+                      </td>
+                      <td className="px-4 py-3">
+                        {p.proofImageUrl ? (
+                          <a
+                            href={p.proofImageUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-indigo-600 hover:underline"
+                          >
+                            <ExternalLink className="h-3 w-3" /> View Proof
+                          </a>
+                        ) : (
+                          <span className="text-slate-400">None</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge label={p.status} tone={feeStatusTone(p.status)} />
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {p.status === 'PENDING' ? (
+                          <div className="inline-flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleVerifyPayment(p, 'APPROVED')}
+                              className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
+                            >
+                              <Check className="h-3 w-3" /> Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleVerifyPayment(p, 'REJECTED')}
+                              className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-100"
+                            >
+                              <X className="h-3 w-3" /> Reject
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400">Verified</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Fee Records */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-slate-900">Student Fee Records</h2>
+          <button
+            type="button"
+            onClick={() => {
+              setFormError('');
+              setAssignOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Assign Fee</span>
+          </button>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Student</th>
+                  <th className="px-4 py-3 font-semibold">Fee Title</th>
+                  <th className="px-4 py-3 font-semibold">Due Date</th>
+                  <th className="px-4 py-3 font-semibold">Total</th>
+                  <th className="px-4 py-3 font-semibold">Paid</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 text-right font-semibold">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {feeRecords.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-6 text-center text-slate-500">
+                      No fee records assigned yet.
+                    </td>
+                  </tr>
+                ) : (
+                  feeRecords.map((r) => (
+                    <tr key={r.id} className="hover:bg-slate-50">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-900">
+                          {r.student?.firstName} {r.student?.lastName}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {r.student?.rollNumber} • {r.student?.className}-{r.student?.section}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-slate-800">
+                        {r.feeTitle} ({r.academicYear})
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        {new Date(r.dueDate).toLocaleDateString(undefined, { timeZone: 'UTC' })}
+                      </td>
+                      <td className="px-4 py-3 font-medium">{money(r.totalAmount)}</td>
+                      <td className="px-4 py-3 text-emerald-700">{money(r.paidAmount)}</td>
+                      <td className="px-4 py-3">
+                        <StatusBadge label={r.status} tone={feeStatusTone(r.status)} />
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {r.paidAmount === 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDeleteError('');
+                              setDeleteTarget(r);
+                            }}
+                            className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                            title="Delete Fee Record"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Assign Fee Modal */}
+      <ModalShell
+        isOpen={assignOpen}
+        onClose={() => setAssignOpen(false)}
+        title="Assign Student Fee"
+      >
+        <form onSubmit={handleAssignFee} className="space-y-4">
+          {formError && (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              {formError}
+            </div>
+          )}
+
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setScope('CLASS')}
+              className={`flex-1 rounded-lg border py-2 text-xs font-medium ${
+                scope === 'CLASS'
+                  ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                  : 'border-slate-300 text-slate-600'
+              }`}
+            >
+              Bulk by Class
+            </button>
+            <button
+              type="button"
+              onClick={() => setScope('STUDENT')}
+              className={`flex-1 rounded-lg border py-2 text-xs font-medium ${
+                scope === 'STUDENT'
+                  ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                  : 'border-slate-300 text-slate-600'
+              }`}
+            >
+              Single Student
+            </button>
+          </div>
+
+          {scope === 'STUDENT' ? (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Student *</label>
+              <select
+                required
+                value={form.studentId}
+                onChange={(e) => setForm((p) => ({ ...p, studentId: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="">Select Student</option>
+                {students.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.firstName} {s.lastName} ({s.rollNumber} • {s.className}-{s.section})
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Class *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 10"
+                  value={form.className}
+                  onChange={(e) => setForm((p) => ({ ...p, className: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Section (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. A"
+                  value={form.section}
+                  onChange={(e) => setForm((p) => ({ ...p, section: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Fee Title *</label>
+            <input
+              type="text"
+              required
+              placeholder="e.g. Term 1 Tuition Fee"
+              value={form.feeTitle}
+              onChange={(e) => setForm((p) => ({ ...p, feeTitle: e.target.value }))}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Academic Year *
+              </label>
+              <input
+                type="text"
+                required
+                value={form.academicYear}
+                onChange={(e) => setForm((p) => ({ ...p, academicYear: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Due Date *</label>
+              <input
+                type="date"
+                required
+                value={form.dueDate}
+                onChange={(e) => setForm((p) => ({ ...p, dueDate: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Amount *</label>
+              <input
+                type="number"
+                required
+                min={1}
+                step="0.01"
+                value={form.totalAmount}
+                onChange={(e) => setForm((p) => ({ ...p, totalAmount: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setAssignOpen(false)}
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white disabled:opacity-60"
+            >
+              {saving ? 'Assigning...' : 'Assign Fee'}
+            </button>
+          </div>
+        </form>
+      </ModalShell>
+
+      <ConfirmModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteRecord}
+        title="Delete Fee Record"
+        message={`Delete '${deleteTarget?.feeTitle}'?`}
+        loading={deleting}
+        error={deleteError}
+      />
+    </div>
+  );
+}

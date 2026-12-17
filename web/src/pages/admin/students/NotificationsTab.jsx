@@ -1,0 +1,232 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Bell, Plus, Trash2 } from 'lucide-react';
+import { adminApi } from '../../../api/adminApi.js';
+import { extractApiError } from '../../../api/authApi.js';
+import { StatusBadge } from '../../../components/StatusBadge.jsx';
+import { ModalShell } from '../../../components/ModalShell.jsx';
+
+export function NotificationsTab() {
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [audience, setAudience] = useState('ALL_STUDENTS'); // GLOBAL | ALL_STUDENTS | CLASS
+  const [form, setForm] = useState({ title: '', message: '', targetClass: '' });
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  const loadNotifications = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await adminApi.listNotifications();
+      setNotifications(res.data?.notifications || []);
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to fetch notifications.'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
+
+  const handleBroadcast = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setSaving(true);
+    setNotice('');
+    try {
+      const payload = {
+        title: form.title,
+        message: form.message,
+        isGlobal: audience === 'GLOBAL',
+        targetRole: audience === 'GLOBAL' ? null : 'STUDENT',
+        targetClass: audience === 'CLASS' ? form.targetClass : null,
+      };
+      await adminApi.createNotification(payload);
+      setModalOpen(false);
+      setForm({ title: '', message: '', targetClass: '' });
+      setNotice('Notification broadcast sent.');
+      await loadNotifications();
+    } catch (err) {
+      setFormError(extractApiError(err, 'Failed to send notification.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    setError('');
+    setNotice('');
+    try {
+      await adminApi.deleteNotification(id);
+      setNotice('Notification deleted.');
+      await loadNotifications();
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to delete notification.'));
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => {
+            setFormError('');
+            setModalOpen(true);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Broadcast Notification</span>
+        </button>
+      </div>
+
+      {error && (
+        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+          {notice}
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {loading ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500">
+            Loading notifications...
+          </div>
+        ) : notifications.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500">
+            No notifications sent yet.
+          </div>
+        ) : (
+          notifications.map((n) => (
+            <div
+              key={n.id}
+              className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+            >
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Bell className="h-4 w-4 text-indigo-600" />
+                  <h3 className="text-sm font-semibold text-slate-900">{n.title}</h3>
+                  <StatusBadge
+                    label={
+                      n.isGlobal
+                        ? 'Global'
+                        : n.targetClass
+                          ? `Class ${n.targetClass}`
+                          : n.targetRole || 'Targeted'
+                    }
+                    tone={n.isGlobal ? 'success' : 'neutral'}
+                  />
+                </div>
+                <p className="text-xs text-slate-600">{n.message}</p>
+                <p className="text-[11px] text-slate-400">
+                  Sent on {new Date(n.createdAt).toLocaleString()}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleDelete(n.id)}
+                className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                title="Delete Notification"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+      <ModalShell
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Broadcast Notification"
+      >
+        <form onSubmit={handleBroadcast} className="space-y-4">
+          {formError && (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              {formError}
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Audience *</label>
+            <select
+              value={audience}
+              onChange={(e) => setAudience(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            >
+              <option value="GLOBAL">Global (Everyone)</option>
+              <option value="ALL_STUDENTS">All Students</option>
+              <option value="CLASS">Specific Class</option>
+            </select>
+          </div>
+
+          {audience === 'CLASS' && (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Target Class *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. 10"
+                value={form.targetClass}
+                onChange={(e) => setForm((p) => ({ ...p, targetClass: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Title *</label>
+            <input
+              type="text"
+              required
+              value={form.title}
+              onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Message *</label>
+            <textarea
+              rows={4}
+              required
+              value={form.message}
+              onChange={(e) => setForm((p) => ({ ...p, message: e.target.value }))}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white disabled:opacity-60"
+            >
+              {saving ? 'Sending...' : 'Send Broadcast'}
+            </button>
+          </div>
+        </form>
+      </ModalShell>
+    </div>
+  );
+}

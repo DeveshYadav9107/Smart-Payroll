@@ -11,6 +11,17 @@ import leaveRoutes from '../leave/leave.routes.js';
 import reportsRoutes from './reports.routes.js';
 import supportTicketsRoutes from './supportTickets.routes.js';
 import downloadsRoutes from './downloads.routes.js';
+import {
+  adminExamsRouter,
+  adminNotificationsRouter,
+  adminStudentLeavesRouter,
+  adminStudentsRouter,
+  adminTimetableRouter,
+} from '../students/adminStudent.routes.js';
+import {
+  adminFeesRouter,
+  adminPaymentConfigRouter,
+} from '../payments/payment.routes.js';
 
 const router = Router();
 
@@ -26,5 +37,12 @@ router.use('/leaves', leaveRoutes);
 router.use('/reports', reportsRoutes);
 router.use('/support-tickets', supportTicketsRoutes);
 router.use('/downloads', downloadsRoutes);
+router.use('/students', adminStudentsRouter);
+router.use('/timetable', adminTimetableRouter);
+router.use('/exams', adminExamsRouter);
+router.use('/student-leaves', adminStudentLeavesRouter);
+router.use('/notifications', adminNotificationsRouter);
+router.use('/payment-config', adminPaymentConfigRouter);
+router.use('/fees', adminFeesRouter);
 
 export default router;

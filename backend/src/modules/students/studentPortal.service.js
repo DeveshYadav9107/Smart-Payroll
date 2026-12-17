@@ -1,0 +1,579 @@
+import crypto from 'crypto';
+import { prisma } from '../../config/prisma.js';
+import { uploadBuffer } from '../../config/storage.js';
+import { AppError } from '../../middlewares/error.middleware.js';
+import {
+  getMonthBoundsUtc,
+  getTodayUtcDate,
+  roundMoney,
+  toUtcDateOnly,
+} from '../../utils/date.js';
+import { generateNextNumber } from '../../utils/numberSeries.js';
+import { getSchoolProfile } from '../admin/school.service.js';
+import {
+  getActivePaymentConfigForStudent,
+  serializeFeePayment,
+  serializeFeeRecord,
+  signOptionalObjectUrl,
+} from '../payments/payment.service.js';
+import { STUDENT_SAFE_SELECT } from './adminStudent.service.js';
+import { DAYS_OF_WEEK } from './adminStudent.schema.js';
+
+const WEEKDAY_NAMES = [
+  'SUNDAY',
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+  'SATURDAY',
+];
+
+const PROOF_MIME_TO_EXT = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+  'application/pdf': 'pdf',
+};
+
+function computeAttendanceSummary(records) {
+  let present = 0;
+  let halfDay = 0;
+  let absent = 0;
+  let onLeave = 0;
+
+  for (const r of records) {
+    if (r.status === 'PRESENT') present += 1;
+    else if (r.status === 'HALF_DAY') halfDay += 1;
+    else if (r.status === 'ABSENT') absent += 1;
+    else if (r.status === 'ON_LEAVE') onLeave += 1;
+  }
+
+  const totalMarked = present + halfDay + absent + onLeave;
+  const effectivePresent = present + halfDay * 0.5;
+  const percentage =
+    totalMarked > 0 ? roundMoney((effectivePresent / totalMarked) * 100) : 0;
+
+  return {
+    present,
+    halfDay,
+    absent,
+    onLeave,
+    totalMarked,
+    percentage,
+  };
+}
+
+function buildStudentNotificationWhere(className) {
+  return {
+    OR: [
+      { isGlobal: true },
+      {
+        targetRole: 'STUDENT',
+        OR: [{ targetClass: null }, { targetClass: '' }, { targetClass: className }],
+      },
+    ],
+  };
+}
+
+export async function getStudentDashboard(studentId) {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: STUDENT_SAFE_SELECT,
+  });
+  if (!student) {
+    throw new AppError('Student profile not found.', 404);
+  }
+
+  const todayUtc = getTodayUtcDate();
+  const todayDayName = WEEKDAY_NAMES[todayUtc.getUTCDay()];
+
+  const [
+    attendanceRecords,
+    feeRecords,
+    upcomingExams,
+    latestNotifications,
+    todayTimetable,
+  ] = await Promise.all([
+    prisma.studentAttendance.findMany({
+      where: { studentId },
+      select: { status: true },
+    }),
+    prisma.feeRecord.findMany({
+      where: { studentId },
+      select: { totalAmount: true, paidAmount: true, status: true },
+    }),
+    prisma.examSchedule.findMany({
+      where: {
+        className: student.className,
+        section: student.section,
+        examDate: { gte: todayUtc },
+      },
+      orderBy: [{ examDate: 'asc' }, { startTime: 'asc' }],
+      take: 5,
+    }),
+    prisma.notification.findMany({
+      where: buildStudentNotificationWhere(student.className),
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    }),
+    prisma.timetable.findMany({
+      where: {
+        className: student.className,
+        section: student.section,
+        dayOfWeek: todayDayName,
+      },
+      orderBy: { periodNumber: 'asc' },
+    }),
+  ]);
+
+  const attendance = computeAttendanceSummary(attendanceRecords);
+
+  let totalFees = 0;
+  let totalPaid = 0;
+  let underReviewCount = 0;
+  for (const f of feeRecords) {
+    totalFees += Number(f.totalAmount || 0);
+    totalPaid += Number(f.paidAmount || 0);
+    if (f.status === 'UNDER_REVIEW') underReviewCount += 1;
+  }
+
+  return {
+    student,
+    attendance,
+    fees: {
+      totalFees: roundMoney(totalFees),
+      totalPaid: roundMoney(totalPaid),
+      totalPending: Math.max(0, roundMoney(totalFees - totalPaid)),
+      underReviewCount,
+    },
+    upcomingExams,
+    latestNotifications,
+    todayTimetable,
+  };
+}
+
+export async function getStudentProfile(studentId) {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: STUDENT_SAFE_SELECT,
+  });
+  if (!student) throw new AppError('Student profile not found.', 404);
+  return student;
+}
+
+export async function updateStudentProfile(studentId, { phone, address, guardianPhone }) {
+  return prisma.student.update({
+    where: { id: studentId },
+    data: {
+      phone,
+      address,
+      guardianPhone,
+    },
+    select: STUDENT_SAFE_SELECT,
+  });
+}
+
+export async function getStudentAttendance(studentId, { month, year }) {
+  const where = { studentId };
+
+  if (month && year) {
+    const { start, end } = getMonthBoundsUtc(month, year);
+    where.date = { gte: start, lte: end };
+  } else if (year) {
+    where.date = {
+      gte: new Date(Date.UTC(year, 0, 1)),
+      lte: new Date(Date.UTC(year, 11, 31)),
+    };
+  }
+
+  const records = await prisma.studentAttendance.findMany({
+    where,
+    orderBy: { date: 'desc' },
+  });
+
+  return {
+    records,
+    summary: computeAttendanceSummary(records),
+  };
+}
+
+export async function getStudentTimetable(studentId) {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { className: true, section: true },
+  });
+  if (!student) throw new AppError('Student not found.', 404);
+
+  const slots = await prisma.timetable.findMany({
+    where: {
+      className: student.className,
+      section: student.section,
+    },
+    orderBy: [{ periodNumber: 'asc' }],
+  });
+
+  const grouped = {};
+  for (const day of DAYS_OF_WEEK) {
+    grouped[day] = [];
+  }
+  for (const slot of slots) {
+    const key = String(slot.dayOfWeek || '').toUpperCase();
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(slot);
+  }
+
+  return {
+    className: student.className,
+    section: student.section,
+    grouped,
+    slots,
+  };
+}
+
+export async function getStudentExams(studentId) {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { className: true, section: true },
+  });
+  if (!student) throw new AppError('Student not found.', 404);
+
+  const [schedules, results] = await Promise.all([
+    prisma.examSchedule.findMany({
+      where: {
+        className: student.className,
+        section: student.section,
+      },
+      orderBy: [{ examDate: 'asc' }, { startTime: 'asc' }],
+    }),
+    prisma.examResult.findMany({
+      where: { studentId },
+      include: {
+        examSchedule: true,
+      },
+      orderBy: [{ examSchedule: { examDate: 'desc' } }],
+    }),
+  ]);
+
+  let totalMarksObtained = 0;
+  let totalMaxMarks = 0;
+  for (const r of results) {
+    totalMarksObtained += Number(r.marksObtained || 0);
+    totalMaxMarks += Number(r.maxMarks || 0);
+  }
+
+  const overallPercentage =
+    totalMaxMarks > 0 ? roundMoney((totalMarksObtained / totalMaxMarks) * 100) : 0;
+
+  return {
+    schedules,
+    results,
+    summary: {
+      totalExamsWithResults: results.length,
+      totalMarksObtained: roundMoney(totalMarksObtained),
+      totalMaxMarks: roundMoney(totalMaxMarks),
+      overallPercentage,
+    },
+  };
+}
+
+export async function listStudentLeaves(studentId) {
+  return prisma.studentLeave.findMany({
+    where: { studentId },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+export async function applyStudentLeave(studentId, { fromDate, toDate, reason }) {
+  const start = toUtcDateOnly(fromDate);
+  const end = toUtcDateOnly(toDate);
+
+  if (!start || !end) throw new AppError('Invalid leave dates.', 400);
+  if (end < start) throw new AppError('To date must be on or after From date.', 400);
+
+  const overlapping = await prisma.studentLeave.findFirst({
+    where: {
+      studentId,
+      status: { in: ['PENDING', 'APPROVED'] },
+      fromDate: { lte: end },
+      toDate: { gte: start },
+    },
+  });
+
+  if (overlapping) {
+    throw new AppError(
+      'You already have a pending or approved leave overlapping these dates.',
+      409
+    );
+  }
+
+  return prisma.studentLeave.create({
+    data: {
+      studentId,
+      fromDate: start,
+      toDate: end,
+      reason,
+      status: 'PENDING',
+    },
+  });
+}
+
+export async function cancelStudentLeave(studentId, leaveId) {
+  const leave = await prisma.studentLeave.findUnique({ where: { id: leaveId } });
+  if (!leave) throw new AppError('Leave application not found.', 404);
+
+  if (leave.studentId !== studentId) {
+    throw new AppError('Access denied. You cannot cancel another student’s leave.', 403);
+  }
+
+  if (leave.status !== 'PENDING') {
+    throw new AppError('Only pending leave applications can be cancelled.', 400);
+  }
+
+  await prisma.studentLeave.delete({ where: { id: leaveId } });
+  return { id: leaveId };
+}
+
+export async function listStudentNotifications(studentId) {
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { className: true },
+  });
+  if (!student) throw new AppError('Student not found.', 404);
+
+  return prisma.notification.findMany({
+    where: buildStudentNotificationWhere(student.className),
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+// ============================================================================
+// STUDENT FEES & PAYMENTS
+// ============================================================================
+
+export async function listStudentFeesAndPayments(studentId) {
+  const [records, payments] = await Promise.all([
+    prisma.feeRecord.findMany({
+      where: { studentId },
+      orderBy: [{ dueDate: 'asc' }, { createdAt: 'desc' }],
+    }),
+    prisma.feePayment.findMany({
+      where: { studentId },
+      include: {
+        feeRecord: {
+          select: { id: true, feeTitle: true, academicYear: true },
+        },
+      },
+      orderBy: { paidAt: 'desc' },
+    }),
+  ]);
+
+  const serializedRecords = records.map(serializeFeeRecord);
+  const serializedPayments = await Promise.all(
+    payments.map(async (p) => {
+      const proofImageUrl = await signOptionalObjectUrl(p.proofImageKey, 300);
+      return serializeFeePayment(p, proofImageUrl);
+    })
+  );
+
+  let totalFees = 0;
+  let totalPaid = 0;
+  for (const r of serializedRecords) {
+    totalFees += r.totalAmount;
+    totalPaid += r.paidAmount;
+  }
+
+  return {
+    records: serializedRecords,
+    payments: serializedPayments,
+    summary: {
+      totalFees: roundMoney(totalFees),
+      totalPaid: roundMoney(totalPaid),
+      totalPending: Math.max(0, roundMoney(totalFees - totalPaid)),
+    },
+  };
+}
+
+export async function getStudentPaymentConfig() {
+  return getActivePaymentConfigForStudent();
+}
+
+export async function submitStudentFeePayment(
+  studentId,
+  { feeRecordId, amount, paymentMethod, transactionRef, file }
+) {
+  const feeRecord = await prisma.feeRecord.findUnique({
+    where: { id: feeRecordId },
+  });
+
+  if (!feeRecord) {
+    throw new AppError('Fee record not found.', 404);
+  }
+
+  if (feeRecord.studentId !== studentId) {
+    throw new AppError('Access denied. This fee record belongs to another student.', 403);
+  }
+
+  if (feeRecord.status === 'PAID') {
+    throw new AppError('This fee record is already fully paid.', 400);
+  }
+
+  const remainingDue = roundMoney(
+    Number(feeRecord.totalAmount) - Number(feeRecord.paidAmount)
+  );
+  const requestedAmount = roundMoney(amount);
+
+  if (requestedAmount <= 0 || requestedAmount > remainingDue) {
+    throw new AppError(
+      `Payment amount must be between 0.01 and remaining due (${remainingDue}).`,
+      400
+    );
+  }
+
+  const pendingPayments = await prisma.feePayment.aggregate({
+    where: {
+      feeRecordId,
+      status: 'PENDING',
+    },
+    _sum: { amount: true },
+  });
+  const pendingTotal = roundMoney(pendingPayments._sum.amount || 0);
+  if (requestedAmount > roundMoney(remainingDue - pendingTotal)) {
+    throw new AppError(
+      `Pending verification payments (${pendingTotal}) already cover part of the balance. Maximum allowed now: ${roundMoney(remainingDue - pendingTotal)}.`,
+      400
+    );
+  }
+
+  let proofImageKey = null;
+  if (file && Buffer.isBuffer(file.buffer)) {
+    const ext = PROOF_MIME_TO_EXT[file.mimetype];
+    if (!ext) {
+      throw new AppError(
+        'Unsupported proof file type. Allowed: PNG, JPEG, WEBP, PDF.',
+        400
+      );
+    }
+    proofImageKey = `fee-proofs/${studentId}/${crypto.randomUUID()}.${ext}`;
+    await uploadBuffer({
+      buffer: file.buffer,
+      key: proofImageKey,
+      contentType: file.mimetype,
+      metadata: {
+        studentId,
+        feeRecordId,
+      },
+    });
+  }
+
+  const createdPayment = await prisma.$transaction(async (tx) => {
+    const receiptNumber = await generateNextNumber(tx, 'RECEIPT', {
+      fallback: {
+        prefix: 'RCPT-',
+        currentNumber: 0,
+        paddingLength: 5,
+      },
+    });
+
+    const payment = await tx.feePayment.create({
+      data: {
+        feeRecordId,
+        studentId,
+        amount: requestedAmount,
+        paymentMethod,
+        transactionRef: transactionRef || null,
+        receiptNumber,
+        proofImageKey,
+        status: 'PENDING',
+      },
+    });
+
+    await tx.feeRecord.update({
+      where: { id: feeRecordId },
+      data: { status: 'UNDER_REVIEW' },
+    });
+
+    return payment;
+  });
+
+  const proofImageUrl = await signOptionalObjectUrl(createdPayment.proofImageKey, 300);
+  return serializeFeePayment(createdPayment, proofImageUrl);
+}
+
+export async function getStudentFeePaymentReceipt(studentId, paymentId) {
+  const payment = await prisma.feePayment.findUnique({
+    where: { id: paymentId },
+    include: {
+      feeRecord: true,
+      student: { select: STUDENT_SAFE_SELECT },
+    },
+  });
+
+  if (!payment) {
+    throw new AppError('Payment receipt not found.', 404);
+  }
+
+  if (payment.studentId !== studentId) {
+    throw new AppError('Access denied. This payment receipt belongs to another student.', 403);
+  }
+
+  const [school, proofImageUrl] = await Promise.all([
+    getSchoolProfile(),
+    signOptionalObjectUrl(payment.proofImageKey, 300),
+  ]);
+
+  return {
+    payment: serializeFeePayment(
+      {
+        ...payment,
+        feeRecord: undefined,
+        student: undefined,
+      },
+      proofImageUrl
+    ),
+    feeRecord: serializeFeeRecord(payment.feeRecord),
+    student: payment.student,
+    school,
+  };
+}
+
+// ============================================================================
+// STUDENT SUPPORT TICKETS
+// ============================================================================
+
+export async function listStudentSupportTickets(studentId) {
+  return prisma.supportTicket.findMany({
+    where: {
+      raisedById: studentId,
+      raisedByRole: 'STUDENT',
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+}
+
+export async function createStudentSupportTicket(
+  studentId,
+  { subject, category, message }
+) {
+  return prisma.$transaction(async (tx) => {
+    const ticketNumber = await generateNextNumber(tx, 'TICKET', {
+      fallback: {
+        prefix: 'TKT-',
+        currentNumber: 0,
+        paddingLength: 5,
+      },
+    });
+
+    return tx.supportTicket.create({
+      data: {
+        ticketNumber,
+        raisedById: studentId,
+        raisedByRole: 'STUDENT',
+        subject,
+        category,
+        message,
+        status: 'OPEN',
+      },
+    });
+  });
+}
