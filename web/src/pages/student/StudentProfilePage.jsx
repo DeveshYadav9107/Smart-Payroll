@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
+import { Camera } from 'lucide-react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export function StudentProfilePage() {
+  const { refreshProfile } = useAuth();
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({ phone: '', address: '', guardianPhone: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -53,6 +57,35 @@ export function StudentProfilePage() {
     }
   };
 
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setSuccess('');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Please select a PNG, JPEG, or WEBP image.');
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setError('Profile photo must be 3 MB or smaller.');
+      return;
+    }
+    setUploadingPhoto(true);
+    try {
+      const res = await studentApi.uploadPhoto(file);
+      if (res.data?.profile) {
+        setProfile(res.data.profile);
+      }
+      await refreshProfile();
+      setSuccess(res.message || 'Profile photo updated.');
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to upload profile photo.'));
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
+    }
+  };
+
   if (loading) {
     return (
       <div className="rounded-xl border border-[#E5E9F2] bg-white p-6 text-xs text-slate-500">
@@ -70,9 +103,43 @@ export function StudentProfilePage() {
         </p>
       </div>
 
-      {/* Read-Only Academic Info */}
+      {/* Profile Photo & Read-Only Academic Info */}
       <div className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
-        <h2 className="mb-3 border-b border-slate-100 pb-2 text-sm font-semibold text-[#0B2545]">
+        <div className="mb-4 flex flex-wrap items-center gap-4 border-b border-slate-100 pb-4">
+          {profile?.photoUrl ? (
+            <img
+              src={profile.photoUrl}
+              alt={`${profile.firstName} ${profile.lastName}`}
+              className="h-20 w-20 rounded-full border-4 border-[#DEBF81] object-cover shadow-sm"
+            />
+          ) : (
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#DEBF81] bg-[#0B2545] text-xl font-bold text-[#E3C68A] shadow-sm">
+              {(profile?.firstName || 'S').charAt(0).toUpperCase()}
+              {(profile?.lastName || '').charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div>
+            <h2 className="text-sm font-bold text-[#0B2545]">
+              {profile?.firstName} {profile?.lastName}
+            </h2>
+            <p className="text-xs text-slate-500">
+              Class {profile?.className} — Section {profile?.section} • Roll #{profile?.rollNumber}
+            </p>
+            <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C5A059] bg-[#FAF6EC] px-3 py-1.5 text-xs font-semibold text-[#0B2545] hover:bg-[#F2E6CA]">
+              <Camera className="h-3.5 w-3.5 text-[#85662D]" />
+              <span>{uploadingPhoto ? 'Uploading...' : 'Change Photo (max 3 MB)'}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                disabled={uploadingPhoto}
+                onChange={handlePhotoUpload}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </div>
+
+        <h2 className="mb-3 pb-1 text-sm font-semibold text-[#0B2545]">
           Academic Information (Read-Only)
         </h2>
         <dl className="grid gap-3 text-xs sm:grid-cols-3 lg:grid-cols-6">

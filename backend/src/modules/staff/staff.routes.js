@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../../middlewares/auth.middleware.js';
 import { authorizeRoles } from '../../middlewares/rbac.middleware.js';
-import { uploadDocumentMemory } from '../../middlewares/upload.middleware.js';
+import { uploadDocumentMemory, uploadPhotoMemory } from '../../middlewares/upload.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import { idParamSchema } from '../../utils/commonSchemas.js';
 import {
@@ -24,6 +24,7 @@ import {
   punchOutController,
   staffDashboardController,
   updateStaffProfileController,
+  uploadOwnStaffPhotoController,
   uploadStaffDocumentController,
 } from './staff.controller.js';
 import {
@@ -37,6 +38,7 @@ import {
   uploadDocumentSchema,
 } from './staff.schema.js';
 import { staffMarksRouter } from '../marks/marks.routes.js';
+import { staffAnnouncementsRouter } from '../announcements/announcement.routes.js';
 
 const router = Router();
 
@@ -45,6 +47,7 @@ router.use(authenticate, authorizeRoles('STAFF'));
 router.get('/dashboard', staffDashboardController);
 router.get('/profile', getStaffProfileController);
 router.put('/profile', validate(updateStaffProfileSchema), updateStaffProfileController);
+router.post('/profile/photo', uploadPhotoMemory.single('photo'), uploadOwnStaffPhotoController);
 
 // Attendance & Corrections
 router.get('/attendance/today', getTodayAttendanceController);
@@ -106,7 +109,8 @@ router.post(
   createStaffSupportTicketController
 );
 
-// Student Marks Entry
+// Student Marks Entry & Scoped Announcements
 router.use('/marks', staffMarksRouter);
+router.use('/announcements', staffAnnouncementsRouter);
 
 export default router;

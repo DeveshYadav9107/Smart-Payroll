@@ -7,6 +7,7 @@ import {
   listEmployees,
   toggleEmployeeStatus,
   updateEmployee,
+  uploadEmployeePhoto,
 } from './employee.service.js';
 
 export const listEmployeesController = asyncHandler(async (req, res) => {
@@ -43,6 +44,15 @@ export const updateEmployeeController = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Employee updated successfully.',
+    data: { employee },
+  });
+});
+
+export const uploadEmployeePhotoController = asyncHandler(async (req, res) => {
+  const employee = await uploadEmployeePhoto(req.validated.params.id, req.file);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Employee photo updated successfully.',
     data: { employee },
   });
 });

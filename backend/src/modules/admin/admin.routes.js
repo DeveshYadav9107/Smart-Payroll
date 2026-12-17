@@ -24,6 +24,11 @@ import {
 } from '../payments/payment.routes.js';
 import { adminTransportRouter } from '../transport/transport.routes.js';
 import { adminScholarshipRouter } from '../scholarships/scholarship.routes.js';
+import { adminTeacherSubjectsRouter } from '../marks/marks.routes.js';
+import { adminFeeStatementsRouter } from '../payments/feeStatement.routes.js';
+import { adminAcademicResultsRouter } from '../students/academicResult.routes.js';
+import { adminHappeningsRouter } from '../happenings/happening.routes.js';
+import { adminAuthoritiesRouter } from '../authorities/authority.routes.js';
 
 const router = Router();
 
@@ -48,5 +53,10 @@ router.use('/payment-config', adminPaymentConfigRouter);
 router.use('/fees', adminFeesRouter);
 router.use('/transport', adminTransportRouter);
 router.use('/scholarships', adminScholarshipRouter);
+router.use('/teacher-subjects', adminTeacherSubjectsRouter);
+router.use('/fee-statements', adminFeeStatementsRouter);
+router.use('/academic-results', adminAcademicResultsRouter);
+router.use('/happenings', adminHappeningsRouter);
+router.use('/authorities', adminAuthoritiesRouter);
 
 export default router;

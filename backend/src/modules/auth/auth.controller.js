@@ -183,7 +183,7 @@ export const changePasswordController = asyncHandler(async (req, res) => {
   const result = await changeAuthenticatedPassword({
     userId: req.user.id,
     role: req.user.role,
-    currentPassword: req.body.currentPassword,
+    currentPassword: req.body.oldPassword,
     newPassword: req.body.newPassword,
     currentRefreshToken,
   });

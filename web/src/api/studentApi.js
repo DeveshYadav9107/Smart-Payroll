@@ -13,6 +13,14 @@ export const studentApi = {
     const res = await axiosClient.put('/student/profile', payload);
     return res.data;
   },
+  async uploadPhoto(file) {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const res = await axiosClient.post('/student/profile/photo', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
   async getAttendance(params = {}) {
     const res = await axiosClient.get('/student/attendance', { params });
     return res.data;
@@ -102,6 +110,36 @@ export const studentApi = {
   // My Marks
   async getMyMarks() {
     const res = await axiosClient.get('/student/marks');
+    return res.data;
+  },
+
+  // Multi-Year Results
+  async getResults() {
+    const res = await axiosClient.get('/student/results');
+    return res.data;
+  },
+
+  // Fee Statements (JSON + PDF Blob)
+  async listFeeStatements() {
+    const res = await axiosClient.get('/student/fee-statements');
+    return res.data;
+  },
+  async downloadLiveFeeStatementBlob() {
+    const res = await axiosClient.get('/student/fee-statements/live/download', {
+      responseType: 'blob',
+    });
+    return res;
+  },
+  async downloadFeeStatementBlob(id) {
+    const res = await axiosClient.get(`/student/fee-statements/${id}/download`, {
+      responseType: 'blob',
+    });
+    return res;
+  },
+
+  // School Happenings
+  async listHappenings() {
+    const res = await axiosClient.get('/happenings');
     return res.data;
   },
 };

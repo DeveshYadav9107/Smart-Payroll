@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, Plus, Trash2 } from 'lucide-react';
+import { Bell, Pin, Plus, Trash2 } from 'lucide-react';
 import { adminApi } from '../../../api/adminApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 import { StatusBadge } from '../../../components/StatusBadge.jsx';
@@ -12,8 +12,15 @@ export function NotificationsTab() {
   const [notice, setNotice] = useState('');
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [audience, setAudience] = useState('ALL_STUDENTS'); // GLOBAL | ALL_STUDENTS | CLASS
-  const [form, setForm] = useState({ title: '', message: '', targetClass: '' });
+  const [audience, setAudience] = useState('ALL_STUDENTS'); // GLOBAL | ALL_STUDENTS | ALL_STAFF | CLASS
+  const [form, setForm] = useState({
+    title: '',
+    message: '',
+    targetClass: '',
+    targetSubject: '',
+    category: 'GENERAL',
+    isPinned: false,
+  });
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -43,13 +50,24 @@ export function NotificationsTab() {
       const payload = {
         title: form.title,
         message: form.message,
+        category: form.category || 'GENERAL',
         isGlobal: audience === 'GLOBAL',
-        targetRole: audience === 'GLOBAL' ? null : 'STUDENT',
+        targetRole:
+          audience === 'GLOBAL' ? null : audience === 'ALL_STAFF' ? 'STAFF' : 'STUDENT',
         targetClass: audience === 'CLASS' ? form.targetClass : null,
+        targetSubject: audience === 'CLASS' && form.targetSubject.trim() ? form.targetSubject.trim() : null,
+        isPinned: Boolean(form.isPinned),
       };
       await adminApi.createNotification(payload);
       setModalOpen(false);
-      setForm({ title: '', message: '', targetClass: '' });
+      setForm({
+        title: '',
+        message: '',
+        targetClass: '',
+        targetSubject: '',
+        category: 'GENERAL',
+        isPinned: false,
+      });
       setNotice('Notification broadcast sent.');
       await loadNotifications();
     } catch (err) {
@@ -119,6 +137,13 @@ export function NotificationsTab() {
                     <Bell className="h-3.5 w-3.5" />
                   </span>
                   <h3 className="text-sm font-semibold text-[#0B2545]">{n.title}</h3>
+                  {n.isPinned && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0B2545] px-2 py-0.5 text-[10px] font-bold text-[#E3C68A]">
+                      <Pin className="h-3 w-3" />
+                      PINNED
+                    </span>
+                  )}
+                  <StatusBadge label={n.category || 'GENERAL'} tone="gold" />
                   <StatusBadge
                     label={
                       n.isGlobal
@@ -129,10 +154,12 @@ export function NotificationsTab() {
                     }
                     tone={n.isGlobal ? 'success' : 'neutral'}
                   />
+                  {n.targetSubject && <StatusBadge label={n.targetSubject} tone="navy" />}
                 </div>
                 <p className="text-xs text-slate-600">{n.message}</p>
                 <p className="text-[11px] text-slate-400">
-                  Sent on {new Date(n.createdAt).toLocaleString()}
+                  Posted by {n.postedByName || 'Administration'} •{' '}
+                  {new Date(n.createdAt).toLocaleString()}
                 </p>
               </div>
               <button
@@ -160,34 +187,77 @@ export function NotificationsTab() {
             </div>
           )}
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Audience *</label>
-            <select
-              value={audience}
-              onChange={(e) => setAudience(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            >
-              <option value="GLOBAL">Global (Everyone)</option>
-              <option value="ALL_STUDENTS">All Students</option>
-              <option value="CLASS">Specific Class</option>
-            </select>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Audience *</label>
+              <select
+                value={audience}
+                onChange={(e) => setAudience(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="GLOBAL">Global (Everyone)</option>
+                <option value="ALL_STUDENTS">All Students</option>
+                <option value="ALL_STAFF">All Staff</option>
+                <option value="CLASS">Specific Class</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Category *</label>
+              <select
+                value={form.category}
+                onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="GENERAL">General</option>
+                <option value="EXAM">Exam</option>
+                <option value="MARKS">Marks</option>
+                <option value="SCHOLARSHIP">Scholarship</option>
+                <option value="FEE">Fee</option>
+                <option value="EVENT">Event</option>
+              </select>
+            </div>
           </div>
 
           {audience === 'CLASS' && (
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
-                Target Class *
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. 10"
-                value={form.targetClass}
-                onChange={(e) => setForm((p) => ({ ...p, targetClass: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Target Class *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Class 10"
+                  value={form.targetClass}
+                  onChange={(e) => setForm((p) => ({ ...p, targetClass: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">
+                  Subject (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Physics"
+                  value={form.targetSubject}
+                  onChange={(e) => setForm((p) => ({ ...p, targetSubject: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
             </div>
           )}
+
+          <label className="flex items-center gap-2 text-xs font-medium text-[#0B2545]">
+            <input
+              type="checkbox"
+              checked={form.isPinned}
+              onChange={(e) => setForm((p) => ({ ...p, isPinned: e.target.checked }))}
+              className="h-4 w-4 accent-[#0B2545]"
+            />
+            Pin this announcement to top of student/staff feed
+          </label>
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700">Title *</label>

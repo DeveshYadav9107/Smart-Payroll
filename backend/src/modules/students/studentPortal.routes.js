@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../../middlewares/auth.middleware.js';
 import { authorizeRoles } from '../../middlewares/rbac.middleware.js';
-import { uploadMemory } from '../../middlewares/upload.middleware.js';
+import { uploadMemory, uploadStudentPhotoMemory } from '../../middlewares/upload.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import { idParamSchema } from '../../utils/commonSchemas.js';
 import {
@@ -10,6 +10,7 @@ import {
   createStudentSupportTicketController,
   getStudentAttendanceController,
   studentDashboardController,
+  getStudentDirectoryController,
   getStudentExamsController,
   getStudentFeeReceiptController,
   getStudentPaymentConfigController,
@@ -21,7 +22,10 @@ import {
   listStudentSupportTicketsController,
   submitStudentFeePaymentController,
   updateStudentProfileController,
+  uploadOwnStudentPhotoController,
 } from './studentPortal.controller.js';
+import { getStudentResultsController } from './academicResult.controller.js';
+import { studentFeeStatementsRouter } from '../payments/feeStatement.routes.js';
 import {
   applyStudentLeaveSchema,
   createStudentSupportTicketSchema,
@@ -40,6 +44,11 @@ router.use(authenticate, authorizeRoles('STUDENT'));
 router.get('/dashboard', studentDashboardController);
 router.get('/profile', getStudentProfileController);
 router.put('/profile', validate(updateStudentProfileSchema), updateStudentProfileController);
+router.post(
+  '/profile/photo',
+  uploadStudentPhotoMemory.single('photo'),
+  uploadOwnStudentPhotoController
+);
 
 router.get(
   '/attendance',
@@ -72,6 +81,9 @@ router.get(
 router.use('/transport', studentTransportRouter);
 router.use('/scholarships', studentScholarshipRouter);
 router.use('/marks', studentMarksRouter);
+router.use('/fee-statements', studentFeeStatementsRouter);
+router.get('/results', getStudentResultsController);
+router.get('/directory', getStudentDirectoryController);
 
 router.get('/support-tickets', listStudentSupportTicketsController);
 router.post(

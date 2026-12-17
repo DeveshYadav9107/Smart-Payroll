@@ -1,9 +1,18 @@
+import crypto from 'crypto';
 import { prisma } from '../../config/prisma.js';
+import { deleteObject, uploadBuffer } from '../../config/storage.js';
 import { AppError } from '../../middlewares/error.middleware.js';
 import { hashPassword } from '../../utils/hash.js';
 import { assertIdentifiersGloballyUnique } from '../../utils/identifierCheck.js';
 import { generateNextNumber } from '../../utils/numberSeries.js';
 import { enumerateUtcDates, toUtcDateOnly } from '../../utils/date.js';
+import { signOptionalObjectUrl } from '../payments/payment.service.js';
+
+const PHOTO_MIME_TO_EXT = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+};
 
 export const STUDENT_SAFE_SELECT = {
   id: true,
@@ -22,6 +31,7 @@ export const STUDENT_SAFE_SELECT = {
   dateOfBirth: true,
   gender: true,
   address: true,
+  photoKey: true,
   isActive: true,
   createdAt: true,
   updatedAt: true,
@@ -78,8 +88,15 @@ export async function listStudents({
     prisma.student.count({ where }),
   ]);
 
+  const withPhotos = await Promise.all(
+    students.map(async (s) => ({
+      ...s,
+      photoUrl: await signOptionalObjectUrl(s.photoKey, 300),
+    }))
+  );
+
   return {
-    students,
+    students: withPhotos,
     pagination: {
       page,
       limit,
@@ -98,7 +115,52 @@ export async function getStudentById(id) {
   if (!student) {
     throw new AppError('Student not found.', 404);
   }
-  return student;
+  const photoUrl = await signOptionalObjectUrl(student.photoKey, 300);
+  return { ...student, photoUrl };
+}
+
+export async function uploadStudentPhoto(studentId, file) {
+  if (!file) {
+    throw new AppError('Please attach a PNG, JPEG, or WEBP photo (max 3 MB).', 400);
+  }
+
+  const ext = PHOTO_MIME_TO_EXT[file.mimetype];
+  if (!ext) {
+    throw new AppError('Unsupported photo format. Allowed types: PNG, JPEG, WEBP.', 400);
+  }
+
+  const student = await prisma.student.findUnique({
+    where: { id: studentId },
+    select: { id: true, photoKey: true },
+  });
+  if (!student) {
+    throw new AppError('Student not found.', 404);
+  }
+
+  const newKey = `student-photos/${studentId}/${crypto.randomUUID()}.${ext}`;
+  await uploadBuffer({
+    buffer: file.buffer,
+    key: newKey,
+    contentType: file.mimetype,
+    metadata: { studentId, originalName: file.originalname || 'student-photo' },
+  });
+
+  const updated = await prisma.student.update({
+    where: { id: studentId },
+    data: { photoKey: newKey },
+    select: STUDENT_SAFE_SELECT,
+  });
+
+  if (student.photoKey && student.photoKey !== newKey) {
+    try {
+      await deleteObject(student.photoKey);
+    } catch (err) {
+      console.warn('[Storage Warning - Delete Old Student Photo]', err.message);
+    }
+  }
+
+  const photoUrl = await signOptionalObjectUrl(updated.photoKey, 300);
+  return { ...updated, photoUrl };
 }
 
 export async function createStudent(payload) {
@@ -594,18 +656,28 @@ export async function listNotificationsAdmin() {
         select: { id: true, name: true },
       },
     },
-    orderBy: { createdAt: 'desc' },
+    orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
   });
 }
 
 export async function createNotificationAdmin(adminId, data) {
+  const admin = await prisma.admin.findUnique({
+    where: { id: adminId },
+    select: { name: true },
+  });
+
   return prisma.notification.create({
     data: {
       title: data.title,
       message: data.message,
+      category: data.category || 'GENERAL',
       targetRole: data.isGlobal ? null : data.targetRole || 'STUDENT',
       targetClass: data.isGlobal ? null : data.targetClass || null,
+      targetSubject: data.isGlobal ? null : data.targetSubject || null,
       isGlobal: Boolean(data.isGlobal),
+      isPinned: Boolean(data.isPinned),
+      postedByRole: 'ADMIN',
+      postedByName: admin?.name || 'School Administration',
       createdByAdminId: adminId,
     },
   });

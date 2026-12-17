@@ -16,7 +16,9 @@ import {
   serializeFeeRecord,
   signOptionalObjectUrl,
 } from '../payments/payment.service.js';
-import { STUDENT_SAFE_SELECT } from './adminStudent.service.js';
+import { listPublishedHappenings } from '../happenings/happening.service.js';
+import { getStudentMultiYearResults } from './academicResult.service.js';
+import { STUDENT_SAFE_SELECT, uploadStudentPhoto } from './adminStudent.service.js';
 import { DAYS_OF_WEEK } from './adminStudent.schema.js';
 
 const WEEKDAY_NAMES = [
@@ -70,7 +72,11 @@ function buildStudentNotificationWhere(className) {
       { isGlobal: true },
       {
         targetRole: 'STUDENT',
-        OR: [{ targetClass: null }, { targetClass: '' }, { targetClass: className }],
+        OR: [
+          { targetClass: null },
+          { targetClass: '' },
+          { targetClass: { equals: className, mode: 'insensitive' } },
+        ],
       },
     ],
   };
@@ -87,13 +93,19 @@ export async function getStudentDashboard(studentId) {
 
   const todayUtc = getTodayUtcDate();
   const todayDayName = WEEKDAY_NAMES[todayUtc.getUTCDay()];
+  const notificationWhere = buildStudentNotificationWhere(student.className);
 
   const [
     attendanceRecords,
     feeRecords,
     upcomingExams,
     latestNotifications,
+    announcementsCount,
     todayTimetable,
+    marksCount,
+    resultsData,
+    recentHappenings,
+    photoUrl,
   ] = await Promise.all([
     prisma.studentAttendance.findMany({
       where: { studentId },
@@ -101,7 +113,8 @@ export async function getStudentDashboard(studentId) {
     }),
     prisma.feeRecord.findMany({
       where: { studentId },
-      select: { totalAmount: true, paidAmount: true, status: true },
+      select: { totalAmount: true, paidAmount: true, dueDate: true, status: true },
+      orderBy: [{ dueDate: 'asc' }],
     }),
     prisma.examSchedule.findMany({
       where: {
@@ -113,9 +126,12 @@ export async function getStudentDashboard(studentId) {
       take: 5,
     }),
     prisma.notification.findMany({
-      where: buildStudentNotificationWhere(student.className),
-      orderBy: { createdAt: 'desc' },
+      where: notificationWhere,
+      orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
       take: 5,
+    }),
+    prisma.notification.count({
+      where: notificationWhere,
     }),
     prisma.timetable.findMany({
       where: {
@@ -125,6 +141,12 @@ export async function getStudentDashboard(studentId) {
       },
       orderBy: { periodNumber: 'asc' },
     }),
+    prisma.examResult.count({
+      where: { studentId },
+    }),
+    getStudentMultiYearResults(studentId),
+    listPublishedHappenings(),
+    signOptionalObjectUrl(student.photoKey, 300),
   ]);
 
   const attendance = computeAttendanceSummary(attendanceRecords);
@@ -132,24 +154,40 @@ export async function getStudentDashboard(studentId) {
   let totalFees = 0;
   let totalPaid = 0;
   let underReviewCount = 0;
+  let nearestFeeDueDate = null;
   for (const f of feeRecords) {
-    totalFees += Number(f.totalAmount || 0);
-    totalPaid += Number(f.paidAmount || 0);
+    const net = Number(f.totalAmount || 0);
+    const paid = Number(f.paidAmount || 0);
+    totalFees += net;
+    totalPaid += paid;
     if (f.status === 'UNDER_REVIEW') underReviewCount += 1;
+    if (f.status !== 'PAID' && net - paid > 0 && f.dueDate) {
+      if (!nearestFeeDueDate || new Date(f.dueDate) < new Date(nearestFeeDueDate)) {
+        nearestFeeDueDate = f.dueDate;
+      }
+    }
   }
 
   return {
-    student,
+    student: { ...student, photoUrl },
     attendance,
+    attendancePercentage: attendance.percentage,
     fees: {
       totalFees: roundMoney(totalFees),
       totalPaid: roundMoney(totalPaid),
       totalPending: Math.max(0, roundMoney(totalFees - totalPaid)),
       underReviewCount,
     },
+    nearestFeeDueDate,
+    announcementsCount,
+    marksCount,
+    overallResultPercentage: resultsData.cumulativePercentage,
+    overallResultGrade: resultsData.cumulativeGrade,
     upcomingExams,
+    upcomingExamsCount: upcomingExams.length,
     latestNotifications,
     todayTimetable,
+    recentHappenings: recentHappenings.slice(0, 3),
   };
 }
 
@@ -159,11 +197,12 @@ export async function getStudentProfile(studentId) {
     select: STUDENT_SAFE_SELECT,
   });
   if (!student) throw new AppError('Student profile not found.', 404);
-  return student;
+  const photoUrl = await signOptionalObjectUrl(student.photoKey, 300);
+  return { ...student, photoUrl };
 }
 
 export async function updateStudentProfile(studentId, { phone, address, guardianPhone }) {
-  return prisma.student.update({
+  const updated = await prisma.student.update({
     where: { id: studentId },
     data: {
       phone,
@@ -172,6 +211,12 @@ export async function updateStudentProfile(studentId, { phone, address, guardian
     },
     select: STUDENT_SAFE_SELECT,
   });
+  const photoUrl = await signOptionalObjectUrl(updated.photoKey, 300);
+  return { ...updated, photoUrl };
+}
+
+export async function uploadOwnStudentPhoto(studentId, file) {
+  return uploadStudentPhoto(studentId, file);
 }
 
 export async function getStudentAttendance(studentId, { month, year }) {
@@ -343,7 +388,7 @@ export async function listStudentNotifications(studentId) {
 
   return prisma.notification.findMany({
     where: buildStudentNotificationWhere(student.className),
-    orderBy: { createdAt: 'desc' },
+    orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
   });
 }
 

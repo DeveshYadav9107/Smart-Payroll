@@ -218,6 +218,7 @@ model Employee {
   allowances       Decimal      @default(0) @db.Decimal(12, 2)
   pfDeduction      Decimal      @default(0) @db.Decimal(12, 2)
   taxDeduction     Decimal      @default(0) @db.Decimal(12, 2)
+  photoKey         String?
   isVerified       Boolean      @default(false)
   isActive         Boolean      @default(true)
   createdAt        DateTime     @default(now())
@@ -229,6 +230,7 @@ model Employee {
   leaves                StaffLeave[]
   payrolls              Payroll[]
   documents             StaffDocument[]
+  subjectAssignments    TeacherSubjectAssignment[]
 
   @@index([departmentId])
   @@index([employeeRole])
@@ -371,17 +373,20 @@ model Student {
   dateOfBirth   DateTime? @db.Date
   gender        String?
   address       String?
+  photoKey      String?
   isActive      Boolean   @default(true)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  attendances  StudentAttendance[]
-  examResults  ExamResult[]
-  leaves       StudentLeave[]
-  feeRecords   FeeRecord[]
-  feePayments  FeePayment[]
-  transport    StudentTransport?
-  scholarships StudentScholarship[]
+  attendances     StudentAttendance[]
+  examResults     ExamResult[]
+  leaves          StudentLeave[]
+  feeRecords      FeeRecord[]
+  feePayments     FeePayment[]
+  transport       StudentTransport?
+  scholarships    StudentScholarship[]
+  feeStatements   FeeStatement[]
+  academicResults StudentAcademicResult[]
 
   @@index([className, section])
   @@index([academicYear])
@@ -488,9 +493,15 @@ model Notification {
   id               String    @id @default(cuid())
   title            String
   message          String
+  category         String    @default("GENERAL")
   targetRole       AuthRole?
   targetClass      String?
+  targetSubject    String?
   isGlobal         Boolean   @default(false)
+  isPinned         Boolean   @default(false)
+  postedByRole     AuthRole  @default(ADMIN)
+  postedByStaffId  String?
+  postedByName     String?
   createdByAdminId String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
@@ -499,6 +510,8 @@ model Notification {
 
   @@index([targetRole, targetClass])
   @@index([isGlobal])
+  @@index([isPinned, createdAt])
+  @@index([postedByStaffId])
   @@index([createdByAdminId])
 }
 
@@ -703,4 +716,110 @@ model StudentScholarship {
   @@unique([studentId, schemeId])
   @@index([studentId, applicationStatus])
   @@index([schemeId])
+}
+
+// ============================================================================
+// TEACHER SUBJECT ASSIGNMENTS, FEE STATEMENTS, YEARLY RESULTS & HAPPENINGS
+// ============================================================================
+
+model TeacherSubjectAssignment {
+  id           String   @id @default(cuid())
+  employeeId   String
+  className    String
+  section      String
+  subject      String
+  academicYear String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, className, section, subject, academicYear])
+  @@index([employeeId, isActive])
+  @@index([className, section, subject])
+}
+
+model FeeStatement {
+  id               String   @id @default(cuid())
+  statementNumber  String   @unique
+  studentId        String
+  academicYear     String
+  title            String
+  totalFees        Float
+  totalScholarship Float    @default(0)
+  netPayable       Float
+  totalPaid        Float
+  balanceDue       Float
+  remarks          String?
+  issuedByAdminId  String
+  issuedAt         DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, issuedAt])
+  @@index([academicYear])
+}
+
+model StudentAcademicResult {
+  id                 String   @id @default(cuid())
+  studentId          String
+  academicYear       String
+  className          String
+  section            String?
+  totalMarksObtained Float
+  totalMaxMarks      Float
+  percentage         Float
+  grade              String
+  resultStatus       String   @default("PASSED")
+  remarks            String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, academicYear, className])
+  @@index([studentId, academicYear])
+}
+
+model Happening {
+  id               String   @id @default(cuid())
+  title            String
+  description      String
+  category         String   @default("ACHIEVEMENT")
+  mediaType        String   @default("NONE")
+  mediaKey         String?
+  externalMediaUrl String?
+  eventDate        DateTime @default(now())
+  isPublished      Boolean  @default(true)
+  createdByAdminId String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isPublished, eventDate])
+  @@index([category])
+}
+
+// ============================================================================
+// SCHOOL AUTHORITIES / LEADERSHIP DIRECTORY
+// ============================================================================
+
+model SchoolAuthority {
+  id           String   @id @default(cuid())
+  name         String
+  roleBadge    String
+  designation  String
+  department   String?
+  email        String?
+  phone        String?
+  officeHours  String?
+  photoKey     String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
 }

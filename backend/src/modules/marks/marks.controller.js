@@ -3,25 +3,67 @@ import { sendSuccess } from '../../utils/apiResponse.js';
 import {
   bulkUpsertStaffMarks,
   createStaffSubjectExam,
+  createTeacherSubjectAssignment,
+  deleteTeacherSubjectAssignment,
+  getStaffActiveAssignments,
   getStaffMarksEntries,
   getStudentMarksSummary,
   listStaffClassSections,
   listStaffSafeStudents,
   listStaffSubjectExams,
+  listTeacherSubjectAssignments,
 } from './marks.service.js';
 
-export const listStaffClassesController = asyncHandler(async (_req, res) => {
-  const classes = await listStaffClassSections();
-  return sendSuccess(res, { statusCode: 200, message: 'Classes fetched.', data: { classes } });
+// Admin Teacher Subject Assignment Controllers
+export const listTeacherAssignmentsController = asyncHandler(async (req, res) => {
+  const assignments = await listTeacherSubjectAssignments(req.validated.query);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Teacher subject assignments fetched.',
+    data: { assignments },
+  });
+});
+
+export const createTeacherAssignmentController = asyncHandler(async (req, res) => {
+  const assignment = await createTeacherSubjectAssignment(req.body);
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Subject assigned to teacher successfully.',
+    data: { assignment },
+  });
+});
+
+export const deleteTeacherAssignmentController = asyncHandler(async (req, res) => {
+  const data = await deleteTeacherSubjectAssignment(req.validated.params.id);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Teacher subject assignment removed.',
+    data,
+  });
+});
+
+// Staff Strictly Scoped Marks Controllers
+export const listMyAssignmentsController = asyncHandler(async (req, res) => {
+  const assignments = await getStaffActiveAssignments(req.user.id);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Assigned subjects fetched.',
+    data: { assignments },
+  });
+});
+
+export const listStaffClassesController = asyncHandler(async (req, res) => {
+  const classes = await listStaffClassSections(req.user.id);
+  return sendSuccess(res, { statusCode: 200, message: 'Assigned classes fetched.', data: { classes } });
 });
 
 export const listStaffStudentsController = asyncHandler(async (req, res) => {
-  const students = await listStaffSafeStudents(req.validated.query);
+  const students = await listStaffSafeStudents(req.user.id, req.validated.query);
   return sendSuccess(res, { statusCode: 200, message: 'Students fetched.', data: { students } });
 });
 
 export const listStaffSubjectsController = asyncHandler(async (req, res) => {
-  const subjects = await listStaffSubjectExams(req.validated.query);
+  const subjects = await listStaffSubjectExams(req.user.id, req.validated.query);
   return sendSuccess(res, { statusCode: 200, message: 'Subject exams fetched.', data: { subjects } });
 });
 
@@ -35,7 +77,7 @@ export const createStaffSubjectController = asyncHandler(async (req, res) => {
 });
 
 export const getStaffMarksEntriesController = asyncHandler(async (req, res) => {
-  const data = await getStaffMarksEntries(req.validated.query.examScheduleId);
+  const data = await getStaffMarksEntries(req.user.id, req.validated.query.examScheduleId);
   return sendSuccess(res, { statusCode: 200, message: 'Student mark sheet loaded.', data });
 });
 

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { uploadStudentPhotoMemory } from '../../middlewares/upload.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import { idParamSchema } from '../../utils/commonSchemas.js';
 import {
@@ -26,6 +27,7 @@ import {
   updateExamScheduleController,
   updateStudentController,
   updateTimetableSlotController,
+  uploadStudentPhotoAdminController,
 } from './adminStudent.controller.js';
 import {
   bulkMarkStudentAttendanceSchema,
@@ -68,6 +70,12 @@ adminStudentsRouter.put(
   validate(idParamSchema, 'params'),
   validate(updateStudentSchema),
   updateStudentController
+);
+adminStudentsRouter.post(
+  '/:id/photo',
+  validate(idParamSchema, 'params'),
+  uploadStudentPhotoMemory.single('photo'),
+  uploadStudentPhotoAdminController
 );
 adminStudentsRouter.patch(
   '/:id/status',

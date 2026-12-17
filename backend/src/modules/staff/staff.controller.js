@@ -20,6 +20,7 @@ import {
   punchInStaff,
   punchOutStaff,
   updateStaffProfile,
+  uploadOwnStaffPhoto,
   uploadStaffDocument,
 } from './staff.service.js';
 
@@ -46,6 +47,15 @@ export const updateStaffProfileController = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Personal information updated.',
+    data: { profile },
+  });
+});
+
+export const uploadOwnStaffPhotoController = asyncHandler(async (req, res) => {
+  const profile = await uploadOwnStaffPhoto(req.user.id, req.file);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Profile photo updated successfully.',
     data: { profile },
   });
 });

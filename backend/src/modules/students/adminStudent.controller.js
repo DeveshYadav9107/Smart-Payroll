@@ -25,6 +25,7 @@ import {
   updateExamSchedule,
   updateStudent,
   updateTimetableSlot,
+  uploadStudentPhoto,
 } from './adminStudent.service.js';
 
 // Students CRUD
@@ -46,6 +47,15 @@ export const createStudentController = asyncHandler(async (req, res) => {
 export const updateStudentController = asyncHandler(async (req, res) => {
   const student = await updateStudent(req.validated.params.id, req.body);
   return sendSuccess(res, { statusCode: 200, message: 'Student updated.', data: { student } });
+});
+
+export const uploadStudentPhotoAdminController = asyncHandler(async (req, res) => {
+  const student = await uploadStudentPhoto(req.validated.params.id, req.file);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Student photo uploaded.',
+    data: { student },
+  });
 });
 
 export const toggleStudentStatusController = asyncHandler(async (req, res) => {

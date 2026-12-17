@@ -1,15 +1,57 @@
 import { useCallback, useEffect, useState } from 'react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
-import { StatusBadge } from '../../components/StatusBadge.jsx';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-function statusTone(status) {
-  if (status === 'PRESENT') return 'success';
-  if (status === 'HALF_DAY' || status === 'ON_LEAVE') return 'warning';
-  if (status === 'ABSENT') return 'danger';
-  return 'neutral';
+function getRowTheme(status) {
+  if (status === 'PRESENT') {
+    return {
+      row: 'bg-emerald-50 border-l-4 border-emerald-500 text-emerald-900',
+      pill: 'bg-emerald-600 text-white',
+      label: 'Present',
+    };
+  }
+  if (status === 'ABSENT') {
+    return {
+      row: 'bg-red-50 border-l-4 border-red-500 text-red-900',
+      pill: 'bg-red-600 text-white',
+      label: 'Absent',
+    };
+  }
+  if (status === 'ON_LEAVE') {
+    return {
+      row: 'bg-amber-50 border-l-4 border-amber-500 text-amber-900',
+      pill: 'bg-amber-600 text-white',
+      label: 'On Leave',
+    };
+  }
+  if (status === 'HALF_DAY') {
+    return {
+      row: 'bg-sky-50 border-l-4 border-sky-500 text-sky-900',
+      pill: 'bg-sky-600 text-white',
+      label: 'Half Day',
+    };
+  }
+  return {
+    row: 'bg-slate-50 border-l-4 border-slate-400 text-slate-800',
+    pill: 'bg-slate-600 text-white',
+    label: status || 'Holiday',
+  };
+}
+
+function formatDayAndDate(dateValue) {
+  const d = new Date(dateValue);
+  if (Number.isNaN(d.getTime())) return { day: '-', date: '-' };
+  return {
+    day: d.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' }),
+    date: d.toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }),
+  };
 }
 
 export function StudentAttendancePage() {
@@ -42,19 +84,23 @@ export function StudentAttendancePage() {
     loadAttendance();
   }, [loadAttendance]);
 
+  const pct = Math.min(100, Math.max(0, Number(summary.percentage ?? 0)));
+
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-bold text-[#0B2545]">My Attendance</h1>
-          <p className="text-xs text-slate-500">Monthly attendance summary and daily status logs</p>
+          <p className="text-xs text-slate-500">
+            Day-wise attendance log — green rows indicate Present, red rows indicate Absent
+          </p>
         </div>
 
         <div className="flex gap-2">
           <select
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-[#0B2545]"
           >
             <option value="">All Months</option>
             {MONTHS.map((m, idx) => (
@@ -67,7 +113,7 @@ export function StudentAttendancePage() {
           <select
             value={year}
             onChange={(e) => setYear(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-[#0B2545]"
           >
             {[now.getUTCFullYear() - 1, now.getUTCFullYear(), now.getUTCFullYear() + 1].map(
               (y) => (
@@ -86,8 +132,24 @@ export function StudentAttendancePage() {
         </div>
       )}
 
-      {/* Summary Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* Summary Bar */}
+      <div className="rounded-2xl border border-[#E5E9F2] bg-white p-4 shadow-xs">
+        <div className="flex items-center justify-between text-xs font-semibold text-[#0B2545]">
+          <span>Overall Attendance Rate</span>
+          <span>{pct}%</span>
+        </div>
+        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            className={`h-full rounded-full transition-all ${
+              pct >= 75 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500'
+            }`}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {[
           { label: 'Attendance %', value: `${summary.percentage ?? 0}%` },
           { label: 'Present', value: summary.present ?? 0 },
@@ -95,57 +157,56 @@ export function StudentAttendancePage() {
           { label: 'On Leave', value: summary.onLeave ?? 0 },
           { label: 'Absent', value: summary.absent ?? 0 },
         ].map((c) => (
-          <div key={c.label} className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs">
-            <p className="text-xs text-slate-500">{c.label}</p>
-            <p className="mt-2 text-2xl font-bold text-[#0B2545]">{c.value}</p>
+          <div
+            key={c.label}
+            className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-3.5 shadow-xs"
+          >
+            <p className="text-[11px] text-slate-500">{c.label}</p>
+            <p className="mt-1 text-xl font-bold text-[#0B2545]">{c.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
-              <tr>
-                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Date</th>
-                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
-                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Remarks</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={3} className="px-4 py-6 text-center text-slate-500">
-                    Loading attendance logs...
-                  </td>
-                </tr>
-              ) : records.length === 0 ? (
-                <tr>
-                  <td colSpan={3} className="px-4 py-6 text-center text-slate-500">
-                    No attendance records for this period.
-                  </td>
-                </tr>
-              ) : (
-                records.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-medium text-slate-900">
-                      {new Date(r.date).toLocaleDateString(undefined, {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        timeZone: 'UTC',
-                      })}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge label={r.status} tone={statusTone(r.status)} />
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">{r.remarks || '—'}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+      {/* Day-Wise Color-Coded Row List */}
+      <div className="space-y-2">
+        {loading ? (
+          <div className="rounded-xl border border-[#E5E9F2] bg-white p-6 text-center text-xs text-slate-500">
+            Loading daily attendance logs...
+          </div>
+        ) : records.length === 0 ? (
+          <div className="rounded-xl border border-[#E5E9F2] bg-white p-6 text-center text-xs text-slate-500">
+            No attendance records marked for this period.
+          </div>
+        ) : (
+          records.map((r) => {
+            const theme = getRowTheme(r.status);
+            const { day, date } = formatDayAndDate(r.date);
+            return (
+              <div
+                key={r.id}
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 shadow-xs ${theme.row}`}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex min-w-[42px] items-center justify-center rounded-lg bg-white/80 px-2 py-1 text-[11px] font-bold uppercase shadow-2xs">
+                    {day}
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold">{date}</p>
+                    <p className="text-[11px] opacity-80">
+                      {r.remarks || (r.markedBy ? `Marked by ${r.markedBy}` : 'Daily Attendance')}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold ${theme.pill}`}
+                >
+                  {theme.label}
+                </span>
+              </div>
+            );
+          })
+        )}
       </div>
     </section>
   );

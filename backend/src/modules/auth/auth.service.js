@@ -1,6 +1,7 @@
 import { prisma } from '../../config/prisma.js';
 import { sendEmail } from '../../config/mailer.js';
 import { AppError } from '../../middlewares/error.middleware.js';
+import { signOptionalObjectUrl } from '../payments/payment.service.js';
 import { comparePassword, hashPassword, sha256Hash } from '../../utils/hash.js';
 import {
   getTokenExpiryDate,
@@ -51,7 +52,8 @@ function formatAdminProfile(admin) {
   };
 }
 
-function formatStaffProfile(employee) {
+async function formatStaffProfile(employee) {
+  const photoUrl = await signOptionalObjectUrl(employee.photoKey, 300);
   return {
     id: employee.id,
     userId: employee.staffId,
@@ -67,12 +69,15 @@ function formatStaffProfile(employee) {
     department: employee.department
       ? { id: employee.department.id, name: employee.department.name, code: employee.department.code }
       : null,
+    photoKey: employee.photoKey || null,
+    photoUrl,
     isVerified: employee.isVerified,
     isActive: employee.isActive,
   };
 }
 
-function formatStudentProfile(student) {
+async function formatStudentProfile(student) {
+  const photoUrl = await signOptionalObjectUrl(student.photoKey, 300);
   return {
     id: student.id,
     userId: student.studentCode || student.rollNumber,
@@ -87,6 +92,8 @@ function formatStudentProfile(student) {
     className: student.className,
     section: student.section,
     academicYear: student.academicYear,
+    photoKey: student.photoKey || null,
+    photoUrl,
     isActive: student.isActive,
   };
 }
@@ -103,13 +110,13 @@ async function fetchFormattedProfile(userId, role) {
       include: { department: { select: { id: true, name: true, code: true } } },
     });
     return employee && employee.isActive && employee.isVerified
-      ? formatStaffProfile(employee)
+      ? await formatStaffProfile(employee)
       : null;
   }
 
   if (role === 'STUDENT') {
     const student = await prisma.student.findUnique({ where: { id: userId } });
-    return student && student.isActive ? formatStudentProfile(student) : null;
+    return student && student.isActive ? await formatStudentProfile(student) : null;
   }
 
   return null;
@@ -296,8 +303,8 @@ export async function loginUnified({ identifier, password, deviceInfo }) {
     role === 'ADMIN'
       ? formatAdminProfile(record)
       : role === 'STAFF'
-        ? formatStaffProfile(record)
-        : formatStudentProfile(record);
+        ? await formatStaffProfile(record)
+        : await formatStudentProfile(record);
 
   return {
     ...tokens,
@@ -483,7 +490,7 @@ export async function loginStaff({ identifier, password, deviceInfo }) {
 
   return {
     ...tokens,
-    user: formatStaffProfile(employee),
+    user: await formatStaffProfile(employee),
   };
 }
 
@@ -513,7 +520,7 @@ export async function loginStudent({ identifier, password, deviceInfo }) {
 
   return {
     ...tokens,
-    user: formatStudentProfile(student),
+    user: await formatStudentProfile(student),
   };
 }
 

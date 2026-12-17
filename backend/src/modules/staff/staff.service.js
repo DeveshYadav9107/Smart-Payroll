@@ -6,7 +6,8 @@ import {
   uploadBuffer,
 } from '../../config/storage.js';
 import { AppError } from '../../middlewares/error.middleware.js';
-import { EMPLOYEE_SAFE_SELECT } from '../employees/employee.service.js';
+import { EMPLOYEE_SAFE_SELECT, uploadEmployeePhoto } from '../employees/employee.service.js';
+import { signOptionalObjectUrl } from '../payments/payment.service.js';
 import {
   buildPayslipReceiptPayload,
   serializePayrollRecord,
@@ -157,7 +158,10 @@ export async function getStaffProfile(employeeId) {
   if (!employee) {
     throw new AppError('Staff profile not found.', 404);
   }
-  return serializeEmployeeProfile(employee);
+  return {
+    ...serializeEmployeeProfile(employee),
+    photoUrl: await signOptionalObjectUrl(employee.photoKey, 300),
+  };
 }
 
 export async function updateStaffProfile(employeeId, allowedFields) {
@@ -173,7 +177,14 @@ export async function updateStaffProfile(employeeId, allowedFields) {
     select: EMPLOYEE_SAFE_SELECT,
   });
 
-  return serializeEmployeeProfile(updated);
+  return {
+    ...serializeEmployeeProfile(updated),
+    photoUrl: await signOptionalObjectUrl(updated.photoKey, 300),
+  };
+}
+
+export async function uploadOwnStaffPhoto(employeeId, file) {
+  return uploadEmployeePhoto(employeeId, file);
 }
 
 export async function getTodayStaffAttendance(employeeId) {

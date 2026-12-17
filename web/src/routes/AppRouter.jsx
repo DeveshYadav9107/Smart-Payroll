@@ -18,15 +18,17 @@ import {
   HelpCircle,
   KeyRound,
   LayoutDashboard,
-  Receipt,
+  Newspaper,
   Umbrella,
   User,
   Users,
   Wallet,
 } from 'lucide-react';
 import { PortalLayout } from '../layouts/PortalLayout.jsx';
+import { StudentPortalLayout } from '../layouts/StudentPortalLayout.jsx';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
 import { UnifiedLoginPage } from '../pages/auth/UnifiedLoginPage.jsx';
+import { ChangePasswordPage } from '../pages/auth/ChangePasswordPage.jsx';
 import { DashboardHome } from '../pages/admin/DashboardHome.jsx';
 import { SchoolProfilePage } from '../pages/admin/SchoolProfilePage.jsx';
 import { NumberSeriesPage } from '../pages/admin/NumberSeriesPage.jsx';
@@ -43,6 +45,8 @@ import { AdminSupportPage } from '../pages/admin/AdminSupportPage.jsx';
 import { AdminDownloadsPage } from '../pages/admin/AdminDownloadsPage.jsx';
 import { AdminTransportPage } from '../pages/admin/AdminTransportPage.jsx';
 import { AdminScholarshipsPage } from '../pages/admin/AdminScholarshipsPage.jsx';
+import { TeacherSubjectsPage } from '../pages/admin/TeacherSubjectsPage.jsx';
+import { AdminHappeningsPage } from '../pages/admin/AdminHappeningsPage.jsx';
 import { StaffDashboard } from '../pages/staff/StaffDashboard.jsx';
 import { StaffProfilePage } from '../pages/staff/StaffProfilePage.jsx';
 import { StaffAttendancePage } from '../pages/staff/StaffAttendancePage.jsx';
@@ -51,18 +55,22 @@ import { StaffPayrollPage } from '../pages/staff/StaffPayrollPage.jsx';
 import { StaffDocumentsPage } from '../pages/staff/StaffDocumentsPage.jsx';
 import { StaffSupportPage } from '../pages/staff/StaffSupportPage.jsx';
 import { StaffMarksPage } from '../pages/staff/StaffMarksPage.jsx';
+import { StaffAnnouncementsPage } from '../pages/staff/StaffAnnouncementsPage.jsx';
 import { StudentDashboard } from '../pages/student/StudentDashboard.jsx';
 import { StudentProfilePage } from '../pages/student/StudentProfilePage.jsx';
 import { StudentAttendancePage } from '../pages/student/StudentAttendancePage.jsx';
 import { StudentFeesPage } from '../pages/student/StudentFeesPage.jsx';
+import { StudentFeeStatementPage } from '../pages/student/StudentFeeStatementPage.jsx';
 import { StudentTimetablePage } from '../pages/student/StudentTimetablePage.jsx';
 import { StudentExamsPage } from '../pages/student/StudentExamsPage.jsx';
+import { StudentResultsPage } from '../pages/student/StudentResultsPage.jsx';
 import { StudentLeavesPage } from '../pages/student/StudentLeavesPage.jsx';
 import { StudentNotificationsPage } from '../pages/student/StudentNotificationsPage.jsx';
 import { StudentSupportPage } from '../pages/student/StudentSupportPage.jsx';
 import { StudentTransportPage } from '../pages/student/StudentTransportPage.jsx';
 import { StudentScholarshipsPage } from '../pages/student/StudentScholarshipsPage.jsx';
 import { StudentMarksPage } from '../pages/student/StudentMarksPage.jsx';
+import { StudentHappeningsPage } from '../pages/student/StudentHappeningsPage.jsx';
 
 const adminNavItems = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -70,6 +78,7 @@ const adminNavItems = [
   { to: '/admin/number-series', label: 'Number Series', icon: Hash },
   { to: '/admin/departments', label: 'Departments', icon: FolderOpen },
   { to: '/admin/employees', label: 'Employees', icon: Users },
+  { to: '/admin/teacher-subjects', label: 'Teacher Subjects', icon: BookOpen },
   { to: '/admin/staff-credentials', label: 'Staff ID & Password', icon: KeyRound },
   { to: '/admin/attendance', label: 'Attendance', icon: Clock },
   { to: '/admin/holidays', label: 'Holidays', icon: Umbrella },
@@ -78,9 +87,11 @@ const adminNavItems = [
   { to: '/admin/students', label: 'Students', icon: GraduationCap },
   { to: '/admin/transport', label: 'Transport', icon: Bus },
   { to: '/admin/scholarships', label: 'Scholarships', icon: Award },
+  { to: '/admin/happenings', label: 'Happenings', icon: Newspaper },
   { to: '/admin/payment-gateway', label: 'Payment Gateway', icon: CreditCard },
   { to: '/admin/support', label: 'Help & Support', icon: HelpCircle },
   { to: '/admin/downloads', label: 'Downloads', icon: Download },
+  { to: '/admin/change-password', label: 'Change Password', icon: KeyRound },
 ];
 
 const staffNavItems = [
@@ -91,22 +102,9 @@ const staffNavItems = [
   { to: '/staff/payslips', label: 'Salary & Payslip', icon: Wallet },
   { to: '/staff/documents', label: 'My Documents', icon: FileText },
   { to: '/staff/marks', label: 'Student Marks', icon: ClipboardCheck },
+  { to: '/staff/announcements', label: 'Announcements', icon: Bell },
   { to: '/staff/support', label: 'Help & Support', icon: HelpCircle },
-];
-
-const studentNavItems = [
-  { to: '/student', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/student/profile', label: 'My Profile', icon: User },
-  { to: '/student/attendance', label: 'Attendance', icon: Clock },
-  { to: '/student/fees', label: 'Fee Management', icon: Receipt },
-  { to: '/student/transport', label: 'Facilities & Transport', icon: Bus },
-  { to: '/student/scholarships', label: 'Scholarships', icon: Award },
-  { to: '/student/timetable', label: 'Time Table', icon: CalendarDays },
-  { to: '/student/exams', label: 'Examination', icon: BookOpen },
-  { to: '/student/marks', label: 'My Marks', icon: ClipboardCheck },
-  { to: '/student/leaves', label: 'Leave Application', icon: FileText },
-  { to: '/student/notifications', label: 'Notifications', icon: Bell },
-  { to: '/student/support', label: 'Help & Support', icon: HelpCircle },
+  { to: '/staff/change-password', label: 'Change Password', icon: KeyRound },
 ];
 
 export function AppRouter() {
@@ -133,6 +131,7 @@ export function AppRouter() {
           <Route path="number-series" element={<NumberSeriesPage />} />
           <Route path="departments" element={<DepartmentsPage />} />
           <Route path="employees" element={<EmployeesPage />} />
+          <Route path="teacher-subjects" element={<TeacherSubjectsPage />} />
           <Route path="staff-credentials" element={<StaffCredentialsPage />} />
           <Route path="attendance" element={<AdminAttendancePage />} />
           <Route path="holidays" element={<HolidaysPage />} />
@@ -141,9 +140,11 @@ export function AppRouter() {
           <Route path="students" element={<AdminStudentsPage />} />
           <Route path="transport" element={<AdminTransportPage />} />
           <Route path="scholarships" element={<AdminScholarshipsPage />} />
+          <Route path="happenings" element={<AdminHappeningsPage />} />
           <Route path="payment-gateway" element={<AdminPaymentGatewayPage />} />
           <Route path="support" element={<AdminSupportPage />} />
           <Route path="downloads" element={<AdminDownloadsPage />} />
+          <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
       </Route>
 
@@ -161,28 +162,31 @@ export function AppRouter() {
           <Route path="payroll" element={<Navigate to="/staff/payslips" replace />} />
           <Route path="documents" element={<StaffDocumentsPage />} />
           <Route path="marks" element={<StaffMarksPage />} />
+          <Route path="announcements" element={<StaffAnnouncementsPage />} />
           <Route path="support" element={<StaffSupportPage />} />
+          <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
       </Route>
 
-      {/* Student Portal (Strict STUDENT RBAC) */}
+      {/* Student Portal (Strict STUDENT RBAC, Dual Mobile/Desktop Responsive Shell) */}
       <Route element={<ProtectedRoute allowedRole="STUDENT" />}>
-        <Route
-          path="/student"
-          element={<PortalLayout portalTitle="Student Portal" navItems={studentNavItems} />}
-        >
+        <Route path="/student" element={<StudentPortalLayout />}>
           <Route index element={<StudentDashboard />} />
+          <Route path="happenings" element={<StudentHappeningsPage />} />
           <Route path="profile" element={<StudentProfilePage />} />
           <Route path="attendance" element={<StudentAttendancePage />} />
           <Route path="fees" element={<StudentFeesPage />} />
+          <Route path="fee-statements" element={<StudentFeeStatementPage />} />
           <Route path="transport" element={<StudentTransportPage />} />
           <Route path="scholarships" element={<StudentScholarshipsPage />} />
           <Route path="timetable" element={<StudentTimetablePage />} />
           <Route path="exams" element={<StudentExamsPage />} />
+          <Route path="results" element={<StudentResultsPage />} />
           <Route path="marks" element={<StudentMarksPage />} />
           <Route path="leaves" element={<StudentLeavesPage />} />
           <Route path="notifications" element={<StudentNotificationsPage />} />
           <Route path="support" element={<StudentSupportPage />} />
+          <Route path="change-password" element={<ChangePasswordPage />} />
         </Route>
       </Route>
 

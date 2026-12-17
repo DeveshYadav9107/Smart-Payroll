@@ -17,6 +17,14 @@ export const authApi = {
     const res = await axiosClient.get('/auth/me');
     return res.data;
   },
+  async changePassword({ oldPassword, newPassword, confirmPassword }) {
+    const res = await axiosClient.post('/auth/change-password', {
+      oldPassword,
+      newPassword,
+      confirmPassword,
+    });
+    return res.data;
+  },
 };
 
 export function extractApiError(error, fallbackMessage = 'Request failed') {

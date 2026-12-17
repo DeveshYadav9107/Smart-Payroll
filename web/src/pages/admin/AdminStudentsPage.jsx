@@ -4,7 +4,9 @@ import { StudentAttendanceTab } from './students/StudentAttendanceTab.jsx';
 import { TimetableTab } from './students/TimetableTab.jsx';
 import { ExamsResultsTab } from './students/ExamsResultsTab.jsx';
 import { FeesVerificationTab } from './students/FeesVerificationTab.jsx';
+import { FeeStatementsTab } from './students/FeeStatementsTab.jsx';
 import { StudentLeavesTab } from './students/StudentLeavesTab.jsx';
+import { YearlyResultsTab } from './students/YearlyResultsTab.jsx';
 import { NotificationsTab } from './students/NotificationsTab.jsx';
 
 const TABS = [
@@ -12,7 +14,9 @@ const TABS = [
   { key: 'attendance', label: 'Student Attendance' },
   { key: 'timetable', label: 'Time Table' },
   { key: 'exams', label: 'Exams & Results' },
+  { key: 'yearlyResults', label: 'Yearly Results' },
   { key: 'fees', label: 'Fee Records & Verification' },
+  { key: 'feeStatements', label: 'Fee Statements' },
   { key: 'leaves', label: 'Student Leaves' },
   { key: 'notifications', label: 'Notifications' },
 ];
@@ -50,7 +54,9 @@ export function AdminStudentsPage() {
       {activeTab === 'attendance' && <StudentAttendanceTab />}
       {activeTab === 'timetable' && <TimetableTab />}
       {activeTab === 'exams' && <ExamsResultsTab />}
+      {activeTab === 'yearlyResults' && <YearlyResultsTab />}
       {activeTab === 'fees' && <FeesVerificationTab />}
+      {activeTab === 'feeStatements' && <FeeStatementsTab />}
       {activeTab === 'leaves' && <StudentLeavesTab />}
       {activeTab === 'notifications' && <NotificationsTab />}
     </section>

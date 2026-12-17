@@ -1,8 +1,17 @@
+import crypto from 'crypto';
 import { prisma } from '../../config/prisma.js';
+import { deleteObject, uploadBuffer } from '../../config/storage.js';
 import { AppError } from '../../middlewares/error.middleware.js';
 import { hashPassword } from '../../utils/hash.js';
 import { assertIdentifiersGloballyUnique } from '../../utils/identifierCheck.js';
 import { generateNextNumber } from '../../utils/numberSeries.js';
+import { signOptionalObjectUrl } from '../payments/payment.service.js';
+
+const STAFF_PHOTO_MIME_TO_EXT = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+};
 
 export const EMPLOYEE_SAFE_SELECT = {
   id: true,
@@ -29,6 +38,7 @@ export const EMPLOYEE_SAFE_SELECT = {
   allowances: true,
   pfDeduction: true,
   taxDeduction: true,
+  photoKey: true,
   isVerified: true,
   isActive: true,
   createdAt: true,
@@ -102,8 +112,15 @@ export async function listEmployees({
     prisma.employee.count({ where }),
   ]);
 
+  const withPhotos = await Promise.all(
+    rows.map(async (emp) => ({
+      ...serializeEmployee(emp),
+      photoUrl: await signOptionalObjectUrl(emp.photoKey, 300),
+    }))
+  );
+
   return {
-    employees: rows.map(serializeEmployee),
+    employees: withPhotos,
     pagination: {
       page,
       limit,
@@ -123,7 +140,56 @@ export async function getEmployeeById(id) {
     throw new AppError('Employee not found.', 404);
   }
 
-  return serializeEmployee(employee);
+  return {
+    ...serializeEmployee(employee),
+    photoUrl: await signOptionalObjectUrl(employee.photoKey, 300),
+  };
+}
+
+export async function uploadEmployeePhoto(employeeId, file) {
+  if (!file) {
+    throw new AppError('Please attach a PNG, JPEG, or WEBP photo (max 3 MB).', 400);
+  }
+
+  const ext = STAFF_PHOTO_MIME_TO_EXT[file.mimetype];
+  if (!ext) {
+    throw new AppError('Unsupported photo format. Allowed types: PNG, JPEG, WEBP.', 400);
+  }
+
+  const existing = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: { id: true, photoKey: true },
+  });
+  if (!existing) {
+    throw new AppError('Employee not found.', 404);
+  }
+
+  const newKey = `staff-photos/${employeeId}/${crypto.randomUUID()}.${ext}`;
+  await uploadBuffer({
+    buffer: file.buffer,
+    key: newKey,
+    contentType: file.mimetype,
+    metadata: { employeeId, originalName: file.originalname || 'staff-photo' },
+  });
+
+  const updated = await prisma.employee.update({
+    where: { id: employeeId },
+    data: { photoKey: newKey },
+    select: EMPLOYEE_SAFE_SELECT,
+  });
+
+  if (existing.photoKey && existing.photoKey !== newKey) {
+    try {
+      await deleteObject(existing.photoKey);
+    } catch (err) {
+      console.warn('[Storage Warning - Delete Old Staff Photo]', err.message);
+    }
+  }
+
+  return {
+    ...serializeEmployee(updated),
+    photoUrl: await signOptionalObjectUrl(updated.photoKey, 300),
+  };
 }
 
 export async function createEmployee(payload) {

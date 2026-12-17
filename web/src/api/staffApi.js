@@ -99,6 +99,10 @@ export const staffApi = {
   },
 
   // Student Marks Entry
+  async listMyMarkAssignments() {
+    const res = await axiosClient.get('/staff/marks/my-assignments');
+    return res.data;
+  },
   async listMarkClasses() {
     const res = await axiosClient.get('/staff/marks/classes');
     return res.data;
@@ -123,6 +127,20 @@ export const staffApi = {
   },
   async bulkSaveMarks(payload) {
     const res = await axiosClient.post('/staff/marks/entries/bulk', payload);
+    return res.data;
+  },
+
+  // Scoped Class/Subject Announcements
+  async listAnnouncements() {
+    const res = await axiosClient.get('/staff/announcements');
+    return res.data;
+  },
+  async createAnnouncement(payload) {
+    const res = await axiosClient.post('/staff/announcements', payload);
+    return res.data;
+  },
+  async deleteAnnouncement(id) {
+    const res = await axiosClient.delete(`/staff/announcements/${id}`);
     return res.data;
   },
 };

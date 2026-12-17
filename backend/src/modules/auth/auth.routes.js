@@ -3,13 +3,18 @@ import { authenticate } from '../../middlewares/auth.middleware.js';
 import { authStrictLimiter } from '../../middlewares/rateLimit.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import {
+  changePasswordController,
   disabledEndpointController,
   logoutController,
   meController,
   refreshController,
   unifiedLoginController,
 } from './auth.controller.js';
-import { refreshBodySchema, unifiedLoginSchema } from './auth.schema.js';
+import {
+  changePasswordSchema,
+  refreshBodySchema,
+  unifiedLoginSchema,
+} from './auth.schema.js';
 
 const router = Router();
 
@@ -43,11 +48,11 @@ router.post('/logout', validate(refreshBodySchema), logoutController);
 
 router.get('/me', authenticate, meController);
 
-// Self-service password changes are managed by Administration for now
 router.post(
   '/change-password',
   authenticate,
-  disabledEndpointController('Password changes are managed by Administration for now.')
+  validate(changePasswordSchema),
+  changePasswordController
 );
 
 export default router;

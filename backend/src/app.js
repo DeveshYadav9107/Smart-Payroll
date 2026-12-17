@@ -15,6 +15,7 @@ import studentPortalRoutes from './modules/students/studentPortal.routes.js';
 import employeeRoutes from './modules/employees/employee.routes.js';
 import holidayRoutes from './modules/holidays/holiday.routes.js';
 import payrollRoutes from './modules/payroll/payroll.routes.js';
+import { sharedHappeningsRouter } from './modules/happenings/happening.routes.js';
 
 const app = express();
 
@@ -57,6 +58,7 @@ app.use('/api/v1/holidays', holidayRoutes);
 app.use('/api/v1/payroll', payrollRoutes);
 app.use('/api/v1/staff', staffRoutes);
 app.use('/api/v1/student', studentPortalRoutes);
+app.use('/api/v1/happenings', sharedHappeningsRouter);
 
 // Fallback & central error handler
 app.use(notFoundHandler);

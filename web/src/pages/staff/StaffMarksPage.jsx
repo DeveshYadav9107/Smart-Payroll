@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Award, BookOpen, CheckCircle2, ClipboardEdit, Plus, Search, Users } from 'lucide-react';
+import {
+  AlertTriangle,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  ClipboardEdit,
+  Plus,
+  Search,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { ModalShell } from '../../components/ModalShell.jsx';
@@ -40,6 +50,7 @@ function gradeTone(grade) {
 }
 
 export function StaffMarksPage() {
+  const [assignments, setAssignments] = useState([]);
   const [classes, setClasses] = useState([]);
   const [classSectionKey, setClassSectionKey] = useState('');
   const [examFilter, setExamFilter] = useState('');
@@ -48,14 +59,13 @@ export function StaffMarksPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  // Add Subject / Exam modal
+  // Add Subject / Exam modal (strictly locked to teacher's assigned combinations)
   const [createOpen, setCreateOpen] = useState(false);
   const [savingSubject, setSavingSubject] = useState(false);
   const [createError, setCreateError] = useState('');
   const [subjectForm, setSubjectForm] = useState({
     examName: '',
-    className: '',
-    section: '',
+    classSectionKey: '',
     subject: '',
     examDate: new Date().toISOString().slice(0, 10),
     maxMarks: '100',
@@ -77,12 +87,25 @@ export function StaffMarksPage() {
     return { className: className || '', section: section || '' };
   }, [classSectionKey]);
 
-  const loadClasses = useCallback(async () => {
+  const modalAllowedSubjects = useMemo(() => {
+    if (!subjectForm.classSectionKey) return [];
+    const matchedClass = classes.find(
+      (c) => `${c.className}::${c.section}` === subjectForm.classSectionKey
+    );
+    return matchedClass?.subjects || [];
+  }, [classes, subjectForm.classSectionKey]);
+
+  const loadAssignmentsAndClasses = useCallback(async () => {
     try {
-      const res = await staffApi.listMarkClasses();
-      setClasses(res.data?.classes || []);
+      const [assignRes, classRes] = await Promise.all([
+        staffApi.listMyMarkAssignments(),
+        staffApi.listMarkClasses(),
+      ]);
+      setAssignments(assignRes.data?.assignments || []);
+      setClasses(classRes.data?.classes || []);
     } catch {
-      // Non-fatal: manual class input in Add modal still works
+      setAssignments([]);
+      setClasses([]);
     }
   }, []);
 
@@ -104,19 +127,26 @@ export function StaffMarksPage() {
   }, [selectedFilterParts, examFilter]);
 
   useEffect(() => {
-    loadClasses();
-  }, [loadClasses]);
+    loadAssignmentsAndClasses();
+  }, [loadAssignmentsAndClasses]);
 
   useEffect(() => {
     loadSubjects();
   }, [loadSubjects]);
 
   const openCreateModal = () => {
+    const defaultClass =
+      (classSectionKey &&
+        classes.find((c) => `${c.className}::${c.section}` === classSectionKey)) ||
+      classes[0] ||
+      null;
+    const defaultKey = defaultClass ? `${defaultClass.className}::${defaultClass.section}` : '';
+    const defaultSubject = defaultClass?.subjects?.[0] || '';
+
     setSubjectForm({
       examName: examFilter.trim() || '',
-      className: selectedFilterParts.className || classes[0]?.className || '',
-      section: selectedFilterParts.section || classes[0]?.section || '',
-      subject: '',
+      classSectionKey: defaultKey,
+      subject: defaultSubject,
       examDate: new Date().toISOString().slice(0, 10),
       maxMarks: '100',
       startTime: '09:00',
@@ -127,16 +157,31 @@ export function StaffMarksPage() {
     setCreateOpen(true);
   };
 
+  const handleModalClassChange = (nextKey) => {
+    const matchedClass = classes.find((c) => `${c.className}::${c.section}` === nextKey);
+    setSubjectForm((prev) => ({
+      ...prev,
+      classSectionKey: nextKey,
+      subject: matchedClass?.subjects?.[0] || '',
+    }));
+  };
+
   const handleCreateSubject = async (e) => {
     e.preventDefault();
+    const [className, section] = (subjectForm.classSectionKey || '').split('::');
+    if (!className || !section || !subjectForm.subject) {
+      setCreateError('Please select an assigned Class, Section, and Subject.');
+      return;
+    }
+
     setSavingSubject(true);
     setCreateError('');
     try {
       const res = await staffApi.createMarkSubject({
         examName: subjectForm.examName.trim(),
-        className: subjectForm.className.trim(),
-        section: subjectForm.section.trim(),
-        subject: subjectForm.subject.trim(),
+        className,
+        section,
+        subject: subjectForm.subject,
         examDate: subjectForm.examDate,
         maxMarks: Number(subjectForm.maxMarks),
         ...(subjectForm.startTime.trim() ? { startTime: subjectForm.startTime.trim() } : {}),
@@ -145,7 +190,7 @@ export function StaffMarksPage() {
       });
       setCreateOpen(false);
       setNotice(res.message || 'Subject exam added successfully.');
-      await Promise.all([loadSubjects(), loadClasses()]);
+      await loadSubjects();
     } catch (err) {
       setCreateError(extractApiError(err, 'Failed to add subject exam.'));
     } finally {
@@ -233,19 +278,52 @@ export function StaffMarksPage() {
         <div>
           <h1 className="text-lg font-bold text-[#0B2545]">Student Subject Marks</h1>
           <p className="text-xs text-slate-500">
-            Create subject assessments for your classes and enter or update student exam marks
+            Strictly scoped to your assigned classes and subjects — create exams and update marks
           </p>
         </div>
 
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#123663]"
+          disabled={assignments.length === 0}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#123663] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus className="h-4 w-4 text-[#DEBF81]" />
           Add Subject / Exam
         </button>
       </div>
+
+      {/* Assigned Subjects Banner */}
+      {assignments.length === 0 ? (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <div>
+            <p className="font-bold">No Assigned Subjects Found</p>
+            <p className="mt-0.5 text-amber-800">
+              You have not been assigned any classes or subjects yet. Please contact School
+              Administration to assign your classes and subjects under Teacher Subjects before
+              creating exams or entering marks.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-[#E3C68A]/70 bg-[#FAF6EC] px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B2545]">
+              <ShieldCheck className="h-4 w-4 text-[#85662D]" />
+              Your Assigned Subjects:
+            </span>
+            {assignments.map((a) => (
+              <span
+                key={a.id}
+                className="rounded-full border border-[#C5A059]/40 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2545]"
+              >
+                {a.className}-{a.section} • {a.subject} ({a.academicYear})
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {notice && (
         <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
@@ -273,14 +351,14 @@ export function StaffMarksPage() {
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E5E9F2] bg-white p-4 shadow-xs">
         <div className="min-w-[220px]">
           <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Class &amp; Section
+            Assigned Class &amp; Section
           </label>
           <select
             value={classSectionKey}
             onChange={(e) => setClassSectionKey(e.target.value)}
             className="w-full rounded-lg border border-[#E5E9F2] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#C5A059] focus:outline-none"
           >
-            <option value="">All Classes &amp; Sections</option>
+            <option value="">All Assigned Classes</option>
             {classes.map((c) => {
               const key = `${c.className}::${c.section}`;
               return (
@@ -297,13 +375,13 @@ export function StaffMarksPage() {
             Filter by Exam Name
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
             <input
               type="text"
               value={examFilter}
               onChange={(e) => setExamFilter(e.target.value)}
               placeholder="e.g. Unit Test 1, Mid Term..."
-              className="w-full rounded-lg border border-[#E5E9F2] py-2 pl-9 pr-3 text-sm text-[#0B2545] focus:border-[#C5A059] focus:outline-none"
+              className="w-full rounded-lg border border-[#E5E9F2] py-2 pr-3 pl-9 text-sm text-[#0B2545] focus:border-[#C5A059] focus:outline-none"
             />
           </div>
         </div>
@@ -314,7 +392,7 @@ export function StaffMarksPage() {
         <div className="flex items-center justify-between border-b border-[#E5E9F2] bg-[#FAF6EC]/70 px-4 py-3">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0B2545]">
             <BookOpen className="h-4 w-4 text-[#C5A059]" />
-            Subject Assessments ({subjects.length})
+            Your Assigned Subject Assessments ({subjects.length})
           </div>
         </div>
 
@@ -324,8 +402,9 @@ export function StaffMarksPage() {
           </div>
         ) : subjects.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">
-            No subject exam schedules found for the selected filter. Click &ldquo;Add Subject /
-            Exam&rdquo; to create one.
+            {assignments.length === 0
+              ? 'Assign subjects from Admin first to see assessments here.'
+              : 'No assessments found for your assigned subjects yet. Click "Add Subject / Exam" to create one.'}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -355,9 +434,7 @@ export function StaffMarksPage() {
                     <td className="px-4 py-3 text-xs text-slate-600">
                       {formatDate(item.examDate)}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-[#0B2545]">
-                      {item.maxMarks}
-                    </td>
+                    <td className="px-4 py-3 font-semibold text-[#0B2545]">{item.maxMarks}</td>
                     <td className="px-4 py-3">
                       <StatusBadge
                         label={`${item._count?.results ?? 0} Student(s)`}
@@ -382,12 +459,12 @@ export function StaffMarksPage() {
         )}
       </div>
 
-      {/* Add Subject / Exam Modal */}
+      {/* Add Subject / Exam Modal (Locked to Assigned Class & Subject) */}
       <ModalShell
         isOpen={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Add Subject / Exam Assessment"
-        subtitle="Creates a subject assessment schedule so marks can be entered for the class"
+        title="Add Assigned Subject Assessment"
+        subtitle="Only your Admin-assigned class and subject combinations are permitted"
         maxWidth="max-w-lg"
       >
         <form onSubmit={handleCreateSubject} className="space-y-4">
@@ -413,55 +490,42 @@ export function StaffMarksPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0B2545]">Class *</label>
-              <input
-                type="text"
+              <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
+                Assigned Class &amp; Section *
+              </label>
+              <select
                 required
-                list="staff-marks-classes"
-                value={subjectForm.className}
-                onChange={(e) => setSubjectForm((p) => ({ ...p, className: e.target.value }))}
-                placeholder="e.g. Class 10"
-                className="w-full rounded-lg border border-[#E5E9F2] px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
-              />
-              <datalist id="staff-marks-classes">
-                {Array.from(new Set(classes.map((c) => c.className))).map((cls) => (
-                  <option key={cls} value={cls} />
-                ))}
-              </datalist>
+                value={subjectForm.classSectionKey}
+                onChange={(e) => handleModalClassChange(e.target.value)}
+                className="w-full rounded-lg border border-[#E5E9F2] bg-white px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
+              >
+                {classes.map((c) => {
+                  const key = `${c.className}::${c.section}`;
+                  return (
+                    <option key={key} value={key}>
+                      {c.className} — Section {c.section}
+                    </option>
+                  );
+                })}
+              </select>
             </div>
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
-                Section *
+                Assigned Subject *
               </label>
-              <input
-                type="text"
-                required
-                list="staff-marks-sections"
-                value={subjectForm.section}
-                onChange={(e) => setSubjectForm((p) => ({ ...p, section: e.target.value }))}
-                placeholder="e.g. A"
-                className="w-full rounded-lg border border-[#E5E9F2] px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
-              />
-              <datalist id="staff-marks-sections">
-                {Array.from(new Set(classes.map((c) => c.section))).map((sec) => (
-                  <option key={sec} value={sec} />
-                ))}
-              </datalist>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
-                Subject *
-              </label>
-              <input
-                type="text"
+              <select
                 required
                 value={subjectForm.subject}
                 onChange={(e) => setSubjectForm((p) => ({ ...p, subject: e.target.value }))}
-                placeholder="e.g. Mathematics"
-                className="w-full rounded-lg border border-[#E5E9F2] px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
-              />
+                className="w-full rounded-lg border border-[#E5E9F2] bg-white px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
+              >
+                {modalAllowedSubjects.map((sub) => (
+                  <option key={sub} value={sub}>
+                    {sub}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -508,28 +572,25 @@ export function StaffMarksPage() {
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
-                Start Time
+                Time Window
               </label>
-              <input
-                type="text"
-                value={subjectForm.startTime}
-                onChange={(e) => setSubjectForm((p) => ({ ...p, startTime: e.target.value }))}
-                placeholder="09:00"
-                className="w-full rounded-lg border border-[#E5E9F2] px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
-                End Time
-              </label>
-              <input
-                type="text"
-                value={subjectForm.endTime}
-                onChange={(e) => setSubjectForm((p) => ({ ...p, endTime: e.target.value }))}
-                placeholder="12:00"
-                className="w-full rounded-lg border border-[#E5E9F2] px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
-              />
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={subjectForm.startTime}
+                  onChange={(e) => setSubjectForm((p) => ({ ...p, startTime: e.target.value }))}
+                  placeholder="09:00"
+                  className="w-full rounded-lg border border-[#E5E9F2] px-2.5 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
+                />
+                <span className="text-xs text-slate-400">–</span>
+                <input
+                  type="text"
+                  value={subjectForm.endTime}
+                  onChange={(e) => setSubjectForm((p) => ({ ...p, endTime: e.target.value }))}
+                  placeholder="12:00"
+                  className="w-full rounded-lg border border-[#E5E9F2] px-2.5 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
+                />
+              </div>
             </div>
           </div>
 
@@ -593,7 +654,7 @@ export function StaffMarksPage() {
                     <th className="px-3 py-2.5">Roll No.</th>
                     <th className="px-3 py-2.5">Student ID</th>
                     <th className="px-3 py-2.5">Student Name</th>
-                    <th className="px-3 py-2.5 w-36">
+                    <th className="w-36 px-3 py-2.5">
                       Marks (0–{selectedSchedule?.maxMarks})
                     </th>
                     <th className="px-3 py-2.5">Grade</th>
@@ -679,8 +740,8 @@ export function StaffMarksPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9F2] pt-3">
             <div className="flex items-center gap-1.5 text-xs text-slate-500">
               <Award className="h-4 w-4 text-[#C5A059]" />
-              Grades (A+ to F) are automatically calculated and immediately visible on each
-              student&apos;s My Marks portal.
+              Grades (A+ to F) are automatically calculated and visible on each student&apos;s My
+              Marks portal.
             </div>
             <div className="flex gap-2">
               <button

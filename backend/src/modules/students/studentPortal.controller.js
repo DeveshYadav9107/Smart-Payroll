@@ -17,7 +17,9 @@ import {
   listStudentSupportTickets,
   submitStudentFeePayment,
   updateStudentProfile,
+  uploadOwnStudentPhoto,
 } from './studentPortal.service.js';
+import { getStudentAuthoritiesAndTeachers } from '../authorities/authority.service.js';
 
 export const studentDashboardController = asyncHandler(async (req, res) => {
   const data = await getStudentDashboard(req.user.id);
@@ -42,6 +44,15 @@ export const updateStudentProfileController = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Contact information updated.',
+    data: { profile },
+  });
+});
+
+export const uploadOwnStudentPhotoController = asyncHandler(async (req, res) => {
+  const profile = await uploadOwnStudentPhoto(req.user.id, req.file);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Profile photo updated.',
     data: { profile },
   });
 });
@@ -148,6 +159,15 @@ export const getStudentFeeReceiptController = asyncHandler(async (req, res) => {
     statusCode: 200,
     message: 'Fee receipt fetched.',
     data: receipt,
+  });
+});
+
+export const getStudentDirectoryController = asyncHandler(async (req, res) => {
+  const data = await getStudentAuthoritiesAndTeachers(req.user.id);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'School authorities and assigned teachers fetched.',
+    data,
   });
 });
 

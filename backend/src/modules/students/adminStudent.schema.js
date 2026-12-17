@@ -183,7 +183,13 @@ export const reviewStudentLeaveSchema = z.object({
 export const createNotificationSchema = z.object({
   title: z.string({ required_error: 'Title is required' }).trim().min(2).max(150),
   message: z.string({ required_error: 'Message is required' }).trim().min(3).max(2000),
+  category: z
+    .enum(['GENERAL', 'EXAM', 'MARKS', 'SCHOLARSHIP', 'FEE', 'EVENT'])
+    .optional()
+    .default('GENERAL'),
   targetRole: z.enum(['ADMIN', 'STAFF', 'STUDENT']).nullable().optional(),
   targetClass: emptyStringToNull(z.string().trim().max(30)),
+  targetSubject: emptyStringToNull(z.string().trim().max(80)),
   isGlobal: z.boolean().optional().default(false),
+  isPinned: z.boolean().optional().default(false),
 });

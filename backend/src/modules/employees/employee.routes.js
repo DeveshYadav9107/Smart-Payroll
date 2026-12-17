@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticate } from '../../middlewares/auth.middleware.js';
 import { authorizeRoles } from '../../middlewares/rbac.middleware.js';
+import { uploadPhotoMemory } from '../../middlewares/upload.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import { idParamSchema } from '../../utils/commonSchemas.js';
 import {
@@ -10,6 +11,7 @@ import {
   listEmployeesController,
   toggleEmployeeStatusController,
   updateEmployeeController,
+  uploadEmployeePhotoController,
 } from './employee.controller.js';
 import {
   createEmployeeSchema,
@@ -30,6 +32,12 @@ router.put(
   validate(idParamSchema, 'params'),
   validate(updateEmployeeSchema),
   updateEmployeeController
+);
+router.post(
+  '/:id/photo',
+  validate(idParamSchema, 'params'),
+  uploadPhotoMemory.single('photo'),
+  uploadEmployeePhotoController
 );
 router.patch(
   '/:id/status',

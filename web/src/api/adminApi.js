@@ -312,4 +312,107 @@ export const adminApi = {
     const res = await axiosClient.patch(`/admin/scholarships/awards/${id}`, payload);
     return res.data;
   },
+
+  // Teacher Subject Assignments
+  async listTeacherSubjects(params = {}) {
+    const res = await axiosClient.get('/admin/teacher-subjects', { params });
+    return res.data;
+  },
+  async createTeacherSubject(payload) {
+    const res = await axiosClient.post('/admin/teacher-subjects', payload);
+    return res.data;
+  },
+  async deleteTeacherSubject(id) {
+    const res = await axiosClient.delete(`/admin/teacher-subjects/${id}`);
+    return res.data;
+  },
+
+  // Student Profile Photo
+  async uploadStudentPhoto(studentId, file) {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const res = await axiosClient.post(`/admin/students/${studentId}/photo`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+
+  // Fee Statements (Admin)
+  async listFeeStatements(params = {}) {
+    const res = await axiosClient.get('/admin/fee-statements', { params });
+    return res.data;
+  },
+  async generateFeeStatement(payload) {
+    const res = await axiosClient.post('/admin/fee-statements/generate', payload);
+    return res.data;
+  },
+  async deleteFeeStatement(id) {
+    const res = await axiosClient.delete(`/admin/fee-statements/${id}`);
+    return res.data;
+  },
+  async downloadFeeStatementBlob(id) {
+    const res = await axiosClient.get(`/admin/fee-statements/${id}/download`, {
+      responseType: 'blob',
+    });
+    return res;
+  },
+
+  // Multi-Year Academic Results
+  async listAcademicResults(params = {}) {
+    const res = await axiosClient.get('/admin/academic-results', { params });
+    return res.data;
+  },
+  async createAcademicResult(payload) {
+    const res = await axiosClient.post('/admin/academic-results', payload);
+    return res.data;
+  },
+  async updateAcademicResult(id, payload) {
+    const res = await axiosClient.put(`/admin/academic-results/${id}`, payload);
+    return res.data;
+  },
+  async deleteAcademicResult(id) {
+    const res = await axiosClient.delete(`/admin/academic-results/${id}`);
+    return res.data;
+  },
+
+  // Happenings
+  async listHappenings() {
+    const res = await axiosClient.get('/admin/happenings');
+    return res.data;
+  },
+  async createHappening({ title, description, category, eventDate, externalMediaUrl, isPublished, file }) {
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('description', description);
+    formData.append('category', category);
+    if (eventDate) formData.append('eventDate', eventDate);
+    if (externalMediaUrl) formData.append('externalMediaUrl', externalMediaUrl);
+    formData.append('isPublished', String(isPublished !== false));
+    if (file) formData.append('media', file);
+    const res = await axiosClient.post('/admin/happenings', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+  async updateHappening(
+    id,
+    { title, description, category, eventDate, externalMediaUrl, isPublished, file }
+  ) {
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('description', description);
+    formData.append('category', category);
+    if (eventDate) formData.append('eventDate', eventDate);
+    formData.append('externalMediaUrl', externalMediaUrl || '');
+    formData.append('isPublished', String(isPublished !== false));
+    if (file) formData.append('media', file);
+    const res = await axiosClient.put(`/admin/happenings/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+  async deleteHappening(id) {
+    const res = await axiosClient.delete(`/admin/happenings/${id}`);
+    return res.data;
+  },
 };

@@ -1,6 +1,22 @@
 import { z } from 'zod';
 import { emptyStringToNull } from '../../utils/commonSchemas.js';
 
+export const listTeacherAssignmentsQuerySchema = z.object({
+  employeeId: z.string().trim().optional(),
+  className: z.string().trim().max(30).optional(),
+  section: z.string().trim().max(20).optional(),
+  subject: z.string().trim().max(80).optional(),
+  academicYear: z.string().trim().max(20).optional(),
+});
+
+export const createTeacherAssignmentSchema = z.object({
+  employeeId: z.string({ required_error: 'Teacher is required' }).trim().min(1),
+  className: z.string({ required_error: 'Class is required' }).trim().min(1).max(30),
+  section: z.string({ required_error: 'Section is required' }).trim().min(1).max(20),
+  subject: z.string({ required_error: 'Subject is required' }).trim().min(1).max(80),
+  academicYear: z.string({ required_error: 'Academic year is required' }).trim().min(2).max(20),
+});
+
 export const staffMarksStudentsQuerySchema = z.object({
   className: z.string().trim().max(30).optional(),
   section: z.string().trim().max(20).optional(),

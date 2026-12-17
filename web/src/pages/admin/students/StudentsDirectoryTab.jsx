@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
+import { Camera, KeyRound, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
 import { adminApi } from '../../../api/adminApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 import { StatusBadge } from '../../../components/StatusBadge.jsx';
@@ -43,6 +43,8 @@ export function StudentsDirectoryTab() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [photoFile, setPhotoFile] = useState(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const [pwTarget, setPwTarget] = useState(null);
   const [newPassword, setNewPassword] = useState('');
@@ -84,12 +86,14 @@ export function StudentsDirectoryTab() {
   const openAdd = () => {
     setEditing(null);
     setForm(EMPTY_FORM);
+    setPhotoFile(null);
     setFormError('');
     setModalOpen(true);
   };
 
   const openEdit = (stu) => {
     setEditing(stu);
+    setPhotoFile(null);
     setForm({
       studentCode: stu.studentCode || '',
       rollNumber: stu.rollNumber || '',
@@ -139,11 +143,21 @@ export function StudentsDirectoryTab() {
       };
       if (editing) {
         await adminApi.updateStudent(editing.id, payload);
+        if (photoFile) {
+          await adminApi.uploadStudentPhoto(editing.id, photoFile);
+        }
         setNotice('Student updated.');
       } else {
         const plainPassword = form.password;
         const res = await adminApi.createStudent({ ...payload, password: plainPassword });
         const created = res.data?.student;
+        if (created && photoFile) {
+          try {
+            await adminApi.uploadStudentPhoto(created.id, photoFile);
+          } catch {
+            // Non-blocking photo upload warning; student account created cleanly
+          }
+        }
         setNotice('Student created.');
         if (created) {
           setIssuedCreds({
@@ -320,7 +334,22 @@ export function StudentsDirectoryTab() {
                       <p className="font-mono text-[11px] text-slate-500">{s.studentCode}</p>
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-900">
-                      {s.firstName} {s.lastName}
+                      <div className="flex items-center gap-2.5">
+                        {s.photoUrl ? (
+                          <img
+                            src={s.photoUrl}
+                            alt={s.firstName}
+                            className="h-7 w-7 shrink-0 rounded-full border border-[#DEBF81] object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FAF6EC] text-[10px] font-bold text-[#0B2545]">
+                            {(s.firstName || 'S').charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        <span>
+                          {s.firstName} {s.lastName}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{s.email}</td>
                     <td className="px-4 py-3 text-slate-700">
@@ -424,6 +453,61 @@ export function StudentsDirectoryTab() {
               {formError}
             </div>
           )}
+
+          {/* Profile Photo Picker / Direct Upload */}
+          <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
+            {editing?.photoUrl ? (
+              <img
+                src={editing.photoUrl}
+                alt={editing.firstName}
+                className="h-14 w-14 rounded-full border-2 border-[#C5A059] object-cover"
+              />
+            ) : (
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C5A059] bg-[#0B2545] text-sm font-bold text-[#E3C68A]">
+                {(form.firstName || editing?.firstName || 'S').charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="flex-1 text-xs">
+              <p className="font-semibold text-[#0B2545]">Student Profile Photo (Optional)</p>
+              <p className="text-[11px] text-slate-500">PNG, JPEG, or WEBP (max 3 MB)</p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C5A059] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0B2545] hover:bg-[#FAF6EC]">
+                  <Camera className="h-3.5 w-3.5 text-[#85662D]" />
+                  <span>{photoFile ? photoFile.name : 'Choose Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+                    className="hidden"
+                  />
+                </label>
+                {editing && photoFile && (
+                  <button
+                    type="button"
+                    disabled={uploadingPhoto}
+                    onClick={async () => {
+                      setUploadingPhoto(true);
+                      setFormError('');
+                      try {
+                        const res = await adminApi.uploadStudentPhoto(editing.id, photoFile);
+                        setEditing(res.data?.student || editing);
+                        setPhotoFile(null);
+                        setNotice('Student photo uploaded.');
+                        await loadStudents(page);
+                      } catch (err) {
+                        setFormError(extractApiError(err, 'Failed to upload student photo.'));
+                      } finally {
+                        setUploadingPhoto(false);
+                      }
+                    }}
+                    className="rounded-lg bg-[#0B2545] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#123663] disabled:opacity-50"
+                  >
+                    {uploadingPhoto ? 'Uploading...' : 'Upload Now'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>

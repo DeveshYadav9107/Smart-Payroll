@@ -79,12 +79,33 @@ export const resetPasswordSchema = z.object({
   newPassword: passwordRule,
 });
 
-export const changePasswordSchema = z.object({
-  currentPassword: z
-    .string({ required_error: 'Current password is required' })
-    .min(1, 'Current password is required'),
-  newPassword: passwordRule,
-});
+const strongNewPasswordRule = z
+  .string({ required_error: 'New password is required' })
+  .min(8, 'New password must be at least 8 characters')
+  .max(128, 'Password must not exceed 128 characters')
+  .regex(/[A-Z]/, 'New password must contain at least one uppercase letter')
+  .regex(/[a-z]/, 'New password must contain at least one lowercase letter')
+  .regex(/\d/, 'New password must contain at least one number')
+  .regex(/[^A-Za-z0-9]/, 'New password must contain at least one special character');
+
+export const changePasswordSchema = z
+  .object({
+    oldPassword: z
+      .string({ required_error: 'Old password is required' })
+      .min(1, 'Old password is required'),
+    newPassword: strongNewPasswordRule,
+    confirmPassword: z
+      .string({ required_error: 'Confirm password is required' })
+      .min(1, 'Confirm password is required'),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: 'New password and confirm password do not match',
+    path: ['confirmPassword'],
+  })
+  .refine((d) => d.newPassword !== d.oldPassword, {
+    message: 'New password must be different from old password',
+    path: ['newPassword'],
+  });
 
 export const refreshBodySchema = z
   .object({
