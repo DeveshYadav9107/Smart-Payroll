@@ -213,3 +213,41 @@ export async function generateLeavesCsv({ year }) {
 
   return buildCsvString(headers, rows);
 }
+
+export async function generateStudentsCsv() {
+  const students = await prisma.student.findMany({
+    orderBy: [{ className: 'asc' }, { section: 'asc' }, { rollNumber: 'asc' }],
+  });
+
+  const headers = [
+    'Student Code',
+    'Roll Number',
+    'First Name',
+    'Last Name',
+    'Class',
+    'Section',
+    'Academic Year',
+    'Email',
+    'Phone',
+    'Guardian Name',
+    'Guardian Phone',
+    'Status',
+  ];
+
+  const rows = students.map((s) => [
+    s.studentCode,
+    s.rollNumber,
+    s.firstName,
+    s.lastName,
+    s.className,
+    s.section,
+    s.academicYear || '',
+    s.email,
+    s.phone || '',
+    s.guardianName || '',
+    s.guardianPhone || '',
+    s.isActive ? 'Active' : 'Inactive',
+  ]);
+
+  return buildCsvString(headers, rows);
+}

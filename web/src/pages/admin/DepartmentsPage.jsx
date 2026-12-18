@@ -14,7 +14,7 @@ const EMPTY_FORM = {
   isActive: true,
 };
 
-export function DepartmentsPage() {
+export function DepartmentsPage({ embedded = false } = {}) {
   const [departments, setDepartments] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -110,13 +110,15 @@ export function DepartmentsPage() {
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Departments</h1>
-          <p className="text-xs text-[#64748B]">
-            Manage school departments and view live employee allocations
-          </p>
-        </div>
+      <div className={`flex flex-wrap items-center gap-3 ${embedded ? 'justify-end' : 'justify-between'}`}>
+        {!embedded && (
+          <div>
+            <h1 className="font-heading text-lg font-bold text-[#0A2240]">Departments</h1>
+            <p className="text-xs text-[#64748B]">
+              Manage school departments and view live employee allocations
+            </p>
+          </div>
+        )}
 
         <button
           type="button"

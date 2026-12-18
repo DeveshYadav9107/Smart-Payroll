@@ -7,7 +7,7 @@ import { ModalShell } from '../../components/ModalShell.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { ClassRosterTeachersPanel } from './students/ClassRosterTeachersPanel.jsx';
 
-export function TeacherSubjectsPage() {
+export function TeacherSubjectsPage({ embedded = false } = {}) {
   const [viewTab, setViewTab] = useState('allocations'); // 'allocations' | 'roster'
   const [assignments, setAssignments] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -103,14 +103,16 @@ export function TeacherSubjectsPage() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Teacher Subject Assignments</h1>
-          <p className="text-xs text-[#64748B]">
-            Control which classes, sections, and subjects each faculty member can grade or send
-            announcements to
-          </p>
-        </div>
+      <div className={`flex flex-wrap items-center gap-3 ${embedded ? 'justify-end' : 'justify-between'}`}>
+        {!embedded && (
+          <div>
+            <h1 className="font-heading text-lg font-bold text-[#0A2240]">Teacher Subject Assignments</h1>
+            <p className="text-xs text-[#64748B]">
+              Control which classes, sections, and subjects each faculty member can grade or send
+              announcements to
+            </p>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-1 rounded-xl border border-[#E6E8EC] bg-white p-1 shadow-xs">

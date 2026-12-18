@@ -4,6 +4,7 @@ import {
   generateEmployeesCsv,
   generateLeavesCsv,
   generatePayrollCsv,
+  generateStudentsCsv,
 } from './downloads.service.js';
 
 function sendCsvResponse(res, filename, csvContent) {
@@ -35,4 +36,9 @@ export const downloadLeavesCsvController = asyncHandler(async (req, res) => {
   const { year } = req.validated.query;
   const csv = await generateLeavesCsv({ year });
   return sendCsvResponse(res, `leaves-${year}.csv`, csv);
+});
+
+export const downloadStudentsCsvController = asyncHandler(async (_req, res) => {
+  const csv = await generateStudentsCsv();
+  return sendCsvResponse(res, 'students.csv', csv);
 });

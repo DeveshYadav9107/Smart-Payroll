@@ -74,7 +74,7 @@ const emptySchemeForm = {
   isActive: true,
 };
 
-export function AdminScholarshipsPage() {
+export function AdminScholarshipsPage({ embedded = false } = {}) {
   const [activeTab, setActiveTab] = useState('schemes'); // 'schemes' | 'awards'
 
   const [schemes, setSchemes] = useState([]);
@@ -396,16 +396,18 @@ export function AdminScholarshipsPage() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">
-            Scholarship Tests &amp; Fee Concessions
-          </h1>
-          <p className="text-xs text-slate-500">
-            Manage merit scholarship tests, review applications, and automatically deduct awarded
-            concessions from student fees
-          </p>
-        </div>
+      <div className={`flex flex-wrap items-center gap-3 ${embedded ? 'justify-end' : 'justify-between'}`}>
+        {!embedded && (
+          <div>
+            <h1 className="text-lg font-bold text-[#0B2545]">
+              Scholarship Tests &amp; Fee Concessions
+            </h1>
+            <p className="text-xs text-slate-500">
+              Manage merit scholarship tests, review applications, and automatically deduct awarded
+              concessions from student fees
+            </p>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-1 rounded-xl border border-[#E5E9F2] bg-white p-1 shadow-xs">

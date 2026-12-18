@@ -56,7 +56,7 @@ const emptyStopForm = {
   isActive: true,
 };
 
-export function AdminTransportPage() {
+export function AdminTransportPage({ embedded = false } = {}) {
   const [activeTab, setActiveTab] = useState('routes'); // 'routes' | 'allocations'
 
   const [routes, setRoutes] = useState([]);
@@ -288,14 +288,16 @@ export function AdminTransportPage() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Transport &amp; Bus Routes</h1>
-          <p className="text-xs text-slate-500">
-            Configure school bus routes, pickup/drop stops, INR monthly fees, and monitor student
-            opt-ins
-          </p>
-        </div>
+      <div className={`flex flex-wrap items-center gap-3 ${embedded ? 'justify-end' : 'justify-between'}`}>
+        {!embedded && (
+          <div>
+            <h1 className="text-lg font-bold text-[#0B2545]">Transport &amp; Bus Routes</h1>
+            <p className="text-xs text-slate-500">
+              Configure school bus routes, pickup/drop stops, INR monthly fees, and monitor student
+              opt-ins
+            </p>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-1 rounded-xl border border-[#E5E9F2] bg-white p-1 shadow-xs">

@@ -17,7 +17,7 @@ const EMPTY_FORM = {
 const ALLOWED_QR_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const MAX_QR_BYTES = 5 * 1024 * 1024;
 
-export function AdminPaymentGatewayPage() {
+export function AdminPaymentGatewayPage({ embedded = false } = {}) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [configId, setConfigId] = useState(null);
   const [qrImageUrl, setQrImageUrl] = useState('');
@@ -123,12 +123,14 @@ export function AdminPaymentGatewayPage() {
 
   return (
     <section className="space-y-6">
-      <div>
-        <h1 className="font-heading text-lg font-bold text-[#0A2240]">Payment Gateway (Settings)</h1>
-        <p className="text-xs text-[#64748B]">
-          Configure school UPI, bank details, and cloud-hosted QR code shown to students during fee payment
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Payment Gateway (Settings)</h1>
+          <p className="text-xs text-[#64748B]">
+            Configure school UPI, bank details, and cloud-hosted QR code shown to students during fee payment
+          </p>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">

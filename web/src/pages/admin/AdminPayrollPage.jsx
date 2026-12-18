@@ -8,6 +8,7 @@ import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { ModalShell } from '../../components/ModalShell.jsx';
 import { ConfirmModal } from '../../components/ConfirmModal.jsx';
 import { PayslipModal } from '../../components/PayslipModal.jsx';
+import { CsvExportButton } from '../../components/CsvExportButton.jsx';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -220,17 +221,26 @@ export function AdminPayrollPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setGenError('');
-            setGenOpen(true);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Generate Payroll</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <CsvExportButton
+            endpoint="payroll.csv"
+            params={{ month: Number(month), year: Number(year) }}
+            filename={`payroll-${year}-${String(month).padStart(2, '0')}.csv`}
+            label="Export Payroll CSV"
+          />
+
+          <button
+            type="button"
+            onClick={() => {
+              setGenError('');
+              setGenOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Generate Payroll</span>
+          </button>
+        </div>
       </div>
 
       {/* Filters */}

@@ -489,10 +489,9 @@ export async function createTimetableSlot(data) {
       ? Array.from(new Set(daysOfWeek))
       : [dayOfWeek];
 
-  return prisma.$transaction(async (tx) => {
-    const resolvedTeacher = await resolveTimetableTeacher(tx, employeeId, teacherName);
-
-    const existingConflicts = await tx.timetable.findMany({
+  const [resolvedTeacher, existingConflicts] = await Promise.all([
+    resolveTimetableTeacher(prisma, employeeId, teacherName),
+    prisma.timetable.findMany({
       where: {
         className: rest.className,
         section: rest.section,
@@ -500,19 +499,20 @@ export async function createTimetableSlot(data) {
         dayOfWeek: { in: targetDays },
       },
       select: { dayOfWeek: true },
-    });
+    }),
+  ]);
 
-    if (existingConflicts.length > 0) {
-      const clashDays = existingConflicts.map((c) => c.dayOfWeek).join(', ');
-      throw new AppError(
-        `Period ${rest.periodNumber} is already assigned for ${rest.className}-${rest.section} on: ${clashDays}.`,
-        409
-      );
-    }
+  if (existingConflicts.length > 0) {
+    const clashDays = existingConflicts.map((c) => c.dayOfWeek).join(', ');
+    throw new AppError(
+      `Period ${rest.periodNumber} is already assigned for ${rest.className}-${rest.section} on: ${clashDays}.`,
+      409
+    );
+  }
 
-    const created = [];
-    for (const day of targetDays) {
-      const slot = await tx.timetable.create({
+  const created = await prisma.$transaction(
+    targetDays.map((day) =>
+      prisma.timetable.create({
         data: {
           ...rest,
           dayOfWeek: day,
@@ -529,16 +529,15 @@ export async function createTimetableSlot(data) {
             },
           },
         },
-      });
-      created.push(slot);
-    }
+      })
+    )
+  );
 
-    return {
-      slot: created[0],
-      slots: created,
-      createdCount: created.length,
-    };
-  });
+  return {
+    slot: created[0],
+    slots: created,
+    createdCount: created.length,
+  };
 }
 
 export async function updateTimetableSlot(id, data) {

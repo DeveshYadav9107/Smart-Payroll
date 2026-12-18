@@ -42,7 +42,7 @@ const EMPTY_FORM = {
   isPublished: true,
 };
 
-export function AdminHappeningsPage() {
+export function AdminHappeningsPage({ embedded = false } = {}) {
   const [happenings, setHappenings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -161,14 +161,16 @@ export function AdminHappeningsPage() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-lg font-bold text-[#0A2240]">School Happenings &amp; Achievements</h1>
-          <p className="text-xs text-[#64748B]">
-            Publish school milestones, event photos, videos, and campus news to the Student
-            Happenings feed
-          </p>
-        </div>
+      <div className={`flex flex-wrap items-center gap-3 ${embedded ? 'justify-end' : 'justify-between'}`}>
+        {!embedded && (
+          <div>
+            <h1 className="font-heading text-lg font-bold text-[#0A2240]">School Happenings &amp; Achievements</h1>
+            <p className="text-xs text-[#64748B]">
+              Publish school milestones, event photos, videos, and campus news to the Student
+              Happenings feed
+            </p>
+          </div>
+        )}
 
         <button
           type="button"

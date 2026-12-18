@@ -5,6 +5,7 @@ import {
   downloadEmployeesCsvController,
   downloadLeavesCsvController,
   downloadPayrollCsvController,
+  downloadStudentsCsvController,
 } from './downloads.controller.js';
 import {
   monthYearDownloadQuerySchema,
@@ -14,6 +15,7 @@ import {
 const router = Router();
 
 router.get('/employees.csv', downloadEmployeesCsvController);
+router.get('/students.csv', downloadStudentsCsvController);
 router.get(
   '/attendance.csv',
   validate(monthYearDownloadQuerySchema, 'query'),

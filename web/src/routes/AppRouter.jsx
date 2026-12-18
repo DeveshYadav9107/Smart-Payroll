@@ -1,50 +1,21 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import {
-  BookOpen,
-  Buildings,
-  Bus,
-  ChartBar,
-  Clock,
-  CreditCard,
-  DownloadSimple,
-  FolderOpen,
-  GraduationCap,
-  Hash,
-  Key,
-  Newspaper,
-  Question,
-  SquaresFour,
-  Trophy,
-  Umbrella,
-  UserCheck,
-  Users,
-  Wallet,
-} from '@phosphor-icons/react';
-import { PortalLayout } from '../layouts/PortalLayout.jsx';
+import { AdminPortalLayout } from '../layouts/AdminPortalLayout.jsx';
 import { StaffPortalLayout } from '../layouts/StaffPortalLayout.jsx';
 import { StudentPortalLayout } from '../layouts/StudentPortalLayout.jsx';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
 import { UnifiedLoginPage } from '../pages/auth/UnifiedLoginPage.jsx';
 import { ChangePasswordPage } from '../pages/auth/ChangePasswordPage.jsx';
-import { DashboardHome } from '../pages/admin/DashboardHome.jsx';
-import { SchoolProfilePage } from '../pages/admin/SchoolProfilePage.jsx';
-import { NumberSeriesPage } from '../pages/admin/NumberSeriesPage.jsx';
-import { DepartmentsPage } from '../pages/admin/DepartmentsPage.jsx';
-import { EmployeesPage } from '../pages/admin/EmployeesPage.jsx';
-import { StaffCredentialsPage } from '../pages/admin/StaffCredentialsPage.jsx';
-import { AdminAttendancePage } from '../pages/admin/AdminAttendancePage.jsx';
-import { HolidaysPage } from '../pages/admin/HolidaysPage.jsx';
+import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage.jsx';
 import { AdminPayrollPage } from '../pages/admin/AdminPayrollPage.jsx';
-import { AdminReportsPage } from '../pages/admin/AdminReportsPage.jsx';
-import { AdminStudentsPage } from '../pages/admin/AdminStudentsPage.jsx';
-import { AdminPaymentGatewayPage } from '../pages/admin/AdminPaymentGatewayPage.jsx';
 import { AdminSupportPage } from '../pages/admin/AdminSupportPage.jsx';
-import { AdminDownloadsPage } from '../pages/admin/AdminDownloadsPage.jsx';
-import { AdminTransportPage } from '../pages/admin/AdminTransportPage.jsx';
-import { AdminScholarshipsPage } from '../pages/admin/AdminScholarshipsPage.jsx';
-import { TeacherSubjectsPage } from '../pages/admin/TeacherSubjectsPage.jsx';
-import { AdminHappeningsPage } from '../pages/admin/AdminHappeningsPage.jsx';
 import { AdminAuthoritiesPage } from '../pages/admin/AdminAuthoritiesPage.jsx';
+import { AdminStudentsWorkspacePage } from '../pages/admin/workspaces/AdminStudentsWorkspacePage.jsx';
+import { AdminTeachersWorkspacePage } from '../pages/admin/workspaces/AdminTeachersWorkspacePage.jsx';
+import { AdminAcademicsWorkspacePage } from '../pages/admin/workspaces/AdminAcademicsWorkspacePage.jsx';
+import { AdminFeesWorkspacePage } from '../pages/admin/workspaces/AdminFeesWorkspacePage.jsx';
+import { AdminFacilitiesWorkspacePage } from '../pages/admin/workspaces/AdminFacilitiesWorkspacePage.jsx';
+import { AdminFeedWorkspacePage } from '../pages/admin/workspaces/AdminFeedWorkspacePage.jsx';
+import { AdminSettingsWorkspacePage } from '../pages/admin/workspaces/AdminSettingsWorkspacePage.jsx';
 import { StaffHomePage } from '../pages/staff/StaffHomePage.jsx';
 import { StaffProfilePage } from '../pages/staff/StaffProfilePage.jsx';
 import { StaffHappeningsPage } from '../pages/staff/StaffHappeningsPage.jsx';
@@ -72,29 +43,6 @@ import { StudentScholarshipsPage } from '../pages/student/StudentScholarshipsPag
 import { StudentMarksPage } from '../pages/student/StudentMarksPage.jsx';
 import { StudentHappeningsPage } from '../pages/student/StudentHappeningsPage.jsx';
 
-const adminNavItems = [
-  { to: '/admin', label: 'Dashboard', icon: SquaresFour, end: true },
-  { to: '/admin/school', label: 'School Profile', icon: Buildings },
-  { to: '/admin/number-series', label: 'Number Series', icon: Hash },
-  { to: '/admin/departments', label: 'Departments', icon: FolderOpen },
-  { to: '/admin/employees', label: 'Employees', icon: Users },
-  { to: '/admin/teacher-subjects', label: 'Teacher Subjects', icon: BookOpen },
-  { to: '/admin/staff-credentials', label: 'Staff ID & Password', icon: Key },
-  { to: '/admin/attendance', label: 'Attendance', icon: Clock },
-  { to: '/admin/holidays', label: 'Holidays', icon: Umbrella },
-  { to: '/admin/payroll', label: 'Payroll', icon: Wallet },
-  { to: '/admin/reports', label: 'Reports', icon: ChartBar },
-  { to: '/admin/students', label: 'Students', icon: GraduationCap },
-  { to: '/admin/transport', label: 'Transport', icon: Bus },
-  { to: '/admin/scholarships', label: 'Scholarships', icon: Trophy },
-  { to: '/admin/happenings', label: 'Happenings', icon: Newspaper },
-  { to: '/admin/authorities', label: 'School Authorities', icon: UserCheck },
-  { to: '/admin/payment-gateway', label: 'Payment Gateway', icon: CreditCard },
-  { to: '/admin/support', label: 'Help & Support', icon: Question },
-  { to: '/admin/downloads', label: 'Downloads', icon: DownloadSimple },
-  { to: '/admin/change-password', label: 'Change Password', icon: Key },
-];
-
 export function AppRouter() {
   return (
     <Routes>
@@ -107,33 +55,38 @@ export function AppRouter() {
       <Route path="/staff/register" element={<Navigate to="/" replace />} />
       <Route path="/staff/verify-otp" element={<Navigate to="/" replace />} />
 
-      {/* Admin Portal (Strict ADMIN RBAC) */}
+      {/* Admin Portal (Strict ADMIN RBAC, Modern Prestige Shell) */}
       <Route element={<ProtectedRoute allowedRole="ADMIN" />}>
-        <Route
-          path="/admin"
-          element={<PortalLayout portalTitle="Admin Portal" navItems={adminNavItems} />}
-        >
-          <Route index element={<DashboardHome />} />
-          <Route path="school" element={<SchoolProfilePage />} />
-          <Route path="school-profile" element={<Navigate to="/admin/school" replace />} />
-          <Route path="number-series" element={<NumberSeriesPage />} />
-          <Route path="departments" element={<DepartmentsPage />} />
-          <Route path="employees" element={<EmployeesPage />} />
-          <Route path="teacher-subjects" element={<TeacherSubjectsPage />} />
-          <Route path="staff-credentials" element={<StaffCredentialsPage />} />
-          <Route path="attendance" element={<AdminAttendancePage />} />
-          <Route path="holidays" element={<HolidaysPage />} />
+        <Route path="/admin" element={<AdminPortalLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="students" element={<AdminStudentsWorkspacePage />} />
+          <Route path="teachers" element={<AdminTeachersWorkspacePage />} />
+          <Route path="academics" element={<AdminAcademicsWorkspacePage />} />
+          <Route path="fees" element={<AdminFeesWorkspacePage />} />
+          <Route path="facilities" element={<AdminFacilitiesWorkspacePage />} />
           <Route path="payroll" element={<AdminPayrollPage />} />
-          <Route path="reports" element={<AdminReportsPage />} />
-          <Route path="students" element={<AdminStudentsPage />} />
-          <Route path="transport" element={<AdminTransportPage />} />
-          <Route path="scholarships" element={<AdminScholarshipsPage />} />
-          <Route path="happenings" element={<AdminHappeningsPage />} />
-          <Route path="authorities" element={<AdminAuthoritiesPage />} />
-          <Route path="payment-gateway" element={<AdminPaymentGatewayPage />} />
+          <Route path="feed" element={<AdminFeedWorkspacePage />} />
           <Route path="support" element={<AdminSupportPage />} />
-          <Route path="downloads" element={<AdminDownloadsPage />} />
+          <Route path="authorities" element={<AdminAuthoritiesPage />} />
+          <Route path="settings" element={<AdminSettingsWorkspacePage />} />
           <Route path="change-password" element={<ChangePasswordPage />} />
+
+          {/* Backward-Compatible Redirects */}
+          <Route path="school" element={<Navigate to="/admin/settings?tab=school" replace />} />
+          <Route path="school-profile" element={<Navigate to="/admin/settings?tab=school" replace />} />
+          <Route path="departments" element={<Navigate to="/admin/settings?tab=departments" replace />} />
+          <Route path="number-series" element={<Navigate to="/admin/settings?tab=numberSeries" replace />} />
+          <Route path="employees" element={<Navigate to="/admin/teachers?tab=directory" replace />} />
+          <Route path="teacher-subjects" element={<Navigate to="/admin/teachers?tab=subjects" replace />} />
+          <Route path="staff-credentials" element={<Navigate to="/admin/teachers?tab=credentials" replace />} />
+          <Route path="attendance" element={<Navigate to="/admin/teachers?tab=leaves" replace />} />
+          <Route path="holidays" element={<Navigate to="/admin/feed?tab=holidays" replace />} />
+          <Route path="happenings" element={<Navigate to="/admin/feed?tab=happenings" replace />} />
+          <Route path="payment-gateway" element={<Navigate to="/admin/fees?tab=gateway" replace />} />
+          <Route path="transport" element={<Navigate to="/admin/facilities?tab=transport" replace />} />
+          <Route path="scholarships" element={<Navigate to="/admin/facilities?tab=scholarships" replace />} />
+          <Route path="reports" element={<Navigate to="/admin" replace />} />
+          <Route path="downloads" element={<Navigate to="/admin" replace />} />
         </Route>
       </Route>
 

@@ -20,7 +20,7 @@ const EMPTY_FORM = {
 const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
-export function SchoolProfilePage() {
+export function SchoolProfilePage({ embedded = false } = {}) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [profileId, setProfileId] = useState(null);
   const [logoUrl, setLogoUrl] = useState('');
@@ -131,12 +131,14 @@ export function SchoolProfilePage() {
 
   return (
     <section className="space-y-6">
-      <div>
-        <h1 className="font-heading text-lg font-bold text-[#0A2240]">School Profile</h1>
-        <p className="text-xs text-[#64748B]">
-          Configure institution details and cloud-hosted school logo
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">School Profile</h1>
+          <p className="text-xs text-[#64748B]">
+            Configure institution details and cloud-hosted school logo
+          </p>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">

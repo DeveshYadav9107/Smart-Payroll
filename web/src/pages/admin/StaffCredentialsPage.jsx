@@ -8,7 +8,7 @@ import { ModalShell } from '../../components/ModalShell.jsx';
 import { PasswordGeneratorInput } from '../../components/PasswordGeneratorInput.jsx';
 import { CredentialsIssuedModal } from '../../components/CredentialsIssuedModal.jsx';
 
-export function StaffCredentialsPage() {
+export function StaffCredentialsPage({ embedded = false } = {}) {
   const [staffList, setStaffList] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
@@ -148,12 +148,14 @@ export function StaffCredentialsPage() {
 
   return (
     <section className="space-y-5">
-      <div>
-        <h1 className="font-heading text-lg font-bold text-[#0A2240]">Staff ID &amp; Password</h1>
-        <p className="text-xs text-[#64748B]">
-          Manage staff login IDs, account verification, active status, and password resets
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Staff ID &amp; Password</h1>
+          <p className="text-xs text-[#64748B]">
+            Manage staff login IDs, account verification, active status, and password resets
+          </p>
+        </div>
+      )}
 
       <form onSubmit={handleSearch} className="flex flex-wrap gap-2">
         <div className="relative flex-1 sm:max-w-xs">

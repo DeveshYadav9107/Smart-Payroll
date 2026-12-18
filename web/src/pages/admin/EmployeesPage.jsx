@@ -58,7 +58,7 @@ function formatMoney(value) {
   });
 }
 
-export function EmployeesPage() {
+export function EmployeesPage({ embedded = false } = {}) {
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
@@ -294,13 +294,15 @@ export function EmployeesPage() {
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Employees</h1>
-          <p className="text-xs text-[#64748B]">
-            Manage staff profiles, departments, bank details, and salary structures
-          </p>
-        </div>
+      <div className={`flex flex-wrap items-center gap-3 ${embedded ? 'justify-end' : 'justify-between'}`}>
+        {!embedded && (
+          <div>
+            <h1 className="font-heading text-lg font-bold text-[#0A2240]">Employees</h1>
+            <p className="text-xs text-[#64748B]">
+              Manage staff profiles, departments, bank details, and salary structures
+            </p>
+          </div>
+        )}
 
         <button
           type="button"

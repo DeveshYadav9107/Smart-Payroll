@@ -26,7 +26,7 @@ function formatDate(dateValue) {
   });
 }
 
-export function HolidaysPage() {
+export function HolidaysPage({ embedded = false } = {}) {
   const currentYear = new Date().getFullYear();
   const [yearFilter, setYearFilter] = useState(String(currentYear));
   const [holidays, setHolidays] = useState([]);
@@ -120,13 +120,15 @@ export function HolidaysPage() {
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Holidays</h1>
-          <p className="text-xs text-[#64748B]">
-            Maintain annual institutional holiday schedule
-          </p>
-        </div>
+      <div className={`flex flex-wrap items-center gap-3 ${embedded ? 'justify-end' : 'justify-between'}`}>
+        {!embedded && (
+          <div>
+            <h1 className="font-heading text-lg font-bold text-[#0A2240]">Holidays</h1>
+            <p className="text-xs text-[#64748B]">
+              Maintain annual institutional holiday schedule
+            </p>
+          </div>
+        )}
 
         <div className="flex items-center gap-2">
           <select

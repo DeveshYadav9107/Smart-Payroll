@@ -21,7 +21,7 @@ function computeNextPreview({ prefix, currentNumber, paddingLength, suffix }) {
   return `${prefix || ''}${padded}${suffix || ''}`;
 }
 
-export function NumberSeriesPage() {
+export function NumberSeriesPage({ embedded = false } = {}) {
   const [seriesList, setSeriesList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -118,13 +118,15 @@ export function NumberSeriesPage() {
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Number Series</h1>
-          <p className="text-xs text-[#64748B]">
-            Configure auto-increment ID sequences for Staff, Payslips, Receipts, and Tickets
-          </p>
-        </div>
+      <div className={`flex flex-wrap items-center gap-3 ${embedded ? 'justify-end' : 'justify-between'}`}>
+        {!embedded && (
+          <div>
+            <h1 className="font-heading text-lg font-bold text-[#0A2240]">Number Series</h1>
+            <p className="text-xs text-[#64748B]">
+              Configure auto-increment ID sequences for Staff, Payslips, Receipts, and Tickets
+            </p>
+          </div>
+        )}
 
         <button
           type="button"
