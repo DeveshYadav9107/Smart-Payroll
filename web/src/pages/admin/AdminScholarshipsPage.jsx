@@ -1,5 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle, MagnifyingGlass, PencilSimple, Plus, Sparkle, Trash, Trophy } from '@phosphor-icons/react';
+import {
+  ArrowSquareOut,
+  Check,
+  CheckCircle,
+  MagnifyingGlass,
+  PencilSimple,
+  Plus,
+  Prohibit,
+  Sparkle,
+  Trash,
+  Trophy,
+  Users,
+  X,
+} from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { ModalShell } from '../../components/ModalShell.jsx';
@@ -35,8 +48,16 @@ function statusTone(status) {
   if (status === 'AWARDED') return 'success';
   if (status === 'TEST_COMPLETED') return 'navy';
   if (status === 'APPLIED') return 'gold';
-  if (status === 'REJECTED') return 'danger';
+  if (status === 'REJECTED' || status === 'CANCELLED') return 'danger';
   return 'neutral';
+}
+
+function feeStatusMeta(status) {
+  if (status === 'PAID') return { label: 'Paid', tone: 'success' };
+  if (status === 'PENDING_ONLINE') return { label: 'Pending Online', tone: 'warning' };
+  if (status === 'PENDING_OFFLINE') return { label: 'Pending Offline', tone: 'warning' };
+  if (status === 'REJECTED') return { label: 'Fee Rejected', tone: 'danger' };
+  return { label: 'Free', tone: 'neutral' };
 }
 
 const emptySchemeForm = {
@@ -47,6 +68,7 @@ const emptySchemeForm = {
   registrationDeadline: '',
   discountType: 'PERCENTAGE',
   maxDiscountValue: '25',
+  applicationFee: '0',
   eligibilityCriteria: '',
   applicableFeeCategory: 'ALL',
   isActive: true,
@@ -63,7 +85,10 @@ export function AdminScholarshipsPage() {
 
   const [schemeFilter, setSchemeFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [feeStatusFilter, setFeeStatusFilter] = useState('');
+  const [cancellationOnly, setCancellationOnly] = useState(false);
   const [search, setSearch] = useState('');
+  const [actingId, setActingId] = useState('');
 
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -122,6 +147,8 @@ export function AdminScholarshipsPage() {
       const res = await adminApi.listScholarshipAwards({
         ...(schemeFilter ? { schemeId: schemeFilter } : {}),
         ...(statusFilter ? { applicationStatus: statusFilter } : {}),
+        ...(feeStatusFilter ? { feePaymentStatus: feeStatusFilter } : {}),
+        ...(cancellationOnly ? { cancellationRequested: 'true' } : {}),
         ...(search.trim() ? { search: search.trim() } : {}),
       });
       setAwards(res.data?.awards || []);
@@ -130,7 +157,7 @@ export function AdminScholarshipsPage() {
     } finally {
       setLoadingAwards(false);
     }
-  }, [schemeFilter, statusFilter, search]);
+  }, [schemeFilter, statusFilter, feeStatusFilter, cancellationOnly, search]);
 
   const loadStudentsList = useCallback(async () => {
     try {
@@ -168,6 +195,7 @@ export function AdminScholarshipsPage() {
       registrationDeadline: toInputDate(scheme.registrationDeadline),
       discountType: scheme.discountType || 'PERCENTAGE',
       maxDiscountValue: String(scheme.maxDiscountValue ?? ''),
+      applicationFee: String(scheme.applicationFee ?? 0),
       eligibilityCriteria: scheme.eligibilityCriteria || '',
       applicableFeeCategory: scheme.applicableFeeCategory || 'ALL',
       isActive: Boolean(scheme.isActive),
@@ -189,6 +217,7 @@ export function AdminScholarshipsPage() {
         registrationDeadline: schemeForm.registrationDeadline || null,
         discountType: schemeForm.discountType,
         maxDiscountValue: Number(schemeForm.maxDiscountValue),
+        applicationFee: Number(schemeForm.applicationFee || 0),
         eligibilityCriteria: schemeForm.eligibilityCriteria.trim() || null,
         applicableFeeCategory: schemeForm.applicableFeeCategory,
         isActive: Boolean(schemeForm.isActive),
@@ -326,6 +355,45 @@ export function AdminScholarshipsPage() {
     }
   };
 
+  const handleVerifyApplicationFee = async (award, { status, mode }) => {
+    setActingId(award.id);
+    setError('');
+    setNotice('');
+    try {
+      const res = await adminApi.verifyScholarshipFee(award.id, {
+        status,
+        ...(mode ? { mode } : {}),
+      });
+      setNotice(res.message || `Application fee marked ${status}.`);
+      await Promise.all([loadAwards(), loadSchemes()]);
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to update application fee status.'));
+    } finally {
+      setActingId('');
+    }
+  };
+
+  const handleReviewCancellation = async (award, action) => {
+    const label = action === 'APPROVE' ? 'approve cancellation for' : 'reject cancellation request for';
+    const studentName = `${award.student?.firstName || ''} ${award.student?.lastName || ''}`.trim();
+    if (!window.confirm(`Are you sure you want to ${label} ${studentName}?`)) return;
+
+    setActingId(award.id);
+    setError('');
+    setNotice('');
+    try {
+      const res = await adminApi.reviewScholarshipCancellation(award.id, {
+        action,
+      });
+      setNotice(res.message || 'Cancellation request updated.');
+      await Promise.all([loadAwards(), loadSchemes()]);
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to process cancellation request.'));
+    } finally {
+      setActingId('');
+    }
+  };
+
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -430,6 +498,7 @@ export function AdminScholarshipsPage() {
                     <th className="px-4 py-3">Code</th>
                     <th className="px-4 py-3">Scheme / Test Title</th>
                     <th className="px-4 py-3">Max Concession</th>
+                    <th className="px-4 py-3">Form Fee</th>
                     <th className="px-4 py-3">Applies To</th>
                     <th className="px-4 py-3">Test Date</th>
                     <th className="px-4 py-3">Applicants</th>
@@ -456,6 +525,11 @@ export function AdminScholarshipsPage() {
                           ? `${scheme.maxDiscountValue}% Off`
                           : `${formatInr(scheme.maxDiscountValue)} Off`}
                       </td>
+                      <td className="font-tabular px-4 py-3 text-xs font-semibold text-[#0A2240]">
+                        {Number(scheme.applicationFee || 0) > 0
+                          ? formatInr(scheme.applicationFee)
+                          : 'Free'}
+                      </td>
                       <td className="px-4 py-3">
                         <StatusBadge label={scheme.applicableFeeCategory} tone="navy" />
                       </td>
@@ -467,8 +541,28 @@ export function AdminScholarshipsPage() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs font-semibold text-[#0B2545]">
-                        {scheme._count?.awards ?? 0}
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-tabular inline-flex items-center gap-1 rounded-full border border-[#E6D5A9] bg-[#FBF6EA] px-2.5 py-0.5 text-xs font-bold text-[#8C6A22]">
+                            {scheme.totalApplicants ?? scheme._count?.awards ?? 0}
+                          </span>
+                          {Number(scheme.cancellationRequestsCount || 0) > 0 && (
+                            <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                              {scheme.cancellationRequestsCount} Cancel Req
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSchemeFilter(scheme.id);
+                              setActiveTab('awards');
+                            }}
+                            className="inline-flex items-center gap-1 rounded border border-[#E6E8EC] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]"
+                          >
+                            <Users className="h-3 w-3 text-[#8C6A22]" />
+                            <span>View Applicants</span>
+                          </button>
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge
@@ -524,7 +618,7 @@ export function AdminScholarshipsPage() {
               </select>
             </div>
 
-            <div className="min-w-[170px]">
+            <div className="min-w-[160px]">
               <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Status
               </label>
@@ -538,10 +632,29 @@ export function AdminScholarshipsPage() {
                 <option value="TEST_COMPLETED">TEST_COMPLETED</option>
                 <option value="AWARDED">AWARDED</option>
                 <option value="REJECTED">REJECTED</option>
+                <option value="CANCELLED">CANCELLED</option>
               </select>
             </div>
 
-            <div className="min-w-[220px] flex-1">
+            <div className="min-w-[165px]">
+              <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Form Fee Status
+              </label>
+              <select
+                value={feeStatusFilter}
+                onChange={(e) => setFeeStatusFilter(e.target.value)}
+                className="w-full rounded-lg border border-[#E5E9F2] bg-white px-3 py-2 text-sm text-[#0B2545] focus:border-[#C5A059] focus:outline-none"
+              >
+                <option value="">All Fee States</option>
+                <option value="PENDING_ONLINE">Pending Online</option>
+                <option value="PENDING_OFFLINE">Pending Offline</option>
+                <option value="PAID">Paid</option>
+                <option value="NOT_REQUIRED">Free</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
+
+            <div className="min-w-[210px] flex-1">
               <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Search Student
               </label>
@@ -556,6 +669,16 @@ export function AdminScholarshipsPage() {
                 />
               </div>
             </div>
+
+            <label className="mt-4 flex cursor-pointer items-center gap-2 rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] px-3 py-2 text-xs font-semibold text-[#0A2240]">
+              <input
+                type="checkbox"
+                checked={cancellationOnly}
+                onChange={(e) => setCancellationOnly(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[#0A2240]"
+              />
+              <span>Cancellation Requests Only</span>
+            </label>
           </div>
 
           <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
@@ -572,65 +695,188 @@ export function AdminScholarshipsPage() {
                 <table className="min-w-full divide-y divide-[#E5E9F2] text-sm">
                   <thead className="bg-[#FAF6EC] text-left text-xs font-semibold uppercase tracking-wider text-[#0B2545]">
                     <tr>
-                      <th className="px-4 py-3">Student</th>
+                      <th className="px-4 py-3">Student Applicant</th>
                       <th className="px-4 py-3">Scheme</th>
-                      <th className="px-4 py-3">Test Score</th>
-                      <th className="px-4 py-3">Awarded Concession</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3">Remarks</th>
-                      <th className="px-4 py-3 text-right">Action</th>
+                      <th className="px-4 py-3">Form Fee &amp; Verification</th>
+                      <th className="px-4 py-3">Score / Award</th>
+                      <th className="px-4 py-3">Status &amp; Cancellation</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E5E9F2]">
-                    {awards.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#FAF6EC]/40">
-                        <td className="px-4 py-3">
-                          <div className="font-semibold text-[#0B2545]">
-                            {item.student?.firstName} {item.student?.lastName}
-                          </div>
-                          <div className="font-mono text-xs text-slate-500">
-                            {item.student?.studentCode} • {item.student?.className}-
-                            {item.student?.section}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="font-medium text-[#0B2545]">{item.scheme?.title}</div>
-                          <div className="text-xs text-slate-500">
-                            {item.scheme?.code} • {item.scheme?.applicableFeeCategory} Fees
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-xs text-slate-700">
-                          {item.testScore !== null && item.testScore !== undefined
-                            ? `${item.testScore}${item.maxScore ? ` / ${item.maxScore}` : ''}`
-                            : '-'}
-                        </td>
-                        <td className="px-4 py-3 font-semibold text-[#0B2545]">
-                          {Number(item.discountValue || 0) > 0
-                            ? item.discountType === 'PERCENTAGE'
-                              ? `${item.discountValue}%`
-                              : formatInr(item.discountValue)
-                            : '-'}
-                        </td>
-                        <td className="px-4 py-3">
-                          <StatusBadge
-                            label={item.applicationStatus}
-                            tone={statusTone(item.applicationStatus)}
-                          />
-                        </td>
-                        <td className="px-4 py-3 max-w-xs truncate text-xs text-slate-500">
-                          {item.remarks || '-'}
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => openReviewModal(item)}
-                            className="rounded-lg border border-[#C5A059] bg-[#FAF6EC] px-3 py-1.5 text-xs font-semibold text-[#0B2545] hover:bg-[#F2E6CA]"
-                          >
-                            Review / Update
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {awards.map((item) => {
+                      const feeMeta = feeStatusMeta(item.feePaymentStatus);
+                      const hasPaidFeeConfig = Number(item.scheme?.applicationFee || 0) > 0;
+                      return (
+                        <tr
+                          key={item.id}
+                          className={
+                            item.cancellationRequested
+                              ? 'bg-[#FFFBEB]/65 hover:bg-[#FFFBEB]'
+                              : 'hover:bg-[#FAF6EC]/40'
+                          }
+                        >
+                          <td className="px-4 py-3">
+                            <div className="font-semibold text-[#0B2545]">
+                              {item.student?.firstName} {item.student?.lastName}
+                            </div>
+                            <div className="font-tabular text-[11px] text-slate-600">
+                              Roll #{item.student?.rollNumber} • {item.student?.studentCode} •{' '}
+                              {item.student?.className}-{item.student?.section}
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {item.student?.email}
+                              {item.student?.phone ? ` • ${item.student.phone}` : ''}
+                            </div>
+                            {item.student?.guardianName && (
+                              <div className="text-[10px] text-slate-400">
+                                Guardian: {item.student.guardianName}
+                                {item.student?.guardianPhone ? ` (${item.student.guardianPhone})` : ''}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="font-medium text-[#0B2545]">{item.scheme?.title}</div>
+                            <div className="font-tabular text-xs text-slate-500">
+                              {item.scheme?.code} • {item.scheme?.applicableFeeCategory} Fees
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-xs">
+                            <div className="flex flex-col items-start gap-1">
+                              <StatusBadge label={feeMeta.label} tone={feeMeta.tone} />
+                              {hasPaidFeeConfig && (
+                                <span className="font-tabular text-[11px] text-slate-600">
+                                  {formatInr(item.scheme.applicationFee)}
+                                  {item.feePaymentMode ? ` • ${item.feePaymentMode}` : ''}
+                                </span>
+                              )}
+                              {item.feeTransactionRef && (
+                                <span className="font-tabular text-[10px] text-slate-500">
+                                  Ref: {item.feeTransactionRef}
+                                </span>
+                              )}
+                              {item.feeProofUrl && (
+                                <a
+                                  href={item.feeProofUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C6A22] underline hover:text-[#0A2240]"
+                                >
+                                  <ArrowSquareOut className="h-3 w-3" /> View Proof
+                                </a>
+                              )}
+                              {hasPaidFeeConfig &&
+                                item.feePaymentStatus !== 'PAID' &&
+                                item.applicationStatus !== 'CANCELLED' && (
+                                  <div className="mt-1 flex flex-wrap gap-1">
+                                    <button
+                                      type="button"
+                                      disabled={actingId === item.id}
+                                      onClick={() =>
+                                        handleVerifyApplicationFee(item, {
+                                          status: 'PAID',
+                                          mode: 'ONLINE',
+                                        })
+                                      }
+                                      className="inline-flex items-center gap-0.5 rounded border border-[#A7F3D0] bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-semibold text-[#047857] hover:bg-emerald-100"
+                                    >
+                                      <Check className="h-3 w-3" weight="bold" /> Mark Paid (Online)
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={actingId === item.id}
+                                      onClick={() =>
+                                        handleVerifyApplicationFee(item, {
+                                          status: 'PAID',
+                                          mode: 'OFFLINE',
+                                        })
+                                      }
+                                      className="inline-flex items-center gap-0.5 rounded border border-[#E6D5A9] bg-[#FBF6EA] px-1.5 py-0.5 text-[10px] font-semibold text-[#8C6A22] hover:bg-amber-100"
+                                    >
+                                      <Check className="h-3 w-3" weight="bold" /> Mark Paid (Offline)
+                                    </button>
+                                    {item.feePaymentStatus !== 'REJECTED' && (
+                                      <button
+                                        type="button"
+                                        disabled={actingId === item.id}
+                                        onClick={() =>
+                                          handleVerifyApplicationFee(item, { status: 'REJECTED' })
+                                        }
+                                        className="inline-flex items-center gap-0.5 rounded border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[10px] font-semibold text-[#B91C1C]"
+                                      >
+                                        <X className="h-3 w-3" weight="bold" /> Reject
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-xs">
+                            <div className="font-tabular text-slate-700">
+                              Score:{' '}
+                              {item.testScore !== null && item.testScore !== undefined
+                                ? `${item.testScore}${item.maxScore ? ` / ${item.maxScore}` : ''}`
+                                : '—'}
+                            </div>
+                            <div className="font-tabular mt-0.5 font-semibold text-[#047857]">
+                              {Number(item.discountValue || 0) > 0
+                                ? item.discountType === 'PERCENTAGE'
+                                  ? `${item.discountValue}% Concession`
+                                  : `${formatInr(item.discountValue)} Concession`
+                                : 'No Concession Yet'}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex flex-col items-start gap-1">
+                              <StatusBadge
+                                label={item.applicationStatus}
+                                tone={statusTone(item.applicationStatus)}
+                              />
+                              {item.cancellationRequested && (
+                                <div className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-900">
+                                  <p className="font-bold">Cancellation Requested</p>
+                                  {item.cancellationReason && (
+                                    <p className="mt-0.5">{item.cancellationReason}</p>
+                                  )}
+                                  <div className="mt-1.5 flex flex-wrap gap-1">
+                                    <button
+                                      type="button"
+                                      disabled={actingId === item.id}
+                                      onClick={() => handleReviewCancellation(item, 'APPROVE')}
+                                      className="inline-flex items-center gap-0.5 rounded bg-rose-700 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-rose-800"
+                                    >
+                                      <Prohibit className="h-3 w-3" /> Approve Cancel
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={actingId === item.id}
+                                      onClick={() => handleReviewCancellation(item, 'REJECT')}
+                                      className="inline-flex items-center gap-0.5 rounded border border-slate-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:bg-slate-50"
+                                    >
+                                      <X className="h-3 w-3" /> Reject Cancel
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                              {item.remarks && (
+                                <span className="max-w-[190px] truncate text-[11px] text-slate-500">
+                                  Note: {item.remarks}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => openReviewModal(item)}
+                              className="rounded-lg border border-[#C5A059] bg-[#FAF6EC] px-3 py-1.5 text-xs font-semibold text-[#0B2545] hover:bg-[#F2E6CA]"
+                            >
+                              Review / Update
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -732,6 +978,23 @@ export function AdminScholarshipsPage() {
             </div>
 
             <div>
+              <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
+                Application / Form Fee (INR)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={schemeForm.applicationFee}
+                onChange={(e) =>
+                  setSchemeForm((p) => ({ ...p, applicationFee: e.target.value }))
+                }
+                placeholder="0 for Free"
+                className="w-full rounded-lg border border-[#E5E9F2] px-3 py-2 text-sm focus:border-[#C5A059] focus:outline-none"
+              />
+            </div>
+
+            <div>
               <label className="mb-1 block text-xs font-semibold text-[#0B2545]">Test Date</label>
               <input
                 type="date"
@@ -741,7 +1004,7 @@ export function AdminScholarshipsPage() {
               />
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
                 Registration Deadline
               </label>
@@ -991,6 +1254,7 @@ export function AdminScholarshipsPage() {
                 <option value="TEST_COMPLETED">TEST_COMPLETED</option>
                 <option value="AWARDED">AWARDED (Applies Fee Deduction)</option>
                 <option value="REJECTED">REJECTED (Removes Deduction)</option>
+                <option value="CANCELLED">CANCELLED</option>
               </select>
             </div>
 

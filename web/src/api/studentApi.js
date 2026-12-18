@@ -74,12 +74,26 @@ export const studentApi = {
     const res = await axiosClient.get(`/student/fees/payments/${paymentId}/receipt`);
     return res.data;
   },
+  async downloadSingleFeeStatementBlob(feeRecordId) {
+    const res = await axiosClient.get(`/student/fees/records/${feeRecordId}/statement-pdf`, {
+      responseType: 'blob',
+    });
+    return res;
+  },
   async listSupportTickets() {
     const res = await axiosClient.get('/student/support-tickets');
     return res.data;
   },
   async createSupportTicket(payload) {
     const res = await axiosClient.post('/student/support-tickets', payload);
+    return res.data;
+  },
+  async listSupportTicketMessages(ticketId) {
+    const res = await axiosClient.get(`/student/support-tickets/${ticketId}/messages`);
+    return res.data;
+  },
+  async postSupportTicketMessage(ticketId, payload) {
+    const res = await axiosClient.post(`/student/support-tickets/${ticketId}/messages`, payload);
     return res.data;
   },
 
@@ -102,8 +116,29 @@ export const studentApi = {
     const res = await axiosClient.get('/student/scholarships');
     return res.data;
   },
-  async applyScholarship(schemeId) {
-    const res = await axiosClient.post('/student/scholarships/apply', { schemeId });
+  async applyScholarship(payloadOrSchemeId) {
+    const payload =
+      typeof payloadOrSchemeId === 'string'
+        ? { schemeId: payloadOrSchemeId, confirmed: true }
+        : payloadOrSchemeId;
+
+    const formData = new FormData();
+    formData.append('schemeId', payload.schemeId);
+    formData.append('confirmed', String(payload.confirmed !== false));
+    if (payload.feePaymentMode) formData.append('feePaymentMode', payload.feePaymentMode);
+    if (payload.feeTransactionRef) formData.append('feeTransactionRef', payload.feeTransactionRef);
+    if (payload.file) formData.append('proof', payload.file);
+
+    const res = await axiosClient.post('/student/scholarships/apply', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+  async requestScholarshipCancellation(applicationId, payload) {
+    const res = await axiosClient.post(
+      `/student/scholarships/${applicationId}/request-cancellation`,
+      payload
+    );
     return res.data;
   },
 

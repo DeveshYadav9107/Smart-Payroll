@@ -35,7 +35,7 @@ export function PortalLayout({ portalTitle, navItems = [] }) {
   const renderNavLinks = (onItemClick) => (
     <nav
       data-lenis-prevent
-      className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3"
+      className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2.5 py-3"
     >
       {navItems.map(({ to, label, icon: Icon, end }) => (
         <NavLink

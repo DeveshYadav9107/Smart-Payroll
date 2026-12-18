@@ -5,6 +5,7 @@ import {
   createStaffSubjectExam,
   createTeacherSubjectAssignment,
   deleteTeacherSubjectAssignment,
+  getAdminClassRosterAndTeachers,
   getStaffActiveAssignments,
   getStaffMarksEntries,
   getStudentMarksSummary,
@@ -38,6 +39,15 @@ export const deleteTeacherAssignmentController = asyncHandler(async (req, res) =
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Teacher subject assignment removed.',
+    data,
+  });
+});
+
+export const getAdminClassRosterController = asyncHandler(async (req, res) => {
+  const data = await getAdminClassRosterAndTeachers(req.validated.query);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Class roster and assigned teachers fetched.',
     data,
   });
 });

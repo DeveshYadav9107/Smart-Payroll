@@ -23,6 +23,10 @@ import {
   uploadOwnStaffPhoto,
   uploadStaffDocument,
 } from './staff.service.js';
+import {
+  getSupportTicketMessages,
+  postSupportTicketMessage,
+} from '../../utils/supportChat.js';
 
 export const staffDashboardController = asyncHandler(async (req, res) => {
   const data = await getStaffDashboard(req.user.id);
@@ -217,5 +221,32 @@ export const createStaffSupportTicketController = asyncHandler(async (req, res) 
     statusCode: 201,
     message: 'Support ticket created.',
     data: { ticket },
+  });
+});
+
+export const getStaffTicketMessagesController = asyncHandler(async (req, res) => {
+  const data = await getSupportTicketMessages({
+    ticketId: req.validated.params.id,
+    requesterId: req.user.id,
+    requesterRole: 'STAFF',
+  });
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Ticket conversation fetched.',
+    data,
+  });
+});
+
+export const postStaffTicketMessageController = asyncHandler(async (req, res) => {
+  const data = await postSupportTicketMessage({
+    ticketId: req.validated.params.id,
+    senderId: req.user.id,
+    senderRole: 'STAFF',
+    message: req.body.message,
+  });
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Message sent.',
+    data,
   });
 });

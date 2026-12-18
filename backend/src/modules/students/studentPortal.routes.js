@@ -15,15 +15,19 @@ import {
   getStudentFeeReceiptController,
   getStudentPaymentConfigController,
   getStudentProfileController,
+  getStudentSingleFeeStatementPdfController,
+  getStudentTicketMessagesController,
   getStudentTimetableController,
   listStudentFeesController,
   listStudentLeavesController,
   listStudentNotificationsController,
   listStudentSupportTicketsController,
+  postStudentTicketMessageController,
   submitStudentFeePaymentController,
   updateStudentProfileController,
   uploadOwnStudentPhotoController,
 } from './studentPortal.controller.js';
+import { ticketMessageBodySchema } from '../../utils/supportChat.js';
 import { getStudentResultsController } from './academicResult.controller.js';
 import { studentFeeStatementsRouter } from '../payments/feeStatement.routes.js';
 import {
@@ -77,6 +81,11 @@ router.get(
   validate(idParamSchema, 'params'),
   getStudentFeeReceiptController
 );
+router.get(
+  '/fees/records/:id/statement-pdf',
+  validate(idParamSchema, 'params'),
+  getStudentSingleFeeStatementPdfController
+);
 
 router.use('/transport', studentTransportRouter);
 router.use('/scholarships', studentScholarshipRouter);
@@ -90,6 +99,17 @@ router.post(
   '/support-tickets',
   validate(createStudentSupportTicketSchema),
   createStudentSupportTicketController
+);
+router.get(
+  '/support-tickets/:id/messages',
+  validate(idParamSchema, 'params'),
+  getStudentTicketMessagesController
+);
+router.post(
+  '/support-tickets/:id/messages',
+  validate(idParamSchema, 'params'),
+  validate(ticketMessageBodySchema),
+  postStudentTicketMessageController
 );
 
 export default router;

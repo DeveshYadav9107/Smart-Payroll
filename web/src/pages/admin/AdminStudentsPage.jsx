@@ -8,9 +8,11 @@ import { FeeStatementsTab } from './students/FeeStatementsTab.jsx';
 import { StudentLeavesTab } from './students/StudentLeavesTab.jsx';
 import { YearlyResultsTab } from './students/YearlyResultsTab.jsx';
 import { NotificationsTab } from './students/NotificationsTab.jsx';
+import { ClassRosterTeachersPanel } from './students/ClassRosterTeachersPanel.jsx';
 
 const TABS = [
   { key: 'directory', label: 'Students Directory' },
+  { key: 'classRoster', label: 'Class Roster & Teachers' },
   { key: 'attendance', label: 'Student Attendance' },
   { key: 'timetable', label: 'Time Table' },
   { key: 'exams', label: 'Exams & Results' },
@@ -53,6 +55,7 @@ export function AdminStudentsPage() {
       </div>
 
       {activeTab === 'directory' && <StudentsDirectoryTab />}
+      {activeTab === 'classRoster' && <ClassRosterTeachersPanel />}
       {activeTab === 'attendance' && <StudentAttendanceTab />}
       {activeTab === 'timetable' && <TimetableTab />}
       {activeTab === 'exams' && <ExamsResultsTab />}

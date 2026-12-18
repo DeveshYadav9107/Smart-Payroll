@@ -88,11 +88,11 @@ export function StudentTransportPage() {
       });
       setOptInSelection(null);
       setNotice(
-        res.message || 'Transport facility opted in and synced with Fee Management.'
+        res.message || 'Transport enrolled and synced with Fee Management.'
       );
       await loadTransport();
     } catch (err) {
-      setModalError(extractApiError(err, 'Unable to opt into selected route/stop.'));
+      setModalError(extractApiError(err, 'Unable to enroll in selected route/stop.'));
     } finally {
       setSubmitting(false);
     }
@@ -105,10 +105,10 @@ export function StudentTransportPage() {
     try {
       const res = await studentApi.optOutTransport();
       setOptOutOpen(false);
-      setNotice(res.message || 'Transport facility opted out.');
+      setNotice(res.message || 'Transport enrollment cancelled.');
       await loadTransport();
     } catch (err) {
-      setOptOutError(extractApiError(err, 'Unable to opt out of transport.'));
+      setOptOutError(extractApiError(err, 'Unable to cancel transport enrollment.'));
     } finally {
       setOptingOut(false);
     }
@@ -151,7 +151,7 @@ export function StudentTransportPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-heading text-sm font-bold text-[#0A2240]">Current Transport Status</h2>
                 <StatusBadge
-                  label={activeAlloc ? 'ACTIVE' : 'NOT OPTED'}
+                  label={activeAlloc ? 'Enrolled' : 'Not Enrolled'}
                   tone={activeAlloc ? 'success' : 'neutral'}
                 />
               </div>
@@ -196,7 +196,7 @@ export function StudentTransportPage() {
                 </div>
               ) : (
                 <p className="mt-1 text-xs text-[#64748B]">
-                  You have not opted for school bus transport yet. Browse routes below to select a
+                  You are not enrolled in school bus transport yet. Browse routes below to select a
                   stop.
                 </p>
               )}
@@ -221,7 +221,7 @@ export function StudentTransportPage() {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]"
               >
                 <XCircle className="h-3.5 w-3.5" />
-                <span>Opt Out</span>
+                <span>Cancel Enrollment</span>
               </button>
             </div>
           )}
@@ -330,7 +330,7 @@ export function StudentTransportPage() {
                                       onClick={() => openOptInModal(route, stop)}
                                       className="rounded-lg bg-[#0A2240] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#13345E]"
                                     >
-                                      {activeAlloc ? 'Switch to Stop' : 'Select & Opt In'}
+                                      {activeAlloc ? 'Switch Stop' : 'Enroll'}
                                     </button>
                                   )}
                                 </td>
@@ -421,7 +421,7 @@ export function StudentTransportPage() {
               disabled={submitting}
               className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
             >
-              {submitting ? 'Confirming...' : 'Confirm & Sync Fee'}
+              {submitting ? 'Confirming...' : 'Confirm & Enroll'}
             </button>
           </div>
         </form>
@@ -431,9 +431,9 @@ export function StudentTransportPage() {
         isOpen={optOutOpen}
         onClose={() => setOptOutOpen(false)}
         onConfirm={handleConfirmOptOut}
-        title="Opt Out of Transport"
-        message="Opt out of school bus transport? Unpaid pending transport fee records will be removed automatically."
-        confirmLabel="Confirm Opt Out"
+        title="Cancel Transport Enrollment"
+        message="Cancel your school bus transport enrollment? Unpaid pending transport fee records will be removed automatically."
+        confirmLabel="Confirm Cancellation"
         loading={optingOut}
         error={optOutError}
       />

@@ -75,3 +75,24 @@ export const verifyFeePaymentSchema = z.object({
     required_error: 'Verification status must be APPROVED or REJECTED',
   }),
 });
+
+export const OFFLINE_PAYMENT_METHODS = [
+  'CASH',
+  'CHEQUE',
+  'BANK_TRANSFER',
+  'UPI_OFFLINE',
+  'OTHER',
+];
+
+export const offlinePaymentSchema = z.object({
+  amount: z.coerce.number().positive('Payment amount must be greater than zero'),
+  paymentMethod: z.enum(OFFLINE_PAYMENT_METHODS, {
+    required_error: 'Payment method is required',
+  }),
+  transactionRef: emptyStringToNull(z.string().trim().max(100)),
+  paidAt: z.preprocess(
+    (v) => (v === '' || v === null || v === undefined ? undefined : v),
+    z.coerce.date().optional()
+  ),
+  remarks: emptyStringToNull(z.string().trim().max(250)),
+});

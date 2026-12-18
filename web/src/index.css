@@ -56,8 +56,14 @@
 }
 
 @layer base {
-  html,
+  html {
+    height: auto;
+    min-height: 100%;
+  }
+
   body {
+    height: auto;
+    min-height: 100%;
     overflow-x: clip;
     background-color: var(--rms-canvas);
     color: var(--rms-text);

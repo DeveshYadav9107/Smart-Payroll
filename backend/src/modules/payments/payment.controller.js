@@ -6,6 +6,7 @@ import {
   getPaymentConfigAdmin,
   listAdminFeePayments,
   listAdminFeeRecords,
+  recordOfflineFeePayment,
   updateFeeRecord,
   uploadPaymentQrImage,
   upsertPaymentConfig,
@@ -93,6 +94,19 @@ export const verifyAdminFeePaymentController = asyncHandler(async (req, res) => 
   return sendSuccess(res, {
     statusCode: 200,
     message: `Payment ${req.body.status.toLowerCase()}.`,
+    data,
+  });
+});
+
+export const recordOfflineFeePaymentController = asyncHandler(async (req, res) => {
+  const data = await recordOfflineFeePayment(
+    req.validated.params.id,
+    req.user.id,
+    req.body
+  );
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Offline fee payment recorded and marked approved.',
     data,
   });
 });

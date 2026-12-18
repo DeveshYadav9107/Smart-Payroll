@@ -9,6 +9,12 @@ export const listTeacherAssignmentsQuerySchema = z.object({
   academicYear: z.string().trim().max(20).optional(),
 });
 
+export const adminClassRosterQuerySchema = z.object({
+  className: z.string().trim().max(30).optional(),
+  section: z.string().trim().max(20).optional(),
+  academicYear: z.string().trim().max(20).optional(),
+});
+
 export const createTeacherAssignmentSchema = z.object({
   employeeId: z.string({ required_error: 'Teacher is required' }).trim().min(1),
   className: z.string({ required_error: 'Class is required' }).trim().min(1).max(30),

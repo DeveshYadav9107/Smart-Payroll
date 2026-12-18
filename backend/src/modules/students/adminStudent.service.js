@@ -5,6 +5,7 @@ import { AppError } from '../../middlewares/error.middleware.js';
 import { hashPassword } from '../../utils/hash.js';
 import { assertIdentifiersGloballyUnique } from '../../utils/identifierCheck.js';
 import { generateNextNumber } from '../../utils/numberSeries.js';
+import { getClassNameVariants, getSectionVariants } from '../../utils/classSection.js';
 import { enumerateUtcDates, toUtcDateOnly } from '../../utils/date.js';
 import { signOptionalObjectUrl } from '../payments/payment.service.js';
 
@@ -58,21 +59,40 @@ export async function listStudents({
   isActive,
 }) {
   const where = {};
+  const andConditions = [];
 
-  if (className) where.className = className;
-  if (section) where.section = section;
+  if (className) {
+    andConditions.push({
+      OR: getClassNameVariants(className).map((c) => ({
+        className: { equals: c, mode: 'insensitive' },
+      })),
+    });
+  }
+  if (section) {
+    andConditions.push({
+      OR: getSectionVariants(section).map((s) => ({
+        section: { equals: s, mode: 'insensitive' },
+      })),
+    });
+  }
   if (academicYear) where.academicYear = academicYear;
   if (isActive === 'true') where.isActive = true;
   if (isActive === 'false') where.isActive = false;
 
   if (search) {
-    where.OR = [
-      { firstName: { contains: search, mode: 'insensitive' } },
-      { lastName: { contains: search, mode: 'insensitive' } },
-      { rollNumber: { contains: search, mode: 'insensitive' } },
-      { studentCode: { contains: search, mode: 'insensitive' } },
-      { email: { contains: search, mode: 'insensitive' } },
-    ];
+    andConditions.push({
+      OR: [
+        { firstName: { contains: search, mode: 'insensitive' } },
+        { lastName: { contains: search, mode: 'insensitive' } },
+        { rollNumber: { contains: search, mode: 'insensitive' } },
+        { studentCode: { contains: search, mode: 'insensitive' } },
+        { email: { contains: search, mode: 'insensitive' } },
+      ],
+    });
+  }
+
+  if (andConditions.length > 0) {
+    where.AND = andConditions;
   }
 
   const skip = (page - 1) * limit;

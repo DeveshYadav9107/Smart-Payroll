@@ -8,6 +8,9 @@ import {
   roundMoney,
   toUtcDateOnly,
 } from '../../utils/date.js';
+import { buildSingleFeeStatementPdfBuffer } from '../../utils/pdfStatement.js';
+import { getClassNameVariants } from '../../utils/classSection.js';
+import { createInitialTicketMessageRow } from '../../utils/supportChat.js';
 import { generateNextNumber } from '../../utils/numberSeries.js';
 import { getSchoolProfile } from '../admin/school.service.js';
 import {
@@ -67,16 +70,16 @@ function computeAttendanceSummary(records) {
 }
 
 function buildStudentNotificationWhere(className) {
+  const classVariants = getClassNameVariants(className).map((c) => ({
+    targetClass: { equals: c, mode: 'insensitive' },
+  }));
+
   return {
     OR: [
       { isGlobal: true },
       {
         targetRole: 'STUDENT',
-        OR: [
-          { targetClass: null },
-          { targetClass: '' },
-          { targetClass: { equals: className, mode: 'insensitive' } },
-        ],
+        OR: [{ targetClass: null }, { targetClass: '' }, ...classVariants],
       },
     ],
   };
@@ -588,6 +591,44 @@ export async function getStudentFeePaymentReceipt(studentId, paymentId) {
   };
 }
 
+export async function getStudentSingleFeeStatementPdf(studentId, feeRecordId) {
+  const feeRecord = await prisma.feeRecord.findUnique({
+    where: { id: feeRecordId },
+    include: {
+      student: { select: STUDENT_SAFE_SELECT },
+      payments: {
+        orderBy: [{ paidAt: 'desc' }, { createdAt: 'desc' }],
+      },
+    },
+  });
+
+  if (!feeRecord) {
+    throw new AppError('Fee record not found.', 404);
+  }
+
+  if (feeRecord.studentId !== studentId) {
+    throw new AppError('Access denied. This fee record belongs to another student.', 403);
+  }
+
+  const school = await getSchoolProfile();
+  const buffer = await buildSingleFeeStatementPdfBuffer({
+    school,
+    student: feeRecord.student,
+    feeRecord: serializeFeeRecord(feeRecord),
+    payments: feeRecord.payments || [],
+  });
+
+  const safeRoll = String(
+    feeRecord.student.rollNumber || feeRecord.student.studentCode || 'Student'
+  ).replace(/[^a-zA-Z0-9_-]/g, '_');
+  const safeTitle = String(feeRecord.feeTitle || 'Fee').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+  return {
+    filename: `RMS_Fee_Statement_${safeRoll}_${safeTitle}.pdf`,
+    buffer,
+  };
+}
+
 // ============================================================================
 // STUDENT SUPPORT TICKETS
 // ============================================================================
@@ -598,7 +639,12 @@ export async function listStudentSupportTickets(studentId) {
       raisedById: studentId,
       raisedByRole: 'STUDENT',
     },
-    orderBy: { createdAt: 'desc' },
+    include: {
+      _count: {
+        select: { messages: true },
+      },
+    },
+    orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }],
   });
 }
 
@@ -615,7 +661,7 @@ export async function createStudentSupportTicket(
       },
     });
 
-    return tx.supportTicket.create({
+    const ticket = await tx.supportTicket.create({
       data: {
         ticketNumber,
         raisedById: studentId,
@@ -626,5 +672,13 @@ export async function createStudentSupportTicket(
         status: 'OPEN',
       },
     });
+
+    await createInitialTicketMessageRow(tx, {
+      ticket,
+      senderId: studentId,
+      senderRole: 'STUDENT',
+    });
+
+    return ticket;
   });
 }

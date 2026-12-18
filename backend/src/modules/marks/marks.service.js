@@ -1,7 +1,15 @@
 import { prisma } from '../../config/prisma.js';
 import { AppError } from '../../middlewares/error.middleware.js';
+import {
+  buildClassSectionPrismaOr,
+  isSameClassSection,
+  normalizeClassName,
+  normalizeClassSection,
+  normalizeSection,
+} from '../../utils/classSection.js';
 import { roundMoney, toUtcDateOnly } from '../../utils/date.js';
-import { computeExamGrade } from '../students/adminStudent.service.js';
+import { signOptionalObjectUrl } from '../payments/payment.service.js';
+import { computeExamGrade, STUDENT_SAFE_SELECT } from '../students/adminStudent.service.js';
 
 const STAFF_SAFE_STUDENT_SELECT = {
   id: true,
@@ -13,8 +21,8 @@ const STAFF_SAFE_STUDENT_SELECT = {
   section: true,
 };
 
-function norm(value) {
-  return String(value || '').trim().toLowerCase();
+function normText(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
 export async function getStaffActiveAssignments(staffId) {
@@ -44,9 +52,8 @@ export async function assertStaffSubjectAssignment(
   const assignments = await getStaffActiveAssignments(staffId);
   const match = assignments.find(
     (a) =>
-      norm(a.className) === norm(className) &&
-      norm(a.section) === norm(section) &&
-      norm(a.subject) === norm(subject)
+      isSameClassSection(a, { className, section }) &&
+      normText(a.subject) === normText(subject)
   );
 
   if (!match) {
@@ -58,14 +65,18 @@ export async function assertStaffSubjectAssignment(
 
 function findMatchingClassSections(assignments, className, section) {
   return assignments.filter((a) => {
-    if (className && norm(a.className) !== norm(className)) return false;
-    if (section && norm(a.section) !== norm(section)) return false;
+    if (className && normalizeClassName(a.className) !== normalizeClassName(className)) {
+      return false;
+    }
+    if (section && normalizeSection(a.section) !== normalizeSection(section)) {
+      return false;
+    }
     return true;
   });
 }
 
 // ============================================================================
-// ADMIN TEACHER SUBJECT ASSIGNMENT CRUD
+// ADMIN TEACHER SUBJECT ASSIGNMENT CRUD & CLASS ROSTER
 // ============================================================================
 
 export async function listTeacherSubjectAssignments({
@@ -77,12 +88,10 @@ export async function listTeacherSubjectAssignments({
 }) {
   const where = {};
   if (employeeId) where.employeeId = employeeId;
-  if (className) where.className = { equals: className, mode: 'insensitive' };
-  if (section) where.section = { equals: section, mode: 'insensitive' };
   if (subject) where.subject = { contains: subject, mode: 'insensitive' };
   if (academicYear) where.academicYear = academicYear;
 
-  return prisma.teacherSubjectAssignment.findMany({
+  const rows = await prisma.teacherSubjectAssignment.findMany({
     where,
     include: {
       employee: {
@@ -100,6 +109,18 @@ export async function listTeacherSubjectAssignments({
     },
     orderBy: [{ academicYear: 'desc' }, { className: 'asc' }, { section: 'asc' }, { subject: 'asc' }],
   });
+
+  if (!className && !section) return rows;
+
+  return rows.filter((row) => {
+    if (className && normalizeClassName(row.className) !== normalizeClassName(className)) {
+      return false;
+    }
+    if (section && normalizeSection(row.section) !== normalizeSection(section)) {
+      return false;
+    }
+    return true;
+  });
 }
 
 export async function createTeacherSubjectAssignment({
@@ -109,6 +130,11 @@ export async function createTeacherSubjectAssignment({
   subject,
   academicYear,
 }) {
+  const cleanClass = String(className || '').trim().replace(/\s+/g, ' ');
+  const cleanSection = normalizeSection(section);
+  const cleanSubject = String(subject || '').trim().replace(/\s+/g, ' ');
+  const cleanYear = String(academicYear || '').trim();
+
   const employee = await prisma.employee.findUnique({
     where: { id: employeeId },
     select: { id: true, firstName: true, lastName: true, staffId: true, isActive: true },
@@ -117,17 +143,20 @@ export async function createTeacherSubjectAssignment({
     throw new AppError('Teacher (employee) not found.', 404);
   }
 
-  const existing = await prisma.teacherSubjectAssignment.findFirst({
+  const sameTeacherYear = await prisma.teacherSubjectAssignment.findMany({
     where: {
       employeeId,
-      className: { equals: className, mode: 'insensitive' },
-      section: { equals: section, mode: 'insensitive' },
-      subject: { equals: subject, mode: 'insensitive' },
-      academicYear: { equals: academicYear, mode: 'insensitive' },
+      academicYear: { equals: cleanYear, mode: 'insensitive' },
     },
   });
 
-  if (existing) {
+  const duplicate = sameTeacherYear.find(
+    (row) =>
+      isSameClassSection(row, { className: cleanClass, section: cleanSection }) &&
+      normText(row.subject) === normText(cleanSubject)
+  );
+
+  if (duplicate) {
     throw new AppError(
       'This teacher is already assigned to this class, section, and subject for the selected academic year.',
       409
@@ -137,10 +166,10 @@ export async function createTeacherSubjectAssignment({
   return prisma.teacherSubjectAssignment.create({
     data: {
       employeeId,
-      className,
-      section,
-      subject,
-      academicYear,
+      className: cleanClass,
+      section: cleanSection,
+      subject: cleanSubject,
+      academicYear: cleanYear,
       isActive: true,
     },
     include: {
@@ -169,6 +198,124 @@ export async function deleteTeacherSubjectAssignment(id) {
   return { id };
 }
 
+export async function getAdminClassRosterAndTeachers({
+  className,
+  section,
+  academicYear,
+}) {
+  const [studentCombos, assignmentCombos] = await Promise.all([
+    prisma.student.findMany({
+      where: { isActive: true },
+      select: { className: true, section: true },
+      distinct: ['className', 'section'],
+      orderBy: [{ className: 'asc' }, { section: 'asc' }],
+    }),
+    prisma.teacherSubjectAssignment.findMany({
+      where: { isActive: true },
+      select: { className: true, section: true },
+      distinct: ['className', 'section'],
+      orderBy: [{ className: 'asc' }, { section: 'asc' }],
+    }),
+  ]);
+
+  const comboMap = new Map();
+  for (const item of [...studentCombos, ...assignmentCombos]) {
+    const norm = normalizeClassSection(item.className, item.section);
+    if (!norm.className || !norm.section) continue;
+    if (!comboMap.has(norm.key)) {
+      comboMap.set(norm.key, {
+        className: String(item.className).trim(),
+        section: normalizeSection(item.section),
+        normalizedKey: norm.key,
+      });
+    }
+  }
+  const availableClasses = Array.from(comboMap.values());
+
+  if (!className || !section) {
+    return {
+      className: className || null,
+      section: section || null,
+      availableClasses,
+      students: [],
+      assignments: [],
+    };
+  }
+
+  const target = { className, section };
+
+  const [candidateStudents, candidateAssignments] = await Promise.all([
+    prisma.student.findMany({
+      where: {
+        isActive: true,
+        ...(academicYear
+          ? { academicYear: { equals: academicYear, mode: 'insensitive' } }
+          : {}),
+        OR: buildClassSectionPrismaOr([target]),
+      },
+      select: STUDENT_SAFE_SELECT,
+      orderBy: [{ rollNumber: 'asc' }, { firstName: 'asc' }],
+    }),
+    prisma.teacherSubjectAssignment.findMany({
+      where: {
+        isActive: true,
+        ...(academicYear
+          ? { academicYear: { equals: academicYear, mode: 'insensitive' } }
+          : {}),
+      },
+      include: {
+        employee: {
+          select: {
+            id: true,
+            staffId: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            phone: true,
+            designation: true,
+            employeeRole: true,
+            photoKey: true,
+            isActive: true,
+            department: { select: { name: true } },
+          },
+        },
+      },
+      orderBy: [{ subject: 'asc' }, { createdAt: 'desc' }],
+    }),
+  ]);
+
+  const matchedStudents = await Promise.all(
+    candidateStudents
+      .filter((s) => isSameClassSection(s, target))
+      .map(async (s) => ({
+        ...s,
+        photoUrl: await signOptionalObjectUrl(s.photoKey, 300),
+      }))
+  );
+
+  const matchedAssignments = await Promise.all(
+    candidateAssignments
+      .filter((a) => isSameClassSection(a, target))
+      .map(async (a) => ({
+        ...a,
+        employee: a.employee
+          ? {
+              ...a.employee,
+              photoUrl: await signOptionalObjectUrl(a.employee.photoKey, 300),
+            }
+          : null,
+      }))
+  );
+
+  return {
+    className: matchedStudents[0]?.className || className,
+    section: matchedStudents[0]?.section || normalizeSection(section),
+    availableClasses,
+    students: matchedStudents,
+    assignments: matchedAssignments,
+  };
+}
+
 // ============================================================================
 // STAFF STRICT ASSIGNED-ONLY MARKS OPERATIONS
 // ============================================================================
@@ -178,16 +325,16 @@ export async function listStaffClassSections(staffId) {
   const bucketMap = new Map();
 
   for (const a of assignments) {
-    const key = `${norm(a.className)}::${norm(a.section)}`;
-    if (!bucketMap.has(key)) {
-      bucketMap.set(key, {
+    const norm = normalizeClassSection(a.className, a.section);
+    if (!bucketMap.has(norm.key)) {
+      bucketMap.set(norm.key, {
         className: a.className,
         section: a.section,
         subjects: [],
       });
     }
-    const bucket = bucketMap.get(key);
-    if (!bucket.subjects.some((s) => norm(s) === norm(a.subject))) {
+    const bucket = bucketMap.get(norm.key);
+    if (!bucket.subjects.some((s) => normText(s) === normText(a.subject))) {
       bucket.subjects.push(a.subject);
     }
   }
@@ -210,20 +357,23 @@ export async function listStaffSafeStudents(staffId, { className, section }) {
   }
 
   const uniquePairs = Array.from(
-    new Map(matched.map((a) => [`${norm(a.className)}::${norm(a.section)}`, a])).values()
+    new Map(
+      matched.map((a) => [normalizeClassSection(a.className, a.section).key, a])
+    ).values()
   );
 
-  return prisma.student.findMany({
+  const candidates = await prisma.student.findMany({
     where: {
       isActive: true,
-      OR: uniquePairs.map((p) => ({
-        className: { equals: p.className, mode: 'insensitive' },
-        section: { equals: p.section, mode: 'insensitive' },
-      })),
+      OR: buildClassSectionPrismaOr(uniquePairs),
     },
     select: STAFF_SAFE_STUDENT_SELECT,
     orderBy: [{ className: 'asc' }, { section: 'asc' }, { rollNumber: 'asc' }],
   });
+
+  return candidates.filter((stu) =>
+    uniquePairs.some((pair) => isSameClassSection(stu, pair))
+  );
 }
 
 export async function listStaffSubjectExams(staffId, { className, section, examName }) {
@@ -239,18 +389,22 @@ export async function listStaffSubjectExams(staffId, { className, section, examN
 
   const targetAssignments = matchingAssignments.length > 0 ? matchingAssignments : assignments;
 
-  const where = {
-    OR: targetAssignments.map((a) => ({
-      className: { equals: a.className, mode: 'insensitive' },
-      section: { equals: a.section, mode: 'insensitive' },
-      subject: { equals: a.subject, mode: 'insensitive' },
-    })),
-  };
+  const classConditions = [];
+  for (const a of targetAssignments) {
+    for (const pairCondition of buildClassSectionPrismaOr([a])) {
+      classConditions.push({
+        ...pairCondition,
+        subject: { equals: a.subject, mode: 'insensitive' },
+      });
+    }
+  }
+
+  const where = { OR: classConditions };
   if (examName) {
     where.examName = { contains: examName, mode: 'insensitive' };
   }
 
-  return prisma.examSchedule.findMany({
+  const rows = await prisma.examSchedule.findMany({
     where,
     include: {
       _count: {
@@ -259,6 +413,13 @@ export async function listStaffSubjectExams(staffId, { className, section, examN
     },
     orderBy: [{ examDate: 'desc' }, { subject: 'asc' }],
   });
+
+  return rows.filter((exam) =>
+    targetAssignments.some(
+      (a) =>
+        isSameClassSection(exam, a) && normText(exam.subject) === normText(a.subject)
+    )
+  );
 }
 
 export async function createStaffSubjectExam(staffId, payload) {
@@ -316,12 +477,11 @@ export async function getStaffMarksEntries(staffId, examScheduleId) {
     'You are not assigned to this class/subject.'
   );
 
-  const [students, results] = await Promise.all([
+  const [candidateStudents, results] = await Promise.all([
     prisma.student.findMany({
       where: {
         isActive: true,
-        className: { equals: schedule.className, mode: 'insensitive' },
-        section: { equals: schedule.section, mode: 'insensitive' },
+        OR: buildClassSectionPrismaOr([schedule]),
       },
       select: STAFF_SAFE_STUDENT_SELECT,
       orderBy: [{ rollNumber: 'asc' }],
@@ -331,6 +491,7 @@ export async function getStaffMarksEntries(staffId, examScheduleId) {
     }),
   ]);
 
+  const students = candidateStudents.filter((stu) => isSameClassSection(stu, schedule));
   const resultMap = new Map(results.map((r) => [r.studentId, r]));
 
   const merged = students.map((stu) => {
@@ -385,15 +546,13 @@ export async function bulkUpsertStaffMarks(staffId, { examScheduleId, entries })
   }
 
   const studentIds = Array.from(new Set(entries.map((e) => e.studentId)));
-  const validStudentsCount = await prisma.student.count({
-    where: {
-      id: { in: studentIds },
-      className: { equals: schedule.className, mode: 'insensitive' },
-      section: { equals: schedule.section, mode: 'insensitive' },
-    },
+  const foundStudents = await prisma.student.findMany({
+    where: { id: { in: studentIds } },
+    select: { id: true, className: true, section: true },
   });
 
-  if (validStudentsCount !== studentIds.length) {
+  const validCount = foundStudents.filter((s) => isSameClassSection(s, schedule)).length;
+  if (validCount !== studentIds.length) {
     throw new AppError(
       `One or more students do not belong to Class ${schedule.className}-${schedule.section}.`,
       400

@@ -31,7 +31,10 @@ export function DashboardBlock({
       </div>
 
       {/* Internally Scrollable Body */}
-      <div data-lenis-prevent className="custom-scrollbar flex-1 overflow-y-auto px-5 py-3.5">
+      <div
+        data-lenis-prevent
+        className="custom-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-3.5"
+      >
         {children}
       </div>
 

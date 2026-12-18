@@ -19,6 +19,7 @@ import {
   toUtcDateOnly,
 } from '../../utils/date.js';
 import { generateNextNumber } from '../../utils/numberSeries.js';
+import { createInitialTicketMessageRow } from '../../utils/supportChat.js';
 
 const DOC_MIME_TO_EXT = {
   'application/pdf': 'pdf',
@@ -528,7 +529,12 @@ export async function listStaffSupportTickets(employeeId) {
       raisedById: employeeId,
       raisedByRole: 'STAFF',
     },
-    orderBy: { createdAt: 'desc' },
+    include: {
+      _count: {
+        select: { messages: true },
+      },
+    },
+    orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }],
   });
 }
 
@@ -542,7 +548,7 @@ export async function createStaffSupportTicket(employeeId, { subject, category, 
       },
     });
 
-    return tx.supportTicket.create({
+    const ticket = await tx.supportTicket.create({
       data: {
         ticketNumber,
         raisedById: employeeId,
@@ -553,5 +559,13 @@ export async function createStaffSupportTicket(employeeId, { subject, category, 
         status: 'OPEN',
       },
     });
+
+    await createInitialTicketMessageRow(tx, {
+      ticket,
+      senderId: employeeId,
+      senderRole: 'STAFF',
+    });
+
+    return ticket;
   });
 }

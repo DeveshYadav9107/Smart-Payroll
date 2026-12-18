@@ -14,12 +14,14 @@ import {
   getStaffDocumentDownloadUrlController,
   getStaffPayslipReceiptController,
   getStaffProfileController,
+  getStaffTicketMessagesController,
   getTodayAttendanceController,
   listCorrectionsController,
   listStaffDocumentsController,
   listStaffLeavesController,
   listStaffPayslipsController,
   listStaffSupportTicketsController,
+  postStaffTicketMessageController,
   punchInController,
   punchOutController,
   staffDashboardController,
@@ -39,6 +41,7 @@ import {
 } from './staff.schema.js';
 import { staffMarksRouter } from '../marks/marks.routes.js';
 import { staffAnnouncementsRouter } from '../announcements/announcement.routes.js';
+import { ticketMessageBodySchema } from '../../utils/supportChat.js';
 
 const router = Router();
 
@@ -107,6 +110,17 @@ router.post(
   '/support-tickets',
   validate(createSupportTicketSchema),
   createStaffSupportTicketController
+);
+router.get(
+  '/support-tickets/:id/messages',
+  validate(idParamSchema, 'params'),
+  getStaffTicketMessagesController
+);
+router.post(
+  '/support-tickets/:id/messages',
+  validate(idParamSchema, 'params'),
+  validate(ticketMessageBodySchema),
+  postStaffTicketMessageController
 );
 
 // Student Marks Entry & Scoped Announcements

@@ -10,6 +10,7 @@ import {
   getStudentFeePaymentReceipt,
   getStudentPaymentConfig,
   getStudentProfile,
+  getStudentSingleFeeStatementPdf,
   getStudentTimetable,
   listStudentFeesAndPayments,
   listStudentLeaves,
@@ -20,6 +21,10 @@ import {
   uploadOwnStudentPhoto,
 } from './studentPortal.service.js';
 import { getStudentAuthoritiesAndTeachers } from '../authorities/authority.service.js';
+import {
+  getSupportTicketMessages,
+  postSupportTicketMessage,
+} from '../../utils/supportChat.js';
 
 export const studentDashboardController = asyncHandler(async (req, res) => {
   const data = await getStudentDashboard(req.user.id);
@@ -162,6 +167,17 @@ export const getStudentFeeReceiptController = asyncHandler(async (req, res) => {
   });
 });
 
+export const getStudentSingleFeeStatementPdfController = asyncHandler(async (req, res) => {
+  const { filename, buffer } = await getStudentSingleFeeStatementPdf(
+    req.user.id,
+    req.validated.params.id
+  );
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Content-Length', buffer.length);
+  return res.send(buffer);
+});
+
 export const getStudentDirectoryController = asyncHandler(async (req, res) => {
   const data = await getStudentAuthoritiesAndTeachers(req.user.id);
   return sendSuccess(res, {
@@ -186,5 +202,32 @@ export const createStudentSupportTicketController = asyncHandler(async (req, res
     statusCode: 201,
     message: 'Support ticket created.',
     data: { ticket },
+  });
+});
+
+export const getStudentTicketMessagesController = asyncHandler(async (req, res) => {
+  const data = await getSupportTicketMessages({
+    ticketId: req.validated.params.id,
+    requesterId: req.user.id,
+    requesterRole: 'STUDENT',
+  });
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Ticket conversation fetched.',
+    data,
+  });
+});
+
+export const postStudentTicketMessageController = asyncHandler(async (req, res) => {
+  const data = await postSupportTicketMessage({
+    ticketId: req.validated.params.id,
+    senderId: req.user.id,
+    senderRole: 'STUDENT',
+    message: req.body.message,
+  });
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Message sent.',
+    data,
   });
 });

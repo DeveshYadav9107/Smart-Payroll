@@ -44,4 +44,8 @@ export const paymentApi = {
     const res = await axiosClient.patch(`/admin/fees/payments/${id}/verify`, { status });
     return res.data;
   },
+  async recordOfflinePayment(feeRecordId, payload) {
+    const res = await axiosClient.post(`/admin/fees/records/${feeRecordId}/offline-payment`, payload);
+    return res.data;
+  },
 };

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Camera } from '@phosphor-icons/react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Camera } from '@phosphor-icons/react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export function StudentProfilePage() {
   const { refreshProfile } = useAuth();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({ phone: '', address: '', guardianPhone: '' });
   const [loading, setLoading] = useState(true);
@@ -96,11 +98,21 @@ export function StudentProfilePage() {
 
   return (
     <section className="space-y-6">
-      <div>
-        <h1 className="text-lg font-bold text-[#0B2545]">My Profile</h1>
-        <p className="text-xs text-slate-500">
-          Academic details and editable contact information
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <button
+            type="button"
+            onClick={() => navigate('/student')}
+            className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" weight="bold" />
+            <span>Back to Dashboard</span>
+          </button>
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">My Profile</h1>
+          <p className="text-xs text-[#64748B]">
+            Academic details and editable contact information
+          </p>
+        </div>
       </div>
 
       {/* Profile Photo & Read-Only Academic Info */}

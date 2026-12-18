@@ -600,8 +600,24 @@ model SupportTicket {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
+  messages SupportTicketMessage[]
+
   @@index([raisedById, raisedByRole])
   @@index([status])
+}
+
+model SupportTicketMessage {
+  id         String   @id @default(cuid())
+  ticketId   String
+  senderId   String
+  senderRole AuthRole
+  senderName String
+  message    String
+  createdAt  DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
 }
 
 // ============================================================================
@@ -684,6 +700,7 @@ model ScholarshipScheme {
   registrationDeadline  DateTime? @db.Date
   discountType          String    @default("PERCENTAGE")
   maxDiscountValue      Float
+  applicationFee        Float     @default(0)
   eligibilityCriteria   String?
   applicableFeeCategory String    @default("ALL")
   isActive              Boolean   @default(true)
@@ -696,19 +713,26 @@ model ScholarshipScheme {
 }
 
 model StudentScholarship {
-  id                String    @id @default(cuid())
-  studentId         String
-  schemeId          String
-  applicationStatus String    @default("APPLIED")
-  testScore         Float?
-  maxScore          Float?
-  discountType      String    @default("PERCENTAGE")
-  discountValue     Float     @default(0)
-  remarks           String?
-  awardedByAdminId  String?
-  awardedAt         DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  id                      String    @id @default(cuid())
+  studentId               String
+  schemeId                String
+  applicationStatus       String    @default("APPLIED")
+  testScore               Float?
+  maxScore                Float?
+  discountType            String    @default("PERCENTAGE")
+  discountValue           Float     @default(0)
+  remarks                 String?
+  awardedByAdminId        String?
+  awardedAt               DateTime?
+  feePaymentMode          String?
+  feePaymentStatus        String    @default("NOT_REQUIRED")
+  feeTransactionRef       String?
+  feeProofKey             String?
+  cancellationRequested   Boolean   @default(false)
+  cancellationReason      String?
+  cancellationRequestedAt DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
 
   student Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
   scheme  ScholarshipScheme @relation(fields: [schemeId], references: [id], onDelete: Cascade)

@@ -8,6 +8,7 @@ import {
   getPaymentConfigController,
   listAdminFeePaymentsController,
   listAdminFeeRecordsController,
+  recordOfflineFeePaymentController,
   updateFeeRecordController,
   uploadPaymentQrController,
   upsertPaymentConfigController,
@@ -17,6 +18,7 @@ import {
   createFeeRecordSchema,
   listAdminFeePaymentsQuerySchema,
   listAdminFeeRecordsQuerySchema,
+  offlinePaymentSchema,
   updateFeeRecordSchema,
   upsertPaymentConfigSchema,
   verifyFeePaymentSchema,
@@ -54,6 +56,12 @@ adminFeesRouter.delete(
   '/records/:id',
   validate(idParamSchema, 'params'),
   deleteFeeRecordController
+);
+adminFeesRouter.post(
+  '/records/:id/offline-payment',
+  validate(idParamSchema, 'params'),
+  validate(offlinePaymentSchema),
+  recordOfflineFeePaymentController
 );
 adminFeesRouter.get(
   '/payments',

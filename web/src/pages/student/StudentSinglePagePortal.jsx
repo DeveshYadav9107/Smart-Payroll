@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowSquareOut,
@@ -11,6 +11,7 @@ import {
   Calendar,
   CaretLeft,
   CaretRight,
+  ChatCircleText,
   ClipboardText,
   Clock,
   CreditCard,
@@ -20,11 +21,13 @@ import {
   FileText,
   GraduationCap,
   Key,
+  LockKey,
   MapPin,
   Newspaper,
   Phone,
   PlayCircle,
   Plus,
+  Prohibit,
   PushPin,
   Question,
   Receipt,
@@ -41,6 +44,9 @@ import { ModalShell } from '../../components/ModalShell.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { StudentPayFeeModal } from '../../components/StudentPayFeeModal.jsx';
 import { StudentFeeReceiptModal } from '../../components/StudentFeeReceiptModal.jsx';
+import { ScholarshipApplyModal } from '../../components/ScholarshipApplyModal.jsx';
+import { ScholarshipCancelModal } from '../../components/ScholarshipCancelModal.jsx';
+import { TicketChatModal } from '../../components/TicketChatModal.jsx';
 
 const DAYS = [
   { key: 'MONDAY', short: 'Mon' },
@@ -154,7 +160,8 @@ function attendanceRowStyle(status) {
 
 export function StudentSinglePagePortal() {
   const { user } = useAuth();
-  const { scrollToSection } = useSmoothScroll();
+  const navigate = useNavigate();
+  const { scrollToSection, resizeScroll } = useSmoothScroll();
   const outletCtx = useOutletContext() || {};
   const searchQuery = (outletCtx.searchQuery || '').trim().toLowerCase();
   const directoryScrollRef = useRef(null);
@@ -220,8 +227,9 @@ export function StudentSinglePagePortal() {
   const [savingTransport, setSavingTransport] = useState(false);
   const [transportError, setTransportError] = useState('');
 
-  // Apply Scholarship loading
-  const [applyingSchemeId, setApplyingSchemeId] = useState('');
+  // Scholarship apply & cancellation modals
+  const [applyScholarshipTarget, setApplyScholarshipTarget] = useState(null);
+  const [cancelScholarshipTarget, setCancelScholarshipTarget] = useState(null);
 
   // Leave Modal
   const [leaveModalOpen, setLeaveModalOpen] = useState(false);
@@ -229,7 +237,7 @@ export function StudentSinglePagePortal() {
   const [savingLeave, setSavingLeave] = useState(false);
   const [leaveError, setLeaveError] = useState('');
 
-  // Support / Contact Ticket Modal
+  // Support / Contact Ticket Modal & Threaded Chat
   const [ticketModalOpen, setTicketModalOpen] = useState(false);
   const [ticketForm, setTicketForm] = useState({
     subject: '',
@@ -238,6 +246,7 @@ export function StudentSinglePagePortal() {
   });
   const [savingTicket, setSavingTicket] = useState(false);
   const [ticketError, setTicketError] = useState('');
+  const [chatTicketTarget, setChatTicketTarget] = useState(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -290,8 +299,9 @@ export function StudentSinglePagePortal() {
       setError(extractApiError(err, 'Failed to load desktop student portal data.'));
     } finally {
       setLoading(false);
+      window.requestAnimationFrame(() => resizeScroll?.());
     }
-  }, []);
+  }, [resizeScroll]);
 
   const loadAttendance = useCallback(async () => {
     try {
@@ -355,7 +365,7 @@ export function StudentSinglePagePortal() {
   const activeSlide = spotlightSlides[spotlightIndex % spotlightSlides.length] || spotlightSlides[0];
 
   const scrollToBlock = (id) => {
-    scrollToSection(id, -84);
+    scrollToSection(id, -88);
   };
 
   const openContactTicketModal = ({ subject = '', category = 'ACADEMIC' } = {}) => {
@@ -390,6 +400,20 @@ export function StudentSinglePagePortal() {
     }
   };
 
+  const handleDownloadSingleFeePdf = async (record) => {
+    setDownloadingPdf(`rec-${record.id}`);
+    setError('');
+    try {
+      const res = await studentApi.downloadSingleFeeStatementBlob(record.id);
+      const safeTitle = String(record.feeTitle || 'Fee').replace(/[^a-zA-Z0-9_-]/g, '_');
+      triggerBlobDownload(res, `RMS_Fee_Statement_${safeTitle}.pdf`);
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to download individual fee statement PDF.'));
+    } finally {
+      setDownloadingPdf('');
+    }
+  };
+
   const handleOpenReceipt = async (paymentId) => {
     setReceiptModalOpen(true);
     setReceiptData(null);
@@ -415,35 +439,21 @@ export function StudentSinglePagePortal() {
       setNotice(res.message || 'Transport enrolled and synced to Fee Management.');
       await loadAll();
     } catch (err) {
-      setTransportError(extractApiError(err, 'Failed to opt into transport.'));
+      setTransportError(extractApiError(err, 'Failed to enroll in transport.'));
     } finally {
       setSavingTransport(false);
     }
   };
 
   const handleOptOutTransport = async () => {
-    if (!window.confirm('Opt out of school bus transport?')) return;
+    if (!window.confirm('Cancel school bus transport enrollment?')) return;
     setError('');
     try {
       const res = await studentApi.optOutTransport();
-      setNotice(res.message || 'Opted out of school transport.');
+      setNotice(res.message || 'Transport enrollment cancelled.');
       await loadAll();
     } catch (err) {
-      setError(extractApiError(err, 'Unable to opt out of transport.'));
-    }
-  };
-
-  const handleApplyScholarship = async (schemeId) => {
-    setApplyingSchemeId(schemeId);
-    setError('');
-    try {
-      const res = await studentApi.applyScholarship(schemeId);
-      setNotice(res.message || 'Scholarship application submitted.');
-      await loadAll();
-    } catch (err) {
-      setError(extractApiError(err, 'Failed to submit scholarship application.'));
-    } finally {
-      setApplyingSchemeId('');
+      setError(extractApiError(err, 'Unable to cancel transport enrollment.'));
     }
   };
 
@@ -519,7 +529,10 @@ export function StudentSinglePagePortal() {
     [timetableData.slots, timetableDay]
   );
 
-  const myAppliedSchemeIds = new Set((scholarshipData.myScholarships || []).map((s) => s.schemeId));
+  const appliedScholarshipMap = useMemo(
+    () => new Map((scholarshipData.myScholarships || []).map((s) => [s.schemeId, s])),
+    [scholarshipData.myScholarships]
+  );
 
   // Combined Authority & My Teachers Cards
   const directoryCards = useMemo(() => {
@@ -582,9 +595,9 @@ export function StudentSinglePagePortal() {
       onClick: () => scrollToBlock('sec-academics'),
     },
     {
-      label: 'Transport Opt-In',
+      label: 'School Transport',
       icon: Bus,
-      badge: transportData.allocation?.status === 'ACTIVE' ? 'ACTIVE' : null,
+      badge: transportData.allocation?.status === 'ACTIVE' ? 'Enrolled' : null,
       onClick: () => setTransportModalOpen(true),
     },
     {
@@ -615,10 +628,7 @@ export function StudentSinglePagePortal() {
       label: 'Change Password',
       icon: Key,
       badge: null,
-      onClick: () =>
-        window.dispatchEvent(
-          new CustomEvent('rms-student-modal', { detail: { modal: 'change-password' } })
-        ),
+      onClick: () => navigate('/student/change-password'),
     },
   ];
 
@@ -646,7 +656,7 @@ export function StudentSinglePagePortal() {
   return (
     <div className="space-y-8 pb-8">
       {/* SECTION 1: Top Welcome, Deadline Strip & Quick Links Pill Bar */}
-      <section id="sec-top" className="scroll-mt-20 space-y-4">
+      <section id="sec-top" className="scroll-mt-24 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-heading text-xl font-bold tracking-tight text-[#0A2240]">
@@ -752,7 +762,7 @@ export function StudentSinglePagePortal() {
       </section>
 
       {/* SECTION 2: Featured Spotlight, Happenings & Announcements */}
-      <section id="sec-feed" className="scroll-mt-20 grid grid-cols-12 gap-5">
+      <section id="sec-feed" className="scroll-mt-24 grid grid-cols-12 gap-5">
         {/* Col 1: Featured Campus & Achievements Spotlight */}
         <div className="col-span-5 flex h-[380px] flex-col overflow-hidden rounded-xl border border-[#E6E8EC] bg-[#081A33] text-white shadow-[0_1px_2px_rgba(10,34,64,0.04)]">
           <div className="relative flex-1 overflow-hidden">
@@ -903,7 +913,7 @@ export function StudentSinglePagePortal() {
       </section>
 
       {/* SECTION 3: Core 4-Card Row (Marks, Fee Tile, Attendance, Exams & Results) */}
-      <section id="sec-academics" className="scroll-mt-20 grid grid-cols-12 gap-5">
+      <section id="sec-academics" className="scroll-mt-24 grid grid-cols-12 gap-5">
         {/* Card 1: My Subjects & Marks */}
         <div className="col-span-4">
           <DashboardBlock
@@ -1019,16 +1029,6 @@ export function StudentSinglePagePortal() {
               >
                 Pay Online
               </button>
-
-              <button
-                type="button"
-                onClick={handleDownloadLivePdf}
-                disabled={downloadingPdf === 'live'}
-                className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C6A22] hover:underline"
-              >
-                <DownloadSimple className="h-3.5 w-3.5" />
-                {downloadingPdf === 'live' ? 'Downloading...' : 'Download Statement PDF'}
-              </button>
             </div>
           </DashboardBlock>
         </div>
@@ -1098,7 +1098,7 @@ export function StudentSinglePagePortal() {
         </div>
 
         {/* Card 4: Exams & Yearly Results */}
-        <div id="sec-exams" className="col-span-3 scroll-mt-20">
+        <div id="sec-exams" className="col-span-3 scroll-mt-24">
           <DashboardBlock
             title="Exams & Results"
             icon={BookOpen}
@@ -1215,9 +1215,9 @@ export function StudentSinglePagePortal() {
       </section>
 
       {/* SECTION 4: Fee Records & Statements, Facilities & Transport, Scholarships */}
-      <section id="sec-facilities" className="scroll-mt-20 grid grid-cols-12 gap-5">
+      <section className="grid grid-cols-12 gap-5">
         {/* Fee Records & Statements */}
-        <div id="sec-finance" className="col-span-4 scroll-mt-20">
+        <div id="sec-finance" className="col-span-4 scroll-mt-24">
           <DashboardBlock
             title="Fee Records & Statements"
             icon={FileText}
@@ -1240,18 +1240,12 @@ export function StudentSinglePagePortal() {
             }
             footer={
               <>
-                <span className="font-tabular text-[11px] font-semibold text-[#334155]">
+                <span className="font-tabular text-[11px] font-semibold text-[#047857]">
                   Paid: {formatInr(feesData.summary?.totalPaid || 0)}
                 </span>
-                <button
-                  type="button"
-                  onClick={handleDownloadLivePdf}
-                  disabled={downloadingPdf === 'live'}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#0A2240] px-3 py-1 text-[10px] font-bold text-[#E8CA7A] transition-colors hover:bg-[#13345E]"
-                >
-                  <DownloadSimple className="h-3 w-3" />
-                  Live PDF
-                </button>
+                <span className="font-tabular text-[11px] font-semibold text-[#8C6A22]">
+                  Pending: {formatInr(feesData.summary?.totalPending || 0)}
+                </span>
               </>
             }
           >
@@ -1279,7 +1273,7 @@ export function StudentSinglePagePortal() {
                           tone={
                             r.status === 'PAID'
                               ? 'success'
-                              : r.status === 'UNDER_REVIEW'
+                              : r.status === 'UNDER_REVIEW' || r.status === 'PARTIAL'
                                 ? 'warning'
                                 : 'danger'
                           }
@@ -1297,15 +1291,32 @@ export function StudentSinglePagePortal() {
                             Net {formatInr(r.totalAmount)}
                           </span>
                         </div>
-                        {Number(r.pendingAmount) > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => setPayFeeTarget(r)}
-                            className="rounded-lg bg-[#0B2545] px-2.5 py-1 text-[10px] font-bold text-[#E3C68A] hover:bg-[#123663]"
-                          >
-                            Pay {formatInr(r.pendingAmount)}
-                          </button>
-                        )}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {Number(r.pendingAmount) > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setPayFeeTarget(r)}
+                              className="rounded-lg bg-[#0B2545] px-2.5 py-1 text-[10px] font-bold text-[#E3C68A] hover:bg-[#123663]"
+                            >
+                              Pay {formatInr(r.pendingAmount)}
+                            </button>
+                          )}
+                          {(r.status === 'PAID' ||
+                            r.status === 'PARTIAL' ||
+                            Number(r.paidAmount || 0) > 0) && (
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadSingleFeePdf(r)}
+                              disabled={downloadingPdf === `rec-${r.id}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] px-2 py-1 text-[10px] font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C] disabled:opacity-50"
+                            >
+                              <DownloadSimple className="h-3 w-3 text-[#8C6A22]" />
+                              <span>
+                                {downloadingPdf === `rec-${r.id}` ? 'PDF...' : 'Fee Statement'}
+                              </span>
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -1344,7 +1355,9 @@ export function StudentSinglePagePortal() {
             ) : (statementsData.statements || []).length === 0 ? (
               <div className="py-8 text-center text-xs text-slate-500">
                 <p>No Admin-issued archived statements yet.</p>
-                <p className="mt-1 text-[11px]">Use Live PDF below to download right away.</p>
+                <p className="mt-1 text-[11px]">
+                  Use Fee Statement PDF in Quick Links above for a full consolidated download.
+                </p>
               </div>
             ) : (
               <div className="space-y-2">
@@ -1375,182 +1388,223 @@ export function StudentSinglePagePortal() {
           </DashboardBlock>
         </div>
 
-        {/* Facilities & Transport */}
-        <div className="col-span-4">
-          <DashboardBlock
-            title="Facilities & Transport"
-            icon={Bus}
-            badge={transportData.routes?.length || 0}
-            heightClass="h-[380px]"
-            footer={
-              transportData.allocation?.status === 'ACTIVE' ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setTransportModalOpen(true)}
-                    className="font-bold text-[#0B2545] underline"
-                  >
-                    Change Stop
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleOptOutTransport}
-                    className="rounded-full bg-rose-600 px-3 py-1 text-[10px] font-bold text-white"
-                  >
-                    Opt Out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span className="text-[11px] text-slate-500">Not enrolled yet</span>
-                  <button
-                    type="button"
-                    onClick={() => setTransportModalOpen(true)}
-                    className="rounded-full bg-[#0B2545] px-3 py-1 text-[10px] font-bold text-[#E3C68A]"
-                  >
-                    Opt In Now
-                  </button>
-                </>
-              )
-            }
-          >
-            {transportData.allocation?.status === 'ACTIVE' && (
-              <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-900">
-                    Active: {transportData.allocation.route?.routeCode}
-                  </span>
-                  <StatusBadge
-                    label={transportData.allocation.billingCycle}
-                    tone="success"
-                  />
-                </div>
-                <p className="mt-1 font-medium text-emerald-800">
-                  {transportData.allocation.stop?.stopName} •{' '}
-                  {formatInr(transportData.allocation.optedFeeAmount)}
-                </p>
-                <p className="text-[11px] text-emerald-700">
-                  Pickup {transportData.allocation.stop?.pickupTime} / Drop{' '}
-                  {transportData.allocation.stop?.dropTime}
-                </p>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              {(transportData.routes || []).map((route) => (
-                <div
-                  key={route.id}
-                  className="rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/40 p-2.5 text-xs"
-                >
+        {/* Facilities & Transport + Scholarships */}
+        <div id="sec-facilities" className="col-span-8 grid grid-cols-2 gap-5 scroll-mt-24">
+          {/* Facilities & Transport */}
+          <div>
+            <DashboardBlock
+              title="Facilities & Transport"
+              icon={Bus}
+              badge={transportData.routes?.length || 0}
+              heightClass="h-[380px]"
+              footer={
+                transportData.allocation?.status === 'ACTIVE' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setTransportModalOpen(true)}
+                      className="font-bold text-[#0B2545] underline"
+                    >
+                      Change Stop
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleOptOutTransport}
+                      className="rounded-full bg-rose-600 px-3 py-1 text-[10px] font-bold text-white"
+                    >
+                      Cancel Enrollment
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[11px] text-slate-500">Not enrolled yet</span>
+                    <button
+                      type="button"
+                      onClick={() => setTransportModalOpen(true)}
+                      className="rounded-full bg-[#0B2545] px-3 py-1 text-[10px] font-bold text-[#E3C68A]"
+                    >
+                      Enroll
+                    </button>
+                  </>
+                )
+              }
+            >
+              {transportData.allocation?.status === 'ACTIVE' && (
+                <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#0B2545]">
-                      {route.routeCode} — {route.routeName}
+                    <span className="font-bold text-emerald-900">
+                      Enrolled: {transportData.allocation.route?.routeCode}
                     </span>
-                  </div>
-                  <p className="text-[10px] text-slate-500">
-                    {route.campusName} • Bus {route.vehicleNumber || '-'} • Driver{' '}
-                    {route.driverName || '-'}
-                  </p>
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    {(route.stops || []).map((st) => (
-                      <span
-                        key={st.id}
-                        className="rounded-md border border-[#E5E9F2] bg-white px-1.5 py-0.5 text-[10px] text-[#0B2545]"
-                      >
-                        {st.stopName} ({formatInr(st.monthlyFee)})
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </DashboardBlock>
-        </div>
-
-        {/* Scholarships */}
-        <div className="col-span-4">
-          <DashboardBlock
-            title="Scholarships"
-            icon={Trophy}
-            badge={(scholarshipData.myScholarships || []).length}
-            heightClass="h-[380px]"
-            footer={
-              <>
-                <span className="font-semibold text-emerald-700">
-                  Total Saved: {formatInr(scholarshipData.totalScholarshipSaved || 0)}
-                </span>
-                <span className="text-[11px] text-slate-500">Auto-deducted from fees</span>
-              </>
-            }
-          >
-            {(scholarshipData.myScholarships || []).length > 0 && (
-              <div className="mb-3 space-y-1.5">
-                {(scholarshipData.myScholarships || []).map((ms) => (
-                  <div
-                    key={ms.id}
-                    className="flex items-center justify-between rounded-xl border border-[#C5A059]/40 bg-[#FAF6EC] px-3 py-2 text-xs"
-                  >
-                    <div>
-                      <p className="font-bold text-[#0B2545]">{ms.scheme?.title}</p>
-                      <p className="text-[10px] text-slate-600">
-                        {ms.discountValue > 0
-                          ? ms.discountType === 'PERCENTAGE'
-                            ? `${ms.discountValue}% Concession`
-                            : `${formatInr(ms.discountValue)} Concession`
-                          : 'Pending Review'}
-                      </p>
-                    </div>
                     <StatusBadge
-                      label={ms.applicationStatus}
-                      tone={ms.applicationStatus === 'AWARDED' ? 'success' : 'gold'}
+                      label={transportData.allocation.billingCycle}
+                      tone="success"
                     />
+                  </div>
+                  <p className="mt-1 font-medium text-emerald-800">
+                    {transportData.allocation.stop?.stopName} •{' '}
+                    {formatInr(transportData.allocation.optedFeeAmount)}
+                  </p>
+                  <p className="text-[11px] text-emerald-700">
+                    Pickup {transportData.allocation.stop?.pickupTime} / Drop{' '}
+                    {transportData.allocation.stop?.dropTime}
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                {(transportData.routes || []).map((route) => (
+                  <div
+                    key={route.id}
+                    className="rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/40 p-2.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[#0B2545]">
+                        {route.routeCode} — {route.routeName}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-slate-500">
+                      {route.campusName} • Bus {route.vehicleNumber || '-'} • Driver{' '}
+                      {route.driverName || '-'}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {(route.stops || []).map((st) => (
+                        <span
+                          key={st.id}
+                          className="rounded-md border border-[#E5E9F2] bg-white px-1.5 py-0.5 text-[10px] text-[#0B2545]"
+                        >
+                          {st.stopName} ({formatInr(st.monthlyFee)})
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
-            )}
+            </DashboardBlock>
+          </div>
 
-            <div className="space-y-2">
-              {(scholarshipData.schemes || []).map((scheme) => {
-                const alreadyApplied = myAppliedSchemeIds.has(scheme.id);
-                return (
-                  <div
-                    key={scheme.id}
-                    className="rounded-xl border border-[#E5E9F2] bg-white p-3 text-xs shadow-2xs"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-bold text-[#0B2545]">{scheme.title}</p>
-                        <p className="text-[10px] text-slate-500">
-                          Up to{' '}
-                          {scheme.discountType === 'PERCENTAGE'
-                            ? `${scheme.maxDiscountValue}%`
-                            : formatInr(scheme.maxDiscountValue)}{' '}
-                          • {scheme.applicableFeeCategory} Fees
-                        </p>
+          {/* Scholarships */}
+          <div>
+            <DashboardBlock
+              title="Scholarships"
+              icon={Trophy}
+              badge={(scholarshipData.myScholarships || []).length}
+              heightClass="h-[380px]"
+              footer={
+                <>
+                  <span className="font-semibold text-emerald-700">
+                    Total Saved: {formatInr(scholarshipData.totalScholarshipSaved || 0)}
+                  </span>
+                  <span className="text-[11px] text-slate-500">Auto-deducted from fees</span>
+                </>
+              }
+            >
+              {(scholarshipData.myScholarships || []).length > 0 && (
+                <div className="mb-3 space-y-1.5">
+                  {(scholarshipData.myScholarships || []).map((ms) => (
+                    <div
+                      key={ms.id}
+                      className="rounded-xl border border-[#C5A059]/40 bg-[#FAF6EC] px-3 py-2 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate font-bold text-[#0B2545]">{ms.scheme?.title}</p>
+                          <p className="text-[10px] text-slate-600">
+                            {ms.discountValue > 0
+                              ? ms.discountType === 'PERCENTAGE'
+                                ? `${ms.discountValue}% Concession`
+                                : `${formatInr(ms.discountValue)} Concession`
+                              : ms.feePaymentStatus === 'PENDING_ONLINE'
+                                ? 'Online Fee Verifying'
+                                : ms.feePaymentStatus === 'PENDING_OFFLINE'
+                                  ? 'Counter Fee Due'
+                                  : ms.feePaymentStatus === 'PAID'
+                                    ? 'Application Fee Paid'
+                                    : 'Pending Review'}
+                          </p>
+                        </div>
+                        <StatusBadge
+                          label={ms.applicationStatus}
+                          tone={
+                            ms.applicationStatus === 'AWARDED'
+                              ? 'success'
+                              : ms.applicationStatus === 'CANCELLED' ||
+                                  ms.applicationStatus === 'REJECTED'
+                                ? 'danger'
+                                : 'gold'
+                          }
+                        />
                       </div>
-                      <button
-                        type="button"
-                        disabled={alreadyApplied || applyingSchemeId === scheme.id}
-                        onClick={() => handleApplyScholarship(scheme.id)}
-                        className="shrink-0 rounded-lg bg-[#0B2545] px-2.5 py-1 text-[10px] font-bold text-[#E3C68A] hover:bg-[#123663] disabled:opacity-50"
-                      >
-                        {alreadyApplied
-                          ? 'Applied'
-                          : applyingSchemeId === scheme.id
-                            ? '...'
-                            : 'Apply'}
-                      </button>
+
+                      {ms.applicationStatus === 'APPLIED' && !ms.cancellationRequested && (
+                        <div className="mt-2 flex justify-end border-t border-[#E6D5A9]/60 pt-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setCancelScholarshipTarget(ms)}
+                            className="inline-flex items-center gap-1 rounded-md border border-[#FECACA] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
+                          >
+                            <Prohibit className="h-3 w-3" />
+                            <span>Request Cancellation</span>
+                          </button>
+                        </div>
+                      )}
+                      {ms.cancellationRequested && (
+                        <p className="mt-1.5 text-[10px] font-semibold text-[#B45309]">
+                          Cancellation Requested — Pending Admin Review
+                        </p>
+                      )}
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </DashboardBlock>
+                  ))}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                {(scholarshipData.schemes || []).map((scheme) => {
+                  const existing = appliedScholarshipMap.get(scheme.id);
+                  const isBlocked = existing && existing.applicationStatus !== 'CANCELLED';
+                  const appFee = Number(scheme.applicationFee || 0);
+                  return (
+                    <div
+                      key={scheme.id}
+                      className="rounded-xl border border-[#E5E9F2] bg-white p-3 text-xs shadow-2xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-bold text-[#0B2545]">{scheme.title}</p>
+                          <p className="text-[10px] text-slate-500">
+                            Up to{' '}
+                            {scheme.discountType === 'PERCENTAGE'
+                              ? `${scheme.maxDiscountValue}%`
+                              : formatInr(scheme.maxDiscountValue)}{' '}
+                            • {scheme.applicableFeeCategory} •{' '}
+                            <span className="font-tabular font-semibold text-[#8C6A22]">
+                              {appFee > 0 ? `Fee ${formatInr(appFee)}` : 'Free'}
+                            </span>
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={isBlocked}
+                          onClick={() => setApplyScholarshipTarget(scheme)}
+                          className="shrink-0 rounded-lg bg-[#0B2545] px-2.5 py-1 text-[10px] font-bold text-[#E3C68A] hover:bg-[#123663] disabled:opacity-50"
+                        >
+                          {isBlocked
+                            ? existing.applicationStatus
+                            : existing?.applicationStatus === 'CANCELLED'
+                              ? 'Re-Apply'
+                              : 'Apply'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </DashboardBlock>
+          </div>
         </div>
       </section>
 
       {/* SECTION 5: Timetable, Leaves & Helpdesk Row */}
-      <section id="sec-services" className="scroll-mt-20 grid grid-cols-12 gap-5">
+      <section id="sec-services" className="scroll-mt-24 grid grid-cols-12 gap-5">
         {/* Class Time Table */}
         <div className="col-span-4">
           <DashboardBlock
@@ -1721,25 +1775,39 @@ export function StudentSinglePagePortal() {
                     className="rounded-xl border border-[#E5E9F2] bg-white p-2.5 text-xs shadow-2xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-bold text-[#85662D]">
+                      <span className="font-tabular text-[10px] font-bold text-[#85662D]">
                         {t.ticketNumber}
                       </span>
                       <StatusBadge
                         label={t.status}
                         tone={
-                          t.status === 'RESOLVED' || t.status === 'CLOSED'
-                            ? 'success'
-                            : 'warning'
+                          t.status === 'CLOSED'
+                            ? 'danger'
+                            : t.status === 'RESOLVED'
+                              ? 'success'
+                              : 'warning'
                         }
                       />
                     </div>
                     <p className="mt-1 font-bold text-[#0B2545]">{t.subject}</p>
                     <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600">{t.message}</p>
-                    {t.adminReply && (
-                      <p className="mt-1.5 rounded-lg bg-[#FAF6EC] px-2 py-1 text-[10px] text-[#0B2545]">
-                        Reply: {t.adminReply}
-                      </p>
-                    )}
+                    <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-100 pt-1.5">
+                      <span className="truncate text-[10px] text-slate-500">
+                        {t.adminReply ? `Latest: ${t.adminReply}` : t.category}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setChatTicketTarget(t)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E6D5A9] bg-[#FBF6EA] px-2 py-0.5 text-[10px] font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]"
+                      >
+                        {t.status === 'CLOSED' ? (
+                          <LockKey className="h-3 w-3 text-[#B91C1C]" />
+                        ) : (
+                          <ChatCircleText className="h-3 w-3 text-[#8C6A22]" weight="duotone" />
+                        )}
+                        <span>{t.status === 'CLOSED' ? 'View Thread' : 'Open Chat'}</span>
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1749,7 +1817,7 @@ export function StudentSinglePagePortal() {
       </section>
 
       {/* SECTION 6: Know Your Authorities & My Subject Teachers (Horizontal Card Carousel) */}
-      <section id="sec-directory" className="scroll-mt-20 space-y-4">
+      <section id="sec-directory" className="scroll-mt-24 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0A2240] text-[#E8CA7A]">
@@ -1770,8 +1838,14 @@ export function StudentSinglePagePortal() {
             <div className="flex rounded-xl border border-[#E6E8EC] bg-white p-1 text-xs font-semibold shadow-2xs">
               {[
                 { key: 'ALL', label: 'All' },
-                { key: 'AUTHORITIES', label: 'School Authorities' },
-                { key: 'TEACHERS', label: 'My Teachers' },
+                {
+                  key: 'AUTHORITIES',
+                  label: `School Authorities (${(directoryData.authorities || []).length})`,
+                },
+                {
+                  key: 'TEACHERS',
+                  label: `My Class Teachers (${(directoryData.myTeachers || []).length})`,
+                },
               ].map((tab) => (
                 <button
                   key={tab.key}
@@ -2076,7 +2150,7 @@ export function StudentSinglePagePortal() {
               disabled={savingTransport || !optInForm.stopId}
               className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-50"
             >
-              {savingTransport ? 'Confirming...' : 'Confirm & Sync Fee'}
+              {savingTransport ? 'Confirming...' : 'Confirm & Enroll'}
             </button>
           </div>
         </form>
@@ -2208,9 +2282,43 @@ export function StudentSinglePagePortal() {
             >
               {savingTicket ? 'Submitting...' : 'Submit Ticket'}
             </button>
-          </div>
-        </form>
+            </div>
+          </form>
       </ModalShell>
+
+      {/* 7. Scholarship Confirm & Fee Modal */}
+      <ScholarshipApplyModal
+        isOpen={Boolean(applyScholarshipTarget)}
+        onClose={() => setApplyScholarshipTarget(null)}
+        scheme={applyScholarshipTarget}
+        paymentConfig={scholarshipData.paymentConfig || null}
+        onSuccess={(res) => {
+          setNotice(res.message || 'Scholarship application submitted.');
+          loadAll();
+        }}
+      />
+
+      {/* 8. Scholarship Cancellation Request Modal */}
+      <ScholarshipCancelModal
+        isOpen={Boolean(cancelScholarshipTarget)}
+        onClose={() => setCancelScholarshipTarget(null)}
+        application={cancelScholarshipTarget}
+        onSuccess={(res) => {
+          setNotice(res.message || 'Cancellation request sent to School Administration.');
+          loadAll();
+        }}
+      />
+
+      {/* 9. Threaded Support Ticket Chat Modal */}
+      <TicketChatModal
+        isOpen={Boolean(chatTicketTarget)}
+        onClose={() => setChatTicketTarget(null)}
+        ticket={chatTicketTarget}
+        currentUserRole="STUDENT"
+        fetchMessages={studentApi.listSupportTicketMessages}
+        postMessage={studentApi.postSupportTicketMessage}
+        onTicketUpdated={() => loadAll()}
+      />
     </div>
   );
 }

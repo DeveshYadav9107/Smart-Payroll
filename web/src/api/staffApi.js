@@ -105,6 +105,14 @@ export const staffApi = {
     const res = await axiosClient.post('/staff/support-tickets', payload);
     return res.data;
   },
+  async listSupportTicketMessages(ticketId) {
+    const res = await axiosClient.get(`/staff/support-tickets/${ticketId}/messages`);
+    return res.data;
+  },
+  async postSupportTicketMessage(ticketId, payload) {
+    const res = await axiosClient.post(`/staff/support-tickets/${ticketId}/messages`, payload);
+    return res.data;
+  },
 
   // Student Marks Entry
   async listMyMarkAssignments() {

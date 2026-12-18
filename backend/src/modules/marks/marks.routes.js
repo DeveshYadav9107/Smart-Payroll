@@ -6,6 +6,7 @@ import {
   createStaffSubjectController,
   createTeacherAssignmentController,
   deleteTeacherAssignmentController,
+  getAdminClassRosterController,
   getStaffMarksEntriesController,
   getStudentMarksController,
   listMyAssignmentsController,
@@ -15,6 +16,7 @@ import {
   listTeacherAssignmentsController,
 } from './marks.controller.js';
 import {
+  adminClassRosterQuerySchema,
   bulkStaffMarksEntrySchema,
   createStaffSubjectExamSchema,
   createTeacherAssignmentSchema,
@@ -30,6 +32,11 @@ adminTeacherSubjectsRouter.get(
   '/',
   validate(listTeacherAssignmentsQuerySchema, 'query'),
   listTeacherAssignmentsController
+);
+adminTeacherSubjectsRouter.get(
+  '/class-roster',
+  validate(adminClassRosterQuerySchema, 'query'),
+  getAdminClassRosterController
 );
 adminTeacherSubjectsRouter.post(
   '/',

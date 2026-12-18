@@ -501,3 +501,72 @@ export async function verifyAdminFeePayment(paymentId, adminId, { status }) {
 
   return result;
 }
+
+export async function recordOfflineFeePayment(
+  feeRecordId,
+  adminId,
+  { amount, paymentMethod, transactionRef, paidAt, remarks }
+) {
+  return prisma.$transaction(async (tx) => {
+    const feeRecord = await tx.feeRecord.findUnique({
+      where: { id: feeRecordId },
+    });
+    if (!feeRecord) {
+      throw new AppError('Fee record not found.', 404);
+    }
+    if (feeRecord.status === 'PAID') {
+      throw new AppError('This fee record is already fully paid.', 400);
+    }
+
+    const totalAmount = roundMoney(feeRecord.totalAmount);
+    const currentPaid = roundMoney(feeRecord.paidAmount);
+    const remainingDue = roundMoney(totalAmount - currentPaid);
+    const requestedAmount = roundMoney(amount);
+
+    if (requestedAmount <= 0 || requestedAmount > remainingDue) {
+      throw new AppError(
+        `Offline payment amount must be between 0.01 and remaining due (${remainingDue}).`,
+        400
+      );
+    }
+
+    const yearToken = new Date().getUTCFullYear();
+    const randomToken = crypto.randomBytes(3).toString('hex').toUpperCase();
+    const receiptNumber = `RCPT-OFF-${yearToken}-${randomToken}`;
+
+    const refParts = [transactionRef, remarks ? `Note: ${remarks}` : null].filter(Boolean);
+    const resolvedRef = refParts.length > 0 ? refParts.join(' • ') : null;
+
+    const payment = await tx.feePayment.create({
+      data: {
+        feeRecordId: feeRecord.id,
+        studentId: feeRecord.studentId,
+        amount: requestedAmount,
+        paymentMethod,
+        transactionRef: resolvedRef,
+        receiptNumber,
+        proofImageKey: null,
+        status: 'APPROVED',
+        paidAt: paidAt || new Date(),
+        verifiedByAdminId: adminId,
+      },
+    });
+
+    const nextPaid = roundMoney(currentPaid + requestedAmount);
+    const nextStatus =
+      nextPaid >= totalAmount ? 'PAID' : nextPaid > 0 ? 'PARTIAL' : 'PENDING';
+
+    const updatedFeeRecord = await tx.feeRecord.update({
+      where: { id: feeRecord.id },
+      data: {
+        paidAmount: nextPaid,
+        status: nextStatus,
+      },
+    });
+
+    return {
+      payment: serializeFeePayment(payment),
+      feeRecord: serializeFeeRecord(updatedFeeRecord),
+    };
+  });
+}

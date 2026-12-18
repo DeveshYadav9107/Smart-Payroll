@@ -1,10 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CreditCard, FileText } from '@phosphor-icons/react';
+import { CreditCard, DownloadSimple, FileText } from '@phosphor-icons/react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { StudentPayFeeModal } from '../../components/StudentPayFeeModal.jsx';
 import { StudentFeeReceiptModal } from '../../components/StudentFeeReceiptModal.jsx';
+
+function triggerBlobDownload(response, fallbackFilename) {
+  const disposition = response.headers?.['content-disposition'] || '';
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const filename = match?.[1] || fallbackFilename;
+
+  const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/pdf' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
 
 function money(val) {
   return Number(val || 0).toLocaleString(undefined, {
@@ -35,6 +50,7 @@ export function StudentFeesPage() {
   const [notice, setNotice] = useState('');
 
   const [payTarget, setPayTarget] = useState(null);
+  const [downloadingRecordId, setDownloadingRecordId] = useState('');
 
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [receiptLoading, setReceiptLoading] = useState(false);
@@ -80,6 +96,20 @@ export function StudentFeesPage() {
       setReceiptError(extractApiError(err, 'Unable to load fee receipt.'));
     } finally {
       setReceiptLoading(false);
+    }
+  };
+
+  const handleDownloadSingleStatement = async (record) => {
+    setDownloadingRecordId(record.id);
+    setError('');
+    try {
+      const res = await studentApi.downloadSingleFeeStatementBlob(record.id);
+      const safeTitle = String(record.feeTitle || 'Fee').replace(/[^a-zA-Z0-9_-]/g, '_');
+      triggerBlobDownload(res, `RMS_Fee_Statement_${safeTitle}.pdf`);
+    } catch (err) {
+      setError(extractApiError(err, 'Unable to download fee statement PDF.'));
+    } finally {
+      setDownloadingRecordId('');
     }
   };
 
@@ -206,17 +236,32 @@ export function StudentFeesPage() {
                         <StatusBadge label={r.status} tone={statusTone(r.status)} />
                       </td>
                       <td className="px-4 py-3 text-right">
-                        {r.status !== 'PAID' && r.pendingAmount > 0 ? (
-                          <button
-                            type="button"
-                            onClick={() => setPayTarget(r)}
-                            className="inline-flex items-center gap-1 rounded-md bg-[#0A2240] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#13345E]"
-                          >
-                            <CreditCard className="h-3.5 w-3.5 text-[#E8CA7A]" /> Pay Fee
-                          </button>
-                        ) : (
-                          <span className="text-slate-400">Settled</span>
-                        )}
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                          {r.status !== 'PAID' && r.pendingAmount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setPayTarget(r)}
+                              className="inline-flex items-center gap-1 rounded-md bg-[#0A2240] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#13345E]"
+                            >
+                              <CreditCard className="h-3.5 w-3.5 text-[#E8CA7A]" /> Pay Fee
+                            </button>
+                          )}
+                          {(r.status === 'PAID' || r.status === 'PARTIAL' || Number(r.paidAmount || 0) > 0) ? (
+                            <button
+                              type="button"
+                              disabled={downloadingRecordId === r.id}
+                              onClick={() => handleDownloadSingleStatement(r)}
+                              className="inline-flex items-center gap-1 rounded-md border border-[#E6D5A9] bg-[#FBF6EA] px-2.5 py-1.5 text-[11px] font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C] disabled:opacity-50"
+                            >
+                              <DownloadSimple className="h-3.5 w-3.5 text-[#8C6A22]" />
+                              <span>
+                                {downloadingRecordId === r.id ? 'Generating...' : 'Fee Statement'}
+                              </span>
+                            </button>
+                          ) : (
+                            r.status === 'PAID' && <span className="text-slate-400">Settled</span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))

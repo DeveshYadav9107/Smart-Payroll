@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { prisma } from '../../config/prisma.js';
 import { deleteObject, uploadBuffer } from '../../config/storage.js';
 import { AppError } from '../../middlewares/error.middleware.js';
+import { isSameClassSection } from '../../utils/classSection.js';
 import { signOptionalObjectUrl } from '../payments/payment.service.js';
 
 const PHOTO_MIME_TO_EXT = {
@@ -137,7 +138,7 @@ export async function getStudentAuthoritiesAndTeachers(studentId) {
     throw new AppError('Student profile not found.', 404);
   }
 
-  const [authorityRows, assignments] = await Promise.all([
+  const [authorityRows, allActiveAssignments] = await Promise.all([
     prisma.schoolAuthority.findMany({
       where: { isActive: true },
       orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
@@ -145,8 +146,6 @@ export async function getStudentAuthoritiesAndTeachers(studentId) {
     prisma.teacherSubjectAssignment.findMany({
       where: {
         isActive: true,
-        className: { equals: student.className, mode: 'insensitive' },
-        section: { equals: student.section, mode: 'insensitive' },
         employee: { isActive: true },
       },
       include: {
@@ -170,6 +169,10 @@ export async function getStudentAuthoritiesAndTeachers(studentId) {
       orderBy: [{ subject: 'asc' }],
     }),
   ]);
+
+  const assignments = allActiveAssignments.filter((row) =>
+    isSameClassSection(row, student)
+  );
 
   const authorities = await Promise.all(authorityRows.map(serializeAuthority));
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -6,17 +6,15 @@ import {
   BookOpen,
   Bus,
   Calendar,
-  Camera,
+  CaretDown,
   CaretRight,
-  CheckCircle,
   ClipboardText,
   Clock,
-  Eye,
-  EyeSlash,
   FileText,
   GraduationCap,
   Key,
   List,
+  LockKey,
   MagnifyingGlass,
   Newspaper,
   Question,
@@ -26,13 +24,12 @@ import {
   Trophy,
   User,
   UserCheck,
+  UserCircle,
   X,
 } from '@phosphor-icons/react';
-import { authApi, extractApiError } from '../api/authApi.js';
 import { studentApi } from '../api/studentApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSmoothScroll } from '../context/SmoothScrollContext.jsx';
-import { ModalShell } from '../components/ModalShell.jsx';
 
 const PAGE_TITLES = [
   { path: '/student', exact: true, title: 'Dashboard' },
@@ -88,7 +85,7 @@ function getInitials(user) {
 }
 
 export function StudentPortalLayout() {
-  const { user, logout, refreshProfile } = useAuth();
+  const { user, logout } = useAuth();
   const { scrollToSection } = useSmoothScroll();
   const location = useLocation();
   const navigate = useNavigate();
@@ -99,21 +96,8 @@ export function StudentPortalLayout() {
   const [announcementsCount, setAnnouncementsCount] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState('sec-top');
 
-  // Desktop Utility Modals: My Profile & Change Password
-  const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [profileData, setProfileData] = useState(null);
-  const [profileForm, setProfileForm] = useState({ phone: '', address: '', guardianPhone: '' });
-  const [profileSaving, setProfileSaving] = useState(false);
-  const [profilePhotoUploading, setProfilePhotoUploading] = useState(false);
-  const [profileMsg, setProfileMsg] = useState('');
-  const [profileErr, setProfileErr] = useState('');
-
-  const [pwModalOpen, setPwModalOpen] = useState(false);
-  const [pwForm, setPwForm] = useState({ oldPassword: '', newPassword: '', confirmPassword: '' });
-  const [pwShow, setPwShow] = useState({ old: false, new: false, confirm: false });
-  const [pwSaving, setPwSaving] = useState(false);
-  const [pwMsg, setPwMsg] = useState('');
-  const [pwErr, setPwErr] = useState('');
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
 
   const formattedToday = useMemo(
     () =>
@@ -125,6 +109,33 @@ export function StudentPortalLayout() {
       }),
     []
   );
+
+  useEffect(() => {
+    setProfileMenuOpen(false);
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return undefined;
+
+    const handleOutsideClick = (e) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        setProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [profileMenuOpen]);
 
   useEffect(() => {
     let active = true;
@@ -142,23 +153,6 @@ export function StudentPortalLayout() {
       active = false;
     };
   }, [location.pathname]);
-
-  // Listen for Quick Link modal events from StudentSinglePagePortal
-  useEffect(() => {
-    const handler = (e) => {
-      const target = e?.detail?.modal;
-      if (target === 'change-password') {
-        setPwForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
-        setPwMsg('');
-        setPwErr('');
-        setPwModalOpen(true);
-      } else if (target === 'profile') {
-        openProfileModal();
-      }
-    };
-    window.addEventListener('rms-student-modal', handler);
-    return () => window.removeEventListener('rms-student-modal', handler);
-  });
 
   // Scroll-Spy via IntersectionObserver when on Desktop Single-Page view
   useEffect(() => {
@@ -204,89 +198,15 @@ export function StudentPortalLayout() {
     if (location.pathname !== '/student') {
       navigate('/student');
       setTimeout(() => {
-        scrollToSection(sectionId, -84);
+        scrollToSection(sectionId, -88);
       }, 160);
       return;
     }
-    scrollToSection(sectionId, -84);
-  };
-
-  const openProfileModal = async () => {
-    setProfileModalOpen(true);
-    setProfileMsg('');
-    setProfileErr('');
-    try {
-      const res = await studentApi.getProfile();
-      const p = res.data?.profile;
-      setProfileData(p || null);
-      if (p) {
-        setProfileForm({
-          phone: p.phone || '',
-          address: p.address || '',
-          guardianPhone: p.guardianPhone || '',
-        });
-      }
-    } catch (err) {
-      setProfileErr(extractApiError(err, 'Failed to load profile.'));
-    }
-  };
-
-  const handleSaveProfileModal = async (e) => {
-    e.preventDefault();
-    setProfileSaving(true);
-    setProfileMsg('');
-    setProfileErr('');
-    try {
-      const res = await studentApi.updateProfile(profileForm);
-      setProfileData(res.data?.profile || profileData);
-      setProfileMsg(res.message || 'Contact info updated.');
-    } catch (err) {
-      setProfileErr(extractApiError(err, 'Unable to update contact details.'));
-    } finally {
-      setProfileSaving(false);
-    }
-  };
-
-  const handleProfilePhotoUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setProfilePhotoUploading(true);
-    setProfileMsg('');
-    setProfileErr('');
-    try {
-      const res = await studentApi.uploadPhoto(file);
-      if (res.data?.profile) setProfileData(res.data.profile);
-      await refreshProfile();
-      setProfileMsg(res.message || 'Profile photo updated.');
-    } catch (err) {
-      setProfileErr(extractApiError(err, 'Failed to upload profile photo.'));
-    } finally {
-      setProfilePhotoUploading(false);
-      e.target.value = '';
-    }
-  };
-
-  const handleChangePasswordSubmit = async (e) => {
-    e.preventDefault();
-    setPwMsg('');
-    setPwErr('');
-    if (pwForm.newPassword !== pwForm.confirmPassword) {
-      setPwErr('New password and confirm password do not match.');
-      return;
-    }
-    setPwSaving(true);
-    try {
-      const res = await authApi.changePassword(pwForm);
-      setPwMsg(res.message || 'Password changed successfully.');
-      setPwForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
-    } catch (err) {
-      setPwErr(extractApiError(err, 'Unable to change password.'));
-    } finally {
-      setPwSaving(false);
-    }
+    scrollToSection(sectionId, -88);
   };
 
   const handleLogout = async () => {
+    setProfileMenuOpen(false);
     setDrawerOpen(false);
     await logout();
     navigate('/', { replace: true });
@@ -342,7 +262,7 @@ export function StudentPortalLayout() {
         {/* Smooth-Scroll Section Anchors (Scroll-Spy synced) */}
         <nav
           data-lenis-prevent
-          className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3"
+          className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2.5 py-3"
         >
           <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             Portal Sections
@@ -369,42 +289,6 @@ export function StudentPortalLayout() {
             );
           })}
         </nav>
-
-        {/* Bottom Utility Actions */}
-        <div className="shrink-0 space-y-1.5 border-t border-white/10 p-3">
-          <div className="grid grid-cols-2 gap-1.5">
-            <button
-              type="button"
-              onClick={openProfileModal}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-[11px] font-medium text-[#CBD5E1] transition-colors hover:bg-white/12 hover:text-white"
-            >
-              <User className="h-3.5 w-3.5 text-[#E8CA7A]" />
-              <span>Profile</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPwForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
-                setPwMsg('');
-                setPwErr('');
-                setPwModalOpen(true);
-              }}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-[11px] font-medium text-[#CBD5E1] transition-colors hover:bg-white/12 hover:text-white"
-            >
-              <Key className="h-3.5 w-3.5 text-[#E8CA7A]" />
-              <span>Password</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#C89B3C]/40 bg-[#C89B3C]/15 px-3 py-2 text-xs font-semibold text-[#E8CA7A] transition-colors hover:bg-[#C89B3C]/25"
-          >
-            <SignOut className="h-3.5 w-3.5" />
-            <span>Sign Out</span>
-          </button>
-        </div>
       </aside>
 
       {/* Mobile & Tablet Slide-Out Drawer (< lg) */}
@@ -461,7 +345,7 @@ export function StudentPortalLayout() {
 
             <nav
               data-lenis-prevent
-              className="custom-scrollbar flex-1 divide-y divide-[#F1F3F6] overflow-y-auto px-2 py-1"
+              className="custom-scrollbar flex-1 divide-y divide-[#F1F3F6] overflow-y-auto overscroll-contain px-2 py-1"
             >
               {filteredDrawerItems.length === 0 ? (
                 <p className="py-6 text-center text-xs text-[#64748B]">
@@ -507,9 +391,9 @@ export function StudentPortalLayout() {
         </div>
       )}
 
-      {/* Main Content Column (shifted right for fixed desktop sidebar) */}
+      {/* Main Content Column (shifted right for fixed desktop sidebar; window remains outer scroll root) */}
       <div className="flex min-h-screen min-w-0 flex-col lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[#E6E8EC] bg-white/90 px-4 backdrop-blur-md lg:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[#E6E8EC] bg-white/95 px-4 backdrop-blur-md lg:px-6">
           <div className="flex items-center gap-3 lg:hidden">
             <button
               type="button"
@@ -568,20 +452,93 @@ export function StudentPortalLayout() {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={openProfileModal}
-              className="hidden items-center gap-2 rounded-lg border border-[#E6E8EC] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA] lg:inline-flex"
-            >
-              {photoUrl ? (
-                <img src={photoUrl} alt={user?.name} className="h-6 w-6 rounded-full object-cover" />
-              ) : (
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0A2240] text-[10px] font-bold text-[#E8CA7A]">
-                  {initials}
-                </span>
+            {/* Interactive Top-Right Profile Avatar Dropdown */}
+            <div ref={profileMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={profileMenuOpen}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E6E8EC] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
+              >
+                {photoUrl ? (
+                  <img
+                    src={photoUrl}
+                    alt={user?.name}
+                    className="h-6 w-6 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0A2240] text-[10px] font-bold text-[#E8CA7A]">
+                    {initials}
+                  </span>
+                )}
+                <span className="hidden sm:inline">{user?.firstName || user?.name}</span>
+                <CaretDown
+                  className={`h-3.5 w-3.5 text-[#64748B] transition-transform ${
+                    profileMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {profileMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-60 origin-top-right overflow-hidden rounded-xl border border-[#E6E8EC] bg-white shadow-lg"
+                >
+                  <div className="border-b border-[#F1F3F6] bg-[#FBF6EA] px-4 py-3">
+                    <p className="font-heading truncate text-xs font-bold text-[#0A2240]">
+                      {user?.name}
+                    </p>
+                    <p className="font-tabular mt-0.5 text-[11px] font-medium text-[#8C6A22]">
+                      Roll #{user?.rollNumber || user?.userId || '-'}
+                    </p>
+                    <p className="text-[11px] text-[#334155]">
+                      Class {user?.className} — Section {user?.section}
+                    </p>
+                  </div>
+
+                  <div className="py-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        navigate('/student/profile');
+                      }}
+                      className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs font-medium text-[#0A2240] transition-colors hover:bg-[#FAF9F6]"
+                    >
+                      <UserCircle className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
+                      <span>My Profile</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        navigate('/student/change-password');
+                      }}
+                      className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs font-medium text-[#0A2240] transition-colors hover:bg-[#FAF9F6]"
+                    >
+                      <LockKey className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
+                      <span>Change Password</span>
+                    </button>
+                  </div>
+
+                  <div className="border-t border-[#F1F3F6] py-1.5">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
+                    >
+                      <SignOut className="h-4 w-4" weight="bold" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                </div>
               )}
-              <span>{user?.firstName || user?.name}</span>
-            </button>
+            </div>
           </div>
         </header>
 
@@ -629,180 +586,6 @@ export function StudentPortalLayout() {
           )}
         </NavLink>
       </nav>
-
-      {/* Desktop In-Place My Profile Modal */}
-      <ModalShell
-        isOpen={profileModalOpen}
-        onClose={() => setProfileModalOpen(false)}
-        title="My Profile"
-        subtitle="Manage profile photo and contact information"
-        maxWidth="max-w-lg"
-      >
-        <div className="space-y-4">
-          {profileErr && (
-            <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
-              {profileErr}
-            </div>
-          )}
-          {profileMsg && (
-            <div className="flex items-center gap-2 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
-              <CheckCircle className="h-4 w-4 shrink-0" weight="fill" />
-              <span>{profileMsg}</span>
-            </div>
-          )}
-
-          <div className="flex items-center gap-4 rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] p-3.5">
-            {profileData?.photoUrl || photoUrl ? (
-              <img
-                src={profileData?.photoUrl || photoUrl}
-                alt={user?.name}
-                className="h-16 w-16 rounded-full border-2 border-[#C89B3C] object-cover"
-              />
-            ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#C89B3C] bg-[#0A2240] text-base font-bold text-[#E8CA7A]">
-                {initials}
-              </div>
-            )}
-            <div className="text-xs">
-              <p className="font-heading font-bold text-[#0A2240]">
-                {profileData ? `${profileData.firstName} ${profileData.lastName}` : user?.name}
-              </p>
-              <p className="text-[#334155]">
-                Class {user?.className} — Section {user?.section} •{' '}
-                <span className="font-tabular">Roll #{user?.rollNumber}</span>
-              </p>
-              <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C89B3C] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0A2240] transition-colors hover:bg-[#FAF9F6]">
-                <Camera className="h-3.5 w-3.5 text-[#8C6A22]" />
-                <span>{profilePhotoUploading ? 'Uploading...' : 'Upload Photo (max 3 MB)'}</span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  disabled={profilePhotoUploading}
-                  onChange={handleProfilePhotoUpload}
-                  className="hidden"
-                />
-              </label>
-            </div>
-          </div>
-
-          <form onSubmit={handleSaveProfileModal} className="space-y-3">
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0A2240]">
-                Student Phone
-              </label>
-              <input
-                type="text"
-                value={profileForm.phone}
-                onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
-                className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-sm focus:border-[#C89B3C] focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0A2240]">
-                Guardian Phone
-              </label>
-              <input
-                type="text"
-                value={profileForm.guardianPhone}
-                onChange={(e) =>
-                  setProfileForm((p) => ({ ...p, guardianPhone: e.target.value }))
-                }
-                className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-sm focus:border-[#C89B3C] focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0A2240]">Address</label>
-              <textarea
-                rows={2}
-                value={profileForm.address}
-                onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
-                className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-sm focus:border-[#C89B3C] focus:outline-none"
-              />
-            </div>
-            <div className="flex justify-end gap-2 border-t border-[#F1F3F6] pt-3">
-              <button
-                type="button"
-                onClick={() => setProfileModalOpen(false)}
-                className="rounded-lg border border-[#E6E8EC] px-4 py-2 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#FAF9F6]"
-              >
-                Close
-              </button>
-              <button
-                type="submit"
-                disabled={profileSaving}
-                className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-50"
-              >
-                {profileSaving ? 'Saving...' : 'Save Contact'}
-              </button>
-            </div>
-          </form>
-        </div>
-      </ModalShell>
-
-      {/* Desktop In-Place Change Password Modal */}
-      <ModalShell
-        isOpen={pwModalOpen}
-        onClose={() => setPwModalOpen(false)}
-        title="Change Password"
-        subtitle="Min 8 chars with uppercase, lowercase, number, and symbol"
-        maxWidth="max-w-md"
-      >
-        <form onSubmit={handleChangePasswordSubmit} className="space-y-3.5">
-          {pwErr && (
-            <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
-              {pwErr}
-            </div>
-          )}
-          {pwMsg && (
-            <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
-              {pwMsg}
-            </div>
-          )}
-
-          {[
-            { key: 'oldPassword', showKey: 'old', label: 'Old Password *' },
-            { key: 'newPassword', showKey: 'new', label: 'New Password *' },
-            { key: 'confirmPassword', showKey: 'confirm', label: 'Confirm New Password *' },
-          ].map((f) => (
-            <div key={f.key}>
-              <label className="mb-1 block text-xs font-semibold text-[#0A2240]">{f.label}</label>
-              <div className="relative">
-                <input
-                  type={pwShow[f.showKey] ? 'text' : 'password'}
-                  required
-                  value={pwForm[f.key]}
-                  onChange={(e) => setPwForm((p) => ({ ...p, [f.key]: e.target.value }))}
-                  className="w-full rounded-lg border border-[#E6E8EC] py-2 pr-9 pl-3 text-sm focus:border-[#C89B3C] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setPwShow((p) => ({ ...p, [f.showKey]: !p[f.showKey] }))}
-                  className="absolute top-2.5 right-2.5 text-[#64748B] hover:text-[#0A2240]"
-                >
-                  {pwShow[f.showKey] ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-          ))}
-
-          <div className="flex justify-end gap-2 border-t border-[#F1F3F6] pt-3">
-            <button
-              type="button"
-              onClick={() => setPwModalOpen(false)}
-              className="rounded-lg border border-[#E6E8EC] px-4 py-2 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#FAF9F6]"
-            >
-              Close
-            </button>
-            <button
-              type="submit"
-              disabled={pwSaving}
-              className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-50"
-            >
-              {pwSaving ? 'Updating...' : 'Update Password'}
-            </button>
-          </div>
-        </form>
-      </ModalShell>
     </div>
   );
 }

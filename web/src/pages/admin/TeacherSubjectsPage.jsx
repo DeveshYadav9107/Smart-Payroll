@@ -5,8 +5,10 @@ import { employeeApi } from '../../api/employeeApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { ModalShell } from '../../components/ModalShell.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
+import { ClassRosterTeachersPanel } from './students/ClassRosterTeachersPanel.jsx';
 
 export function TeacherSubjectsPage() {
+  const [viewTab, setViewTab] = useState('allocations'); // 'allocations' | 'roster'
   const [assignments, setAssignments] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [employeeFilter, setEmployeeFilter] = useState('');
@@ -110,18 +112,45 @@ export function TeacherSubjectsPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setFormError('');
-            setModalOpen(true);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
-        >
-          <Plus className="h-4 w-4 text-[#E8CA7A]" />
-          Assign Subject
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-1 rounded-xl border border-[#E6E8EC] bg-white p-1 shadow-xs">
+            {[
+              { key: 'allocations', label: `All Allocations (${assignments.length})` },
+              { key: 'roster', label: 'Class Roster & Assigned Teachers' },
+            ].map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setViewTab(t.key)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  viewTab === t.key
+                    ? 'bg-[#0A2240] text-[#E8CA7A]'
+                    : 'text-[#64748B] hover:bg-[#FBF6EA] hover:text-[#0A2240]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setFormError('');
+              setModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
+          >
+            <Plus className="h-4 w-4 text-[#E8CA7A]" />
+            Assign Subject
+          </button>
+        </div>
       </div>
+
+      {viewTab === 'roster' ? (
+        <ClassRosterTeachersPanel />
+      ) : (
+        <>
 
       <div className="flex items-start gap-2.5 rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] px-4 py-3 text-xs text-[#0A2240]">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#8C6A22]" weight="duotone" />
@@ -274,6 +303,8 @@ export function TeacherSubjectsPage() {
           </div>
         )}
       </div>
+        </>
+      )}
 
       {/* Assign Subject Modal */}
       <ModalShell

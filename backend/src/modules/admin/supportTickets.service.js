@@ -16,7 +16,12 @@ export async function listAdminSupportTickets({ status, raisedByRole, search }) 
 
   const tickets = await prisma.supportTicket.findMany({
     where,
-    orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+    include: {
+      _count: {
+        select: { messages: true },
+      },
+    },
+    orderBy: [{ status: 'asc' }, { updatedAt: 'desc' }, { createdAt: 'desc' }],
   });
 
   const staffIds = [];
@@ -85,20 +90,38 @@ export async function listAdminSupportTickets({ status, raisedByRole, search }) 
   });
 }
 
-export async function updateAdminSupportTicket(id, { status, adminReply }) {
-  const existing = await prisma.supportTicket.findUnique({ where: { id } });
-  if (!existing) {
-    throw new AppError('Support ticket not found.', 404);
-  }
+export async function updateAdminSupportTicket(id, adminId, { status, adminReply }) {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.supportTicket.findUnique({ where: { id } });
+    if (!existing) {
+      throw new AppError('Support ticket not found.', 404);
+    }
 
-  const isResolved = status === 'RESOLVED' || status === 'CLOSED';
+    const isResolved = status === 'RESOLVED' || status === 'CLOSED';
+    const trimmedReply = typeof adminReply === 'string' ? adminReply.trim() : null;
 
-  return prisma.supportTicket.update({
-    where: { id },
-    data: {
-      status,
-      adminReply: adminReply ?? existing.adminReply,
-      resolvedAt: isResolved ? existing.resolvedAt || new Date() : null,
-    },
+    if (trimmedReply && trimmedReply !== existing.adminReply) {
+      const admin = adminId
+        ? await tx.admin.findUnique({ where: { id: adminId }, select: { name: true } })
+        : null;
+      await tx.supportTicketMessage.create({
+        data: {
+          ticketId: id,
+          senderId: adminId || 'admin',
+          senderRole: 'ADMIN',
+          senderName: admin?.name || 'School Administration',
+          message: trimmedReply,
+        },
+      });
+    }
+
+    return tx.supportTicket.update({
+      where: { id },
+      data: {
+        status,
+        adminReply: trimmedReply ?? existing.adminReply,
+        resolvedAt: isResolved ? existing.resolvedAt || new Date() : null,
+      },
+    });
   });
 }

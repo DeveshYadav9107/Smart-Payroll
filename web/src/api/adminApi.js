@@ -133,6 +133,14 @@ export const adminApi = {
     const res = await axiosClient.patch(`/admin/support-tickets/${id}`, payload);
     return res.data;
   },
+  async listSupportTicketMessages(ticketId) {
+    const res = await axiosClient.get(`/admin/support-tickets/${ticketId}/messages`);
+    return res.data;
+  },
+  async postSupportTicketMessage(ticketId, payload) {
+    const res = await axiosClient.post(`/admin/support-tickets/${ticketId}/messages`, payload);
+    return res.data;
+  },
 
   // CSV Downloads (in-memory stream -> Blob)
   async downloadCsv(endpoint, params = {}) {
@@ -312,10 +320,22 @@ export const adminApi = {
     const res = await axiosClient.patch(`/admin/scholarships/awards/${id}`, payload);
     return res.data;
   },
+  async verifyScholarshipFee(id, payload) {
+    const res = await axiosClient.patch(`/admin/scholarships/awards/${id}/verify-fee`, payload);
+    return res.data;
+  },
+  async reviewScholarshipCancellation(id, payload) {
+    const res = await axiosClient.patch(`/admin/scholarships/awards/${id}/cancellation`, payload);
+    return res.data;
+  },
 
   // Teacher Subject Assignments
   async listTeacherSubjects(params = {}) {
     const res = await axiosClient.get('/admin/teacher-subjects', { params });
+    return res.data;
+  },
+  async getClassRosterAndTeachers(params = {}) {
+    const res = await axiosClient.get('/admin/teacher-subjects/class-roster', { params });
     return res.data;
   },
   async createTeacherSubject(payload) {

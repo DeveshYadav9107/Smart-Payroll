@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus } from '@phosphor-icons/react';
+import { ChatCircleText, LockKey, Plus } from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 import { ModalShell } from '../../components/ModalShell.jsx';
+import { TicketChatModal } from '../../components/TicketChatModal.jsx';
 
 const CATEGORIES = ['PAYROLL', 'ATTENDANCE', 'HR', 'IT_SUPPORT', 'OTHER'];
 
@@ -23,6 +24,7 @@ export function StaffSupportPage() {
   const [form, setForm] = useState({ subject: '', category: 'PAYROLL', message: '' });
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [chatTicket, setChatTicket] = useState(null);
 
   const loadTickets = useCallback(async () => {
     setLoading(true);
@@ -102,26 +104,27 @@ export function StaffSupportPage() {
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Category</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Subject &amp; Message</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
-                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Admin Reply</th>
+                <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Latest Reply</th>
+                <th className="px-4 py-3 text-right text-[11px] font-bold uppercase tracking-wider">Conversation</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
                     Loading support tickets...
                   </td>
                 </tr>
               ) : tickets.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
                     No support tickets raised yet.
                   </td>
                 </tr>
               ) : (
                 tickets.map((t) => (
                   <tr key={t.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono font-medium text-slate-800">
+                    <td className="font-tabular px-4 py-3 font-medium text-slate-800">
                       {t.ticketNumber}
                     </td>
                     <td className="px-4 py-3 text-slate-700">{t.category}</td>
@@ -133,6 +136,25 @@ export function StaffSupportPage() {
                       <StatusBadge label={t.status} tone={statusTone(t.status)} />
                     </td>
                     <td className="px-4 py-3 text-slate-600">{t.adminReply || '—'}</td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setChatTicket(t)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] px-3 py-1.5 text-[11px] font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]"
+                      >
+                        {t.status === 'CLOSED' ? (
+                          <LockKey className="h-3.5 w-3.5 text-[#B91C1C]" />
+                        ) : (
+                          <ChatCircleText className="h-3.5 w-3.5 text-[#8C6A22]" weight="duotone" />
+                        )}
+                        <span>View Chat</span>
+                        {Number(t._count?.messages || 0) > 0 && (
+                          <span className="font-tabular rounded-full bg-white px-1.5 py-0.5 text-[10px] text-[#8C6A22]">
+                            {t._count.messages}
+                          </span>
+                        )}
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
@@ -210,6 +232,16 @@ export function StaffSupportPage() {
           </div>
         </form>
       </ModalShell>
+
+      <TicketChatModal
+        isOpen={Boolean(chatTicket)}
+        onClose={() => setChatTicket(null)}
+        ticket={chatTicket}
+        currentUserRole="STAFF"
+        fetchMessages={staffApi.listSupportTicketMessages}
+        postMessage={staffApi.postSupportTicketMessage}
+        onTicketUpdated={() => loadTickets()}
+      />
     </section>
   );
 }

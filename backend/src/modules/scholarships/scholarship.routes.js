@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { uploadMemory } from '../../middlewares/upload.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import { idParamSchema } from '../../utils/commonSchemas.js';
 import {
@@ -9,15 +10,21 @@ import {
   getStudentScholarshipsController,
   listAdminAwardsController,
   listAdminSchemesController,
+  requestStudentScholarshipCancellationController,
+  reviewAdminScholarshipCancellationController,
   reviewScholarshipAwardController,
   updateAdminSchemeController,
+  verifyAdminScholarshipFeeController,
 } from './scholarship.controller.js';
 import {
+  adminReviewCancellationSchema,
+  adminVerifyScholarshipFeeSchema,
   createScholarshipSchemeSchema,
   directAwardScholarshipSchema,
   listAwardsQuerySchema,
   reviewScholarshipAwardSchema,
   studentApplyScholarshipSchema,
+  studentRequestCancellationSchema,
   updateScholarshipSchemeSchema,
 } from './scholarship.schema.js';
 
@@ -57,12 +64,31 @@ adminScholarshipRouter.patch(
   validate(reviewScholarshipAwardSchema),
   reviewScholarshipAwardController
 );
+adminScholarshipRouter.patch(
+  '/awards/:id/verify-fee',
+  validate(idParamSchema, 'params'),
+  validate(adminVerifyScholarshipFeeSchema),
+  verifyAdminScholarshipFeeController
+);
+adminScholarshipRouter.patch(
+  '/awards/:id/cancellation',
+  validate(idParamSchema, 'params'),
+  validate(adminReviewCancellationSchema),
+  reviewAdminScholarshipCancellationController
+);
 
 export const studentScholarshipRouter = Router();
 
 studentScholarshipRouter.get('/', getStudentScholarshipsController);
 studentScholarshipRouter.post(
   '/apply',
+  uploadMemory.single('proof'),
   validate(studentApplyScholarshipSchema),
   applyStudentScholarshipController
+);
+studentScholarshipRouter.post(
+  '/:id/request-cancellation',
+  validate(idParamSchema, 'params'),
+  validate(studentRequestCancellationSchema),
+  requestStudentScholarshipCancellationController
 );

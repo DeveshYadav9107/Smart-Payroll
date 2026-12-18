@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowSquareOut, Check, Plus, Trash, X } from '@phosphor-icons/react';
+import { ArrowSquareOut, Check, CurrencyInr, Plus, Trash, X } from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
 import { paymentApi } from '../../../api/paymentApi.js';
 import { extractApiError } from '../../../api/authApi.js';
@@ -51,6 +51,18 @@ export function FeesVerificationTab() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+
+  // Record Offline Payment Modal
+  const [offlineTarget, setOfflineTarget] = useState(null);
+  const [offlineForm, setOfflineForm] = useState({
+    amount: '',
+    paymentMethod: 'CASH',
+    transactionRef: '',
+    paidAt: new Date().toISOString().slice(0, 10),
+    remarks: '',
+  });
+  const [savingOffline, setSavingOffline] = useState(false);
+  const [offlineError, setOfflineError] = useState('');
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -132,6 +144,48 @@ export function FeesVerificationTab() {
       setDeleteError(extractApiError(err, 'Unable to delete fee record.'));
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const openOfflineModal = (record) => {
+    const due = Math.max(
+      0,
+      Number(record.pendingAmount ?? Number(record.totalAmount) - Number(record.paidAmount || 0))
+    );
+    setOfflineTarget(record);
+    setOfflineForm({
+      amount: String(due),
+      paymentMethod: 'CASH',
+      transactionRef: '',
+      paidAt: new Date().toISOString().slice(0, 10),
+      remarks: '',
+    });
+    setOfflineError('');
+  };
+
+  const handleRecordOfflinePayment = async (e) => {
+    e.preventDefault();
+    if (!offlineTarget) return;
+    setSavingOffline(true);
+    setOfflineError('');
+    setNotice('');
+    try {
+      const res = await paymentApi.recordOfflinePayment(offlineTarget.id, {
+        amount: Number(offlineForm.amount),
+        paymentMethod: offlineForm.paymentMethod,
+        transactionRef: offlineForm.transactionRef.trim() || null,
+        paidAt: offlineForm.paidAt || undefined,
+        remarks: offlineForm.remarks.trim() || null,
+      });
+      setOfflineTarget(null);
+      setNotice(
+        `${res.message || 'Offline payment recorded.'} Receipt: ${res.data?.payment?.receiptNumber || ''}`
+      );
+      await loadData();
+    } catch (err) {
+      setOfflineError(extractApiError(err, 'Failed to record offline payment.'));
+    } finally {
+      setSavingOffline(false);
     }
   };
 
@@ -349,19 +403,33 @@ export function FeesVerificationTab() {
                         <StatusBadge label={r.status} tone={feeStatusTone(r.status)} />
                       </td>
                       <td className="px-4 py-3 text-right">
-                        {r.paidAmount === 0 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDeleteError('');
-                              setDeleteTarget(r);
-                            }}
-                            className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
-                            title="Delete Fee Record"
-                          >
-                            <Trash size={14} weight="regular" />
-                          </button>
-                        )}
+                        <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                          {r.status !== 'PAID' &&
+                            Number(r.pendingAmount ?? Number(r.totalAmount) - Number(r.paidAmount || 0)) >
+                              0 && (
+                              <button
+                                type="button"
+                                onClick={() => openOfflineModal(r)}
+                                className="inline-flex items-center gap-1 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-semibold text-[#047857] transition-colors hover:bg-emerald-100"
+                              >
+                                <CurrencyInr size={13} weight="bold" />
+                                <span>Record Offline Payment</span>
+                              </button>
+                            )}
+                          {Number(r.paidAmount) === 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDeleteError('');
+                                setDeleteTarget(r);
+                              }}
+                              className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
+                              title="Delete Fee Record"
+                            >
+                              <Trash size={14} weight="regular" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                     );
@@ -536,6 +604,144 @@ export function FeesVerificationTab() {
               className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
             >
               {saving ? 'Assigning...' : 'Assign Fee'}
+            </button>
+          </div>
+        </form>
+      </ModalShell>
+
+      {/* Record Offline Payment Modal */}
+      <ModalShell
+        isOpen={Boolean(offlineTarget)}
+        onClose={() => setOfflineTarget(null)}
+        title="Record Offline / Counter Fee Payment"
+        subtitle={
+          offlineTarget
+            ? `${offlineTarget.student?.firstName} ${offlineTarget.student?.lastName} (${offlineTarget.student?.rollNumber}) — ${offlineTarget.feeTitle}`
+            : ''
+        }
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleRecordOfflinePayment} className="space-y-4">
+          {offlineError && (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              {offlineError}
+            </div>
+          )}
+
+          {offlineTarget && (
+            <div className="rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] px-3.5 py-2.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[#64748B]">Remaining Balance Due:</span>
+                <span className="font-tabular font-bold text-[#0A2240]">
+                  ₹
+                  {money(
+                    offlineTarget.pendingAmount ??
+                      Number(offlineTarget.totalAmount) - Number(offlineTarget.paidAmount || 0)
+                  )}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Amount Received (INR) *
+              </label>
+              <input
+                type="number"
+                required
+                min="0.01"
+                step="0.01"
+                max={
+                  offlineTarget
+                    ? String(
+                        Math.max(
+                          0,
+                          Number(
+                            offlineTarget.pendingAmount ??
+                              Number(offlineTarget.totalAmount) -
+                                Number(offlineTarget.paidAmount || 0)
+                          )
+                        )
+                      )
+                    : undefined
+                }
+                value={offlineForm.amount}
+                onChange={(e) => setOfflineForm((p) => ({ ...p, amount: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Payment Mode *
+              </label>
+              <select
+                value={offlineForm.paymentMethod}
+                onChange={(e) => setOfflineForm((p) => ({ ...p, paymentMethod: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="CASH">Cash Counter</option>
+                <option value="CHEQUE">Cheque / DD</option>
+                <option value="BANK_TRANSFER">Bank Transfer (NEFT/IMPS)</option>
+                <option value="UPI_OFFLINE">Offline UPI / POS</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Payment Date
+              </label>
+              <input
+                type="date"
+                value={offlineForm.paidAt}
+                onChange={(e) => setOfflineForm((p) => ({ ...p, paidAt: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Slip / Cheque / Ref #
+              </label>
+              <input
+                type="text"
+                value={offlineForm.transactionRef}
+                onChange={(e) => setOfflineForm((p) => ({ ...p, transactionRef: e.target.value }))}
+                placeholder="Optional counter slip #"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Remarks</label>
+            <input
+              type="text"
+              value={offlineForm.remarks}
+              onChange={(e) => setOfflineForm((p) => ({ ...p, remarks: e.target.value }))}
+              placeholder="e.g. Received at accounts desk"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setOfflineTarget(null)}
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingOffline}
+              className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white hover:bg-[#13345E] disabled:opacity-60"
+            >
+              {savingOffline ? 'Posting...' : 'Confirm & Mark Paid'}
             </button>
           </div>
         </form>
