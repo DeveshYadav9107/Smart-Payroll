@@ -20,6 +20,7 @@ import {
 } from '../../utils/date.js';
 import { generateNextNumber } from '../../utils/numberSeries.js';
 import { createInitialTicketMessageRow } from '../../utils/supportChat.js';
+import { getDayNameFromUtcDate, getTeacherTimetableSlots } from '../../utils/timetableHelper.js';
 
 const DOC_MIME_TO_EXT = {
   'application/pdf': 'pdf',
@@ -61,18 +62,38 @@ function serializeEmployeeProfile(emp) {
 
 export async function getStaffDashboard(employeeId) {
   const todayUtc = getTodayUtcDate();
+  const todayDayName = getDayNameFromUtcDate(todayUtc);
   const currentMonth = todayUtc.getUTCMonth() + 1;
   const currentYear = todayUtc.getUTCFullYear();
   const { start: monthStart, end: monthEnd } = getMonthBoundsUtc(currentMonth, currentYear);
 
   const [
+    employee,
     todayAttendance,
     monthGroups,
     pendingLeavesCount,
     latestPayslip,
     openTicketsCount,
     upcomingHolidays,
+    assignedSubjectsCount,
+    announcementsCount,
+    happeningsCount,
+    timetableInfo,
   ] = await Promise.all([
+    prisma.employee.findUnique({
+      where: { id: employeeId },
+      select: {
+        id: true,
+        staffId: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        designation: true,
+        employeeRole: true,
+        photoKey: true,
+        department: { select: { name: true } },
+      },
+    }),
     prisma.staffAttendance.findUnique({
       where: {
         employeeId_date: {
@@ -114,6 +135,18 @@ export async function getStaffDashboard(employeeId) {
       orderBy: { date: 'asc' },
       take: 5,
     }),
+    prisma.teacherSubjectAssignment.count({
+      where: { employeeId, isActive: true },
+    }),
+    prisma.notification.count({
+      where: {
+        OR: [{ postedByStaffId: employeeId }, { isGlobal: true }, { targetRole: 'STAFF' }],
+      },
+    }),
+    prisma.happening.count({
+      where: { OR: [{ isPublished: true }, { postedByStaffId: employeeId }] },
+    }),
+    getTeacherTimetableSlots(prisma, employeeId),
   ]);
 
   const monthSummary = {
@@ -131,7 +164,45 @@ export async function getStaffDashboard(employeeId) {
     if (row.status === 'ABSENT') monthSummary.absent = count;
   }
 
+  const todaySlots = (timetableInfo.slots || []).filter(
+    (s) => String(s.dayOfWeek || '').toUpperCase() === todayDayName
+  );
+  const firstPeriodClassesToday = todaySlots
+    .filter((s) => Number(s.periodNumber) === 1)
+    .map((s) => ({
+      timetableId: s.id,
+      className: s.className,
+      section: s.section,
+      subject: s.subject,
+      startTime: s.startTime,
+      endTime: s.endTime,
+      roomNumber: s.roomNumber || null,
+    }));
+
+  const serializedLatestPayslip = serializePayrollRecord(latestPayslip);
+  const photoUrl = employee ? await signOptionalObjectUrl(employee.photoKey, 300) : null;
+
   return {
+    staff: employee
+      ? {
+          id: employee.id,
+          staffId: employee.staffId,
+          firstName: employee.firstName,
+          lastName: employee.lastName,
+          name: `${employee.firstName} ${employee.lastName}`.trim(),
+          email: employee.email,
+          designation: employee.designation,
+          employeeRole: employee.employeeRole,
+          departmentName: employee.department?.name || null,
+          photoUrl,
+        }
+      : null,
+    todayClassesCount: todaySlots.length,
+    firstPeriodClassesToday,
+    assignedSubjectsCount,
+    announcementsCount,
+    happeningsCount,
+    latestNetSalary: serializedLatestPayslip?.netSalary ?? null,
     todayAttendance: {
       punchedIn: Boolean(todayAttendance?.punchInTime),
       punchedOut: Boolean(todayAttendance?.punchOutTime),
@@ -145,7 +216,7 @@ export async function getStaffDashboard(employeeId) {
     },
     monthSummary,
     pendingLeavesCount,
-    latestPayslip: serializePayrollRecord(latestPayslip),
+    latestPayslip: serializedLatestPayslip,
     openTicketsCount,
     upcomingHolidays,
   };

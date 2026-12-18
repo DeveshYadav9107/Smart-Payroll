@@ -1643,17 +1643,33 @@ export function StudentSinglePagePortal() {
                 {daySlots.map((slot) => (
                   <div
                     key={slot.id}
-                    className="flex items-center justify-between rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/40 px-3 py-2 text-xs"
+                    className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                      slot.isTeacherAbsent
+                        ? 'border-[#FECACA] bg-[#FEF2F2]/80'
+                        : 'border-[#E5E9F2] bg-[#FAF6EC]/40'
+                    }`}
                   >
-                    <div>
-                      <p className="font-bold text-[#0B2545]">
-                        P{slot.periodNumber}: {slot.subject}
-                      </p>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="font-bold text-[#0B2545]">
+                          P{slot.periodNumber}: {slot.subject}
+                        </p>
+                        {slot.isTeacherAbsent && (
+                          <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-bold text-[#B91C1C]">
+                            Teacher Absent
+                          </span>
+                        )}
+                      </div>
                       <p className="text-[10px] text-slate-500">
                         {slot.teacherName || 'TBA'} {slot.roomNumber ? `• Rm ${slot.roomNumber}` : ''}
                       </p>
+                      {slot.isTeacherAbsent && slot.overrideNote && (
+                        <p className="mt-0.5 text-[10px] font-medium text-[#B91C1C]">
+                          {slot.overrideNote}
+                        </p>
+                      )}
                     </div>
-                    <span className="font-mono text-[10px] font-semibold text-[#85662D]">
+                    <span className="font-mono shrink-0 text-[10px] font-semibold text-[#85662D]">
                       {slot.startTime}–{slot.endTime}
                     </span>
                   </div>

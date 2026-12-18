@@ -186,18 +186,34 @@ export function StudentDashboard() {
             {todayTimetable.map((slot) => (
               <div
                 key={slot.id}
-                className="flex items-center justify-between rounded-xl border border-[#E6E8EC] bg-[#FAF9F6] px-3.5 py-2.5 text-xs"
+                className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs ${
+                  slot.isTeacherAbsent
+                    ? 'border-[#FECACA] bg-[#FEF2F2]/80'
+                    : 'border-[#E6E8EC] bg-[#FAF9F6]'
+                }`}
               >
-                <div>
-                  <p className="font-semibold text-[#0A2240]">
-                    P{slot.periodNumber}: {slot.subject}
-                  </p>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="font-semibold text-[#0A2240]">
+                      P{slot.periodNumber}: {slot.subject}
+                    </p>
+                    {slot.isTeacherAbsent && (
+                      <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-bold text-[#B91C1C]">
+                        Teacher Absent
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[11px] text-[#64748B]">
                     {slot.teacherName || 'Faculty TBA'}
                     {slot.roomNumber ? ` • Rm ${slot.roomNumber}` : ''}
                   </p>
+                  {slot.isTeacherAbsent && slot.overrideNote && (
+                    <p className="mt-0.5 text-[10px] font-medium text-[#B91C1C]">
+                      {slot.overrideNote}
+                    </p>
+                  )}
                 </div>
-                <span className="font-tabular text-[11px] font-semibold text-[#8C6A22]">
+                <span className="font-tabular shrink-0 text-[11px] font-semibold text-[#8C6A22]">
                   {slot.startTime}–{slot.endTime}
                 </span>
               </div>

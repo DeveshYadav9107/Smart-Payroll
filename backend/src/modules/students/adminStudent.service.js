@@ -418,26 +418,154 @@ export async function bulkMarkStudentAttendance({ date, records, markedBy }) {
 // TIMETABLE
 // ============================================================================
 
+async function resolveTimetableTeacher(db, employeeId, teacherName) {
+  if (!employeeId) {
+    return {
+      employeeId: null,
+      teacherName: teacherName || null,
+    };
+  }
+
+  const emp = await db.employee.findUnique({
+    where: { id: employeeId },
+    select: { id: true, firstName: true, lastName: true, isActive: true },
+  });
+  if (!emp) {
+    throw new AppError('Selected teacher (employee) not found.', 404);
+  }
+  if (!emp.isActive) {
+    throw new AppError('Selected teacher account is inactive.', 400);
+  }
+
+  const autoName = `${emp.firstName} ${emp.lastName}`.trim();
+  return {
+    employeeId: emp.id,
+    teacherName: teacherName || autoName,
+  };
+}
+
 export async function listTimetable({ className, section, dayOfWeek }) {
   const where = {};
-  if (className) where.className = className;
-  if (section) where.section = section;
+  const andConditions = [];
+  if (className) {
+    andConditions.push({
+      OR: getClassNameVariants(className).map((c) => ({
+        className: { equals: c, mode: 'insensitive' },
+      })),
+    });
+  }
+  if (section) {
+    andConditions.push({
+      OR: getSectionVariants(section).map((s) => ({
+        section: { equals: s, mode: 'insensitive' },
+      })),
+    });
+  }
+  if (andConditions.length > 0) where.AND = andConditions;
   if (dayOfWeek) where.dayOfWeek = dayOfWeek;
 
   return prisma.timetable.findMany({
     where,
+    include: {
+      employee: {
+        select: {
+          id: true,
+          staffId: true,
+          firstName: true,
+          lastName: true,
+          designation: true,
+          employeeRole: true,
+        },
+      },
+    },
     orderBy: [{ className: 'asc' }, { section: 'asc' }, { dayOfWeek: 'asc' }, { periodNumber: 'asc' }],
   });
 }
 
 export async function createTimetableSlot(data) {
-  return prisma.timetable.create({ data });
+  const { daysOfWeek, dayOfWeek, employeeId, teacherName, ...rest } = data;
+  const targetDays =
+    daysOfWeek && daysOfWeek.length > 0
+      ? Array.from(new Set(daysOfWeek))
+      : [dayOfWeek];
+
+  return prisma.$transaction(async (tx) => {
+    const resolvedTeacher = await resolveTimetableTeacher(tx, employeeId, teacherName);
+
+    const existingConflicts = await tx.timetable.findMany({
+      where: {
+        className: rest.className,
+        section: rest.section,
+        periodNumber: rest.periodNumber,
+        dayOfWeek: { in: targetDays },
+      },
+      select: { dayOfWeek: true },
+    });
+
+    if (existingConflicts.length > 0) {
+      const clashDays = existingConflicts.map((c) => c.dayOfWeek).join(', ');
+      throw new AppError(
+        `Period ${rest.periodNumber} is already assigned for ${rest.className}-${rest.section} on: ${clashDays}.`,
+        409
+      );
+    }
+
+    const created = [];
+    for (const day of targetDays) {
+      const slot = await tx.timetable.create({
+        data: {
+          ...rest,
+          dayOfWeek: day,
+          employeeId: resolvedTeacher.employeeId,
+          teacherName: resolvedTeacher.teacherName,
+        },
+        include: {
+          employee: {
+            select: {
+              id: true,
+              staffId: true,
+              firstName: true,
+              lastName: true,
+            },
+          },
+        },
+      });
+      created.push(slot);
+    }
+
+    return {
+      slot: created[0],
+      slots: created,
+      createdCount: created.length,
+    };
+  });
 }
 
 export async function updateTimetableSlot(id, data) {
   const existing = await prisma.timetable.findUnique({ where: { id } });
   if (!existing) throw new AppError('Timetable slot not found.', 404);
-  return prisma.timetable.update({ where: { id }, data });
+
+  const { employeeId, teacherName, ...rest } = data;
+  const resolvedTeacher = await resolveTimetableTeacher(prisma, employeeId, teacherName);
+
+  return prisma.timetable.update({
+    where: { id },
+    data: {
+      ...rest,
+      employeeId: resolvedTeacher.employeeId,
+      teacherName: resolvedTeacher.teacherName,
+    },
+    include: {
+      employee: {
+        select: {
+          id: true,
+          staffId: true,
+          firstName: true,
+          lastName: true,
+        },
+      },
+    },
+  });
 }
 
 export async function deleteTimetableSlot(id) {

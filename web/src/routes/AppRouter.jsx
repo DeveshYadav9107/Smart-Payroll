@@ -1,16 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import {
-  Bell,
   BookOpen,
   Buildings,
   Bus,
-  Calendar,
   ChartBar,
-  ClipboardText,
   Clock,
   CreditCard,
   DownloadSimple,
-  FileText,
   FolderOpen,
   GraduationCap,
   Hash,
@@ -20,12 +16,12 @@ import {
   SquaresFour,
   Trophy,
   Umbrella,
-  User,
   UserCheck,
   Users,
   Wallet,
 } from '@phosphor-icons/react';
 import { PortalLayout } from '../layouts/PortalLayout.jsx';
+import { StaffPortalLayout } from '../layouts/StaffPortalLayout.jsx';
 import { StudentPortalLayout } from '../layouts/StudentPortalLayout.jsx';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
 import { UnifiedLoginPage } from '../pages/auth/UnifiedLoginPage.jsx';
@@ -49,9 +45,11 @@ import { AdminScholarshipsPage } from '../pages/admin/AdminScholarshipsPage.jsx'
 import { TeacherSubjectsPage } from '../pages/admin/TeacherSubjectsPage.jsx';
 import { AdminHappeningsPage } from '../pages/admin/AdminHappeningsPage.jsx';
 import { AdminAuthoritiesPage } from '../pages/admin/AdminAuthoritiesPage.jsx';
-import { StaffDashboard } from '../pages/staff/StaffDashboard.jsx';
+import { StaffHomePage } from '../pages/staff/StaffHomePage.jsx';
 import { StaffProfilePage } from '../pages/staff/StaffProfilePage.jsx';
-import { StaffAttendancePage } from '../pages/staff/StaffAttendancePage.jsx';
+import { StaffHappeningsPage } from '../pages/staff/StaffHappeningsPage.jsx';
+import { StaffTimetablePage } from '../pages/staff/StaffTimetablePage.jsx';
+import { StaffStudentAttendancePage } from '../pages/staff/StaffStudentAttendancePage.jsx';
 import { StaffLeavesPage } from '../pages/staff/StaffLeavesPage.jsx';
 import { StaffPayrollPage } from '../pages/staff/StaffPayrollPage.jsx';
 import { StaffDocumentsPage } from '../pages/staff/StaffDocumentsPage.jsx';
@@ -95,19 +93,6 @@ const adminNavItems = [
   { to: '/admin/support', label: 'Help & Support', icon: Question },
   { to: '/admin/downloads', label: 'Downloads', icon: DownloadSimple },
   { to: '/admin/change-password', label: 'Change Password', icon: Key },
-];
-
-const staffNavItems = [
-  { to: '/staff', label: 'Dashboard Overview', icon: SquaresFour, end: true },
-  { to: '/staff/profile', label: 'Personal Information', icon: User },
-  { to: '/staff/attendance', label: 'Attendance & Punch', icon: Clock },
-  { to: '/staff/leaves', label: 'Leave Management', icon: Calendar },
-  { to: '/staff/payslips', label: 'Salary & Payslip', icon: Wallet },
-  { to: '/staff/documents', label: 'My Documents', icon: FileText },
-  { to: '/staff/marks', label: 'Student Marks', icon: ClipboardText },
-  { to: '/staff/announcements', label: 'Announcements', icon: Bell },
-  { to: '/staff/support', label: 'Help & Support', icon: Question },
-  { to: '/staff/change-password', label: 'Change Password', icon: Key },
 ];
 
 export function AppRouter() {
@@ -154,13 +139,13 @@ export function AppRouter() {
 
       {/* Staff Portal (Strict STAFF RBAC) */}
       <Route element={<ProtectedRoute allowedRole="STAFF" />}>
-        <Route
-          path="/staff"
-          element={<PortalLayout portalTitle="Staff Portal" navItems={staffNavItems} />}
-        >
-          <Route index element={<StaffDashboard />} />
+        <Route path="/staff" element={<StaffPortalLayout />}>
+          <Route index element={<StaffHomePage />} />
           <Route path="profile" element={<StaffProfilePage />} />
-          <Route path="attendance" element={<StaffAttendancePage />} />
+          <Route path="happenings" element={<StaffHappeningsPage />} />
+          <Route path="timetable" element={<StaffTimetablePage />} />
+          <Route path="student-attendance" element={<StaffStudentAttendancePage />} />
+          <Route path="attendance" element={<Navigate to="/staff" replace />} />
           <Route path="leaves" element={<StaffLeavesPage />} />
           <Route path="payslips" element={<StaffPayrollPage />} />
           <Route path="payroll" element={<Navigate to="/staff/payslips" replace />} />

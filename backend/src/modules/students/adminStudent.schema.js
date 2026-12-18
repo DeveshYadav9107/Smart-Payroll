@@ -109,7 +109,29 @@ export const listTimetableQuerySchema = z.object({
   dayOfWeek: z.enum(DAYS_OF_WEEK).optional(),
 });
 
-const timetableBodySchema = z.object({
+const timetableBaseObjectSchema = z.object({
+  className: z.string({ required_error: 'Class is required' }).trim().min(1).max(30),
+  section: z.string({ required_error: 'Section is required' }).trim().min(1).max(20),
+  dayOfWeek: z.enum(DAYS_OF_WEEK).optional(),
+  daysOfWeek: z.array(z.enum(DAYS_OF_WEEK)).min(1).max(6).optional(),
+  periodNumber: z.coerce.number().int().min(1).max(15),
+  startTime: z.string({ required_error: 'Start time is required' }).trim().min(1).max(20),
+  endTime: z.string({ required_error: 'End time is required' }).trim().min(1).max(20),
+  subject: z.string({ required_error: 'Subject is required' }).trim().min(1).max(80),
+  employeeId: emptyStringToNull(z.string().trim().min(1)),
+  teacherName: emptyStringToNull(z.string().trim().max(100)),
+  roomNumber: emptyStringToNull(z.string().trim().max(30)),
+});
+
+export const createTimetableSchema = timetableBaseObjectSchema.refine(
+  (d) => Boolean(d.dayOfWeek || (d.daysOfWeek && d.daysOfWeek.length > 0)),
+  {
+    message: 'Select at least one day of the week.',
+    path: ['dayOfWeek'],
+  }
+);
+
+export const updateTimetableSchema = z.object({
   className: z.string({ required_error: 'Class is required' }).trim().min(1).max(30),
   section: z.string({ required_error: 'Section is required' }).trim().min(1).max(20),
   dayOfWeek: z.enum(DAYS_OF_WEEK, { required_error: 'Day of week is required' }),
@@ -117,12 +139,10 @@ const timetableBodySchema = z.object({
   startTime: z.string({ required_error: 'Start time is required' }).trim().min(1).max(20),
   endTime: z.string({ required_error: 'End time is required' }).trim().min(1).max(20),
   subject: z.string({ required_error: 'Subject is required' }).trim().min(1).max(80),
+  employeeId: emptyStringToNull(z.string().trim().min(1)),
   teacherName: emptyStringToNull(z.string().trim().max(100)),
   roomNumber: emptyStringToNull(z.string().trim().max(30)),
 });
-
-export const createTimetableSchema = timetableBodySchema;
-export const updateTimetableSchema = timetableBodySchema;
 
 // Exams & Results
 export const listExamSchedulesQuerySchema = z.object({

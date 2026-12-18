@@ -12,11 +12,14 @@ const HAPPENING_MIME_CONFIG = {
   'video/webm': { ext: 'webm', mediaType: 'VIDEO', maxBytes: 25 * 1024 * 1024 },
 };
 
-async function serializeHappening(item) {
+async function serializeHappening(item, viewerStaffId = null) {
   const mediaUrl = await signOptionalObjectUrl(item.mediaKey, 300);
   return {
     ...item,
     mediaUrl,
+    postedByRole: item.postedByRole || 'ADMIN',
+    postedByName: item.postedByName || 'School Administration',
+    ...(viewerStaffId ? { isOwner: item.postedByStaffId === viewerStaffId } : {}),
   };
 }
 
@@ -56,22 +59,7 @@ async function processUploadedMedia(file, existingMediaKey = null) {
   return { mediaKey: key, mediaType: spec.mediaType };
 }
 
-export async function listAdminHappenings() {
-  const rows = await prisma.happening.findMany({
-    orderBy: [{ eventDate: 'desc' }, { createdAt: 'desc' }],
-  });
-  return Promise.all(rows.map(serializeHappening));
-}
-
-export async function listPublishedHappenings() {
-  const rows = await prisma.happening.findMany({
-    where: { isPublished: true },
-    orderBy: [{ eventDate: 'desc' }, { createdAt: 'desc' }],
-  });
-  return Promise.all(rows.map(serializeHappening));
-}
-
-export async function createHappening(adminId, payload, file) {
+async function createHappeningRecord(authorMeta, payload, file, viewerStaffId = null) {
   const uploaded = await processUploadedMedia(file, null);
 
   let mediaType = 'NONE';
@@ -91,19 +79,17 @@ export async function createHappening(adminId, payload, file) {
       externalMediaUrl: payload.externalMediaUrl || null,
       eventDate: payload.eventDate || new Date(),
       isPublished: payload.isPublished !== false,
-      createdByAdminId: adminId,
+      createdByAdminId: authorMeta.createdByAdminId ?? null,
+      postedByRole: authorMeta.postedByRole,
+      postedByStaffId: authorMeta.postedByStaffId ?? null,
+      postedByName: authorMeta.postedByName || null,
     },
   });
 
-  return serializeHappening(created);
+  return serializeHappening(created, viewerStaffId);
 }
 
-export async function updateHappening(id, payload, file) {
-  const existing = await prisma.happening.findUnique({ where: { id } });
-  if (!existing) {
-    throw new AppError('Happening record not found.', 404);
-  }
-
+async function updateHappeningRecord(existing, payload, file, viewerStaffId = null) {
   const uploaded = await processUploadedMedia(file, existing.mediaKey);
   const nextMediaKey = uploaded ? uploaded.mediaKey : existing.mediaKey;
   const nextExternalUrl =
@@ -119,7 +105,7 @@ export async function updateHappening(id, payload, file) {
   }
 
   const updated = await prisma.happening.update({
-    where: { id },
+    where: { id: existing.id },
     data: {
       title: payload.title,
       description: payload.description,
@@ -132,15 +118,10 @@ export async function updateHappening(id, payload, file) {
     },
   });
 
-  return serializeHappening(updated);
+  return serializeHappening(updated, viewerStaffId);
 }
 
-export async function deleteHappening(id) {
-  const existing = await prisma.happening.findUnique({ where: { id } });
-  if (!existing) {
-    throw new AppError('Happening record not found.', 404);
-  }
-
+async function deleteHappeningRecord(existing) {
   if (existing.mediaKey) {
     try {
       await deleteObject(existing.mediaKey);
@@ -148,7 +129,121 @@ export async function deleteHappening(id) {
       console.warn('[Storage Warning - Delete Happening Media]', err.message);
     }
   }
+  await prisma.happening.delete({ where: { id: existing.id } });
+  return { id: existing.id };
+}
 
-  await prisma.happening.delete({ where: { id } });
-  return { id };
+// ============================================================================
+// ADMIN & PUBLIC HAPPENINGS
+// ============================================================================
+
+export async function listAdminHappenings() {
+  const rows = await prisma.happening.findMany({
+    orderBy: [{ eventDate: 'desc' }, { createdAt: 'desc' }],
+  });
+  return Promise.all(rows.map((row) => serializeHappening(row)));
+}
+
+export async function listPublishedHappenings() {
+  const rows = await prisma.happening.findMany({
+    where: { isPublished: true },
+    orderBy: [{ eventDate: 'desc' }, { createdAt: 'desc' }],
+  });
+  return Promise.all(rows.map((row) => serializeHappening(row)));
+}
+
+export async function createHappening(adminId, payload, file) {
+  const admin = adminId
+    ? await prisma.admin.findUnique({ where: { id: adminId }, select: { name: true } })
+    : null;
+  return createHappeningRecord(
+    {
+      createdByAdminId: adminId,
+      postedByRole: 'ADMIN',
+      postedByStaffId: null,
+      postedByName: admin?.name || 'School Administration',
+    },
+    payload,
+    file
+  );
+}
+
+export async function updateHappening(id, payload, file) {
+  const existing = await prisma.happening.findUnique({ where: { id } });
+  if (!existing) {
+    throw new AppError('Happening record not found.', 404);
+  }
+  return updateHappeningRecord(existing, payload, file);
+}
+
+export async function deleteHappening(id) {
+  const existing = await prisma.happening.findUnique({ where: { id } });
+  if (!existing) {
+    throw new AppError('Happening record not found.', 404);
+  }
+  return deleteHappeningRecord(existing);
+}
+
+// ============================================================================
+// STAFF (TEACHER) HAPPENINGS — VIEW ALL + STRICT OWNER-ONLY EDIT/DELETE
+// ============================================================================
+
+export async function listStaffHappenings(staffId) {
+  const rows = await prisma.happening.findMany({
+    where: {
+      OR: [{ isPublished: true }, { postedByStaffId: staffId }],
+    },
+    orderBy: [{ eventDate: 'desc' }, { createdAt: 'desc' }],
+  });
+  return Promise.all(rows.map((row) => serializeHappening(row, staffId)));
+}
+
+export async function createStaffHappening(staffId, payload, file) {
+  const emp = await prisma.employee.findUnique({
+    where: { id: staffId },
+    select: { firstName: true, lastName: true },
+  });
+  if (!emp) {
+    throw new AppError('Staff profile not found.', 404);
+  }
+
+  return createHappeningRecord(
+    {
+      createdByAdminId: null,
+      postedByRole: 'STAFF',
+      postedByStaffId: staffId,
+      postedByName: `${emp.firstName} ${emp.lastName}`.trim(),
+    },
+    { ...payload, isPublished: true },
+    file,
+    staffId
+  );
+}
+
+export async function updateStaffHappening(staffId, id, payload, file) {
+  const existing = await prisma.happening.findUnique({ where: { id } });
+  if (!existing) {
+    throw new AppError('Happening record not found.', 404);
+  }
+  if (existing.postedByStaffId !== staffId) {
+    throw new AppError(
+      'Access denied. You can only edit happenings that you uploaded.',
+      403
+    );
+  }
+  return updateHappeningRecord(existing, { ...payload, isPublished: true }, file, staffId);
+}
+
+export async function deleteStaffHappening(staffId, id) {
+  const existing = await prisma.happening.findUnique({ where: { id } });
+  if (!existing) {
+    throw new AppError('Happening record not found.', 404);
+  }
+  if (existing.postedByStaffId !== staffId) {
+    throw new AppError(
+      'Access denied. You can only delete happenings that you uploaded.',
+      403
+    );
+  }
+  return deleteHappeningRecord(existing);
 }

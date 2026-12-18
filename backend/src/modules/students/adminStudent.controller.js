@@ -106,8 +106,15 @@ export const listTimetableController = asyncHandler(async (req, res) => {
 });
 
 export const createTimetableSlotController = asyncHandler(async (req, res) => {
-  const slot = await createTimetableSlot(req.body);
-  return sendSuccess(res, { statusCode: 201, message: 'Timetable slot created.', data: { slot } });
+  const data = await createTimetableSlot(req.body);
+  return sendSuccess(res, {
+    statusCode: 201,
+    message:
+      data.createdCount > 1
+        ? `Created ${data.createdCount} timetable period slots.`
+        : 'Timetable slot created.',
+    data,
+  });
 });
 
 export const updateTimetableSlotController = asyncHandler(async (req, res) => {

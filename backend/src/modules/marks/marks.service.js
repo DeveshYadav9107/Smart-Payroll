@@ -459,6 +459,78 @@ export async function createStaffSubjectExam(staffId, payload) {
   });
 }
 
+export async function updateStaffSubjectExam(staffId, examScheduleId, payload) {
+  const schedule = await prisma.examSchedule.findUnique({
+    where: { id: examScheduleId },
+  });
+  if (!schedule) {
+    throw new AppError('Subject exam schedule not found.', 404);
+  }
+
+  await assertStaffSubjectAssignment(
+    staffId,
+    {
+      className: schedule.className,
+      section: schedule.section,
+      subject: schedule.subject,
+    },
+    'You are not assigned to this class/subject.'
+  );
+
+  const examDate = toUtcDateOnly(payload.examDate);
+  if (!examDate) {
+    throw new AppError('Invalid exam date.', 400);
+  }
+
+  const nextMaxMarks = roundMoney(payload.maxMarks);
+  const highestAgg = await prisma.examResult.aggregate({
+    where: { examScheduleId },
+    _max: { marksObtained: true },
+  });
+  const highestScored = Number(highestAgg._max.marksObtained || 0);
+  if (nextMaxMarks < highestScored) {
+    throw new AppError(
+      `Max marks (${nextMaxMarks}) cannot be lower than already entered marks (${highestScored}).`,
+      400
+    );
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.examSchedule.update({
+      where: { id: examScheduleId },
+      data: {
+        examName: payload.examName,
+        examDate,
+        startTime: payload.startTime || schedule.startTime,
+        endTime: payload.endTime || schedule.endTime,
+        maxMarks: nextMaxMarks,
+        roomNumber: payload.roomNumber !== undefined ? payload.roomNumber : schedule.roomNumber,
+      },
+      include: {
+        _count: {
+          select: { results: true },
+        },
+      },
+    });
+
+    // Recompute grades if maxMarks changed
+    if (Number(schedule.maxMarks) !== nextMaxMarks) {
+      const existingResults = await tx.examResult.findMany({
+        where: { examScheduleId },
+      });
+      for (const r of existingResults) {
+        const nextGrade = computeExamGrade(Number(r.marksObtained), nextMaxMarks);
+        await tx.examResult.update({
+          where: { id: r.id },
+          data: { maxMarks: nextMaxMarks, grade: nextGrade },
+        });
+      }
+    }
+
+    return updated;
+  });
+}
+
 export async function getStaffMarksEntries(staffId, examScheduleId) {
   const schedule = await prisma.examSchedule.findUnique({
     where: { id: examScheduleId },

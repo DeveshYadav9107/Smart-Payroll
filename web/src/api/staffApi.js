@@ -135,6 +135,10 @@ export const staffApi = {
     const res = await axiosClient.post('/staff/marks/subjects', payload);
     return res.data;
   },
+  async updateMarkSubject(id, payload) {
+    const res = await axiosClient.put(`/staff/marks/subjects/${id}`, payload);
+    return res.data;
+  },
   async getMarkEntries(examScheduleId) {
     const res = await axiosClient.get('/staff/marks/entries', {
       params: { examScheduleId },
@@ -157,6 +161,85 @@ export const staffApi = {
   },
   async deleteAnnouncement(id) {
     const res = await axiosClient.delete(`/staff/announcements/${id}`);
+    return res.data;
+  },
+
+  // First-Period Student Attendance
+  async getStudentAttendanceEligible(params = {}) {
+    const res = await axiosClient.get('/staff/student-attendance/eligible', { params });
+    return res.data;
+  },
+  async getStudentAttendance(params = {}) {
+    const res = await axiosClient.get('/staff/student-attendance', { params });
+    return res.data;
+  },
+  async bulkMarkStudentAttendance(payload) {
+    const res = await axiosClient.post('/staff/student-attendance/bulk-mark', payload);
+    return res.data;
+  },
+
+  // Teacher Timetable & Class Availability
+  async getTimetable(params = {}) {
+    const res = await axiosClient.get('/staff/timetable', { params });
+    return res.data;
+  },
+  async setTimetableOverride(payload) {
+    const res = await axiosClient.post('/staff/timetable/override', payload);
+    return res.data;
+  },
+  async markDayAbsent(payload) {
+    const res = await axiosClient.post('/staff/timetable/mark-day-absent', payload);
+    return res.data;
+  },
+  async clearDayAbsent(payload) {
+    const res = await axiosClient.post('/staff/timetable/clear-day-absent', payload);
+    return res.data;
+  },
+
+  // Campus Happenings
+  async listHappenings() {
+    const res = await axiosClient.get('/staff/happenings');
+    return res.data;
+  },
+  async createHappening({ title, description, category, eventDate, externalMediaUrl, isPublished, file }) {
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('description', description);
+    formData.append('category', category);
+    if (eventDate) formData.append('eventDate', eventDate);
+    if (externalMediaUrl) formData.append('externalMediaUrl', externalMediaUrl);
+    formData.append('isPublished', String(isPublished !== false));
+    if (file) formData.append('media', file);
+    const res = await axiosClient.post('/staff/happenings', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+  async updateHappening(
+    id,
+    { title, description, category, eventDate, externalMediaUrl, isPublished, file }
+  ) {
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('description', description);
+    formData.append('category', category);
+    if (eventDate) formData.append('eventDate', eventDate);
+    formData.append('externalMediaUrl', externalMediaUrl || '');
+    formData.append('isPublished', String(isPublished !== false));
+    if (file) formData.append('media', file);
+    const res = await axiosClient.put(`/staff/happenings/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+  async deleteHappening(id) {
+    const res = await axiosClient.delete(`/staff/happenings/${id}`);
+    return res.data;
+  },
+
+  // Know Your Authorities
+  async listAuthorities() {
+    const res = await axiosClient.get('/staff/authorities');
     return res.data;
   },
 };

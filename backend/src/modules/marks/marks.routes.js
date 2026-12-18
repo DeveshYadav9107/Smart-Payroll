@@ -14,6 +14,7 @@ import {
   listStaffStudentsController,
   listStaffSubjectsController,
   listTeacherAssignmentsController,
+  updateStaffSubjectController,
 } from './marks.controller.js';
 import {
   adminClassRosterQuerySchema,
@@ -24,6 +25,7 @@ import {
   staffMarksEntriesQuerySchema,
   staffMarksStudentsQuerySchema,
   staffMarksSubjectsQuerySchema,
+  updateStaffSubjectExamSchema,
 } from './marks.schema.js';
 
 export const adminTeacherSubjectsRouter = Router();
@@ -67,6 +69,12 @@ staffMarksRouter.post(
   '/subjects',
   validate(createStaffSubjectExamSchema),
   createStaffSubjectController
+);
+staffMarksRouter.put(
+  '/subjects/:id',
+  validate(idParamSchema, 'params'),
+  validate(updateStaffSubjectExamSchema),
+  updateStaffSubjectController
 );
 staffMarksRouter.get(
   '/entries',

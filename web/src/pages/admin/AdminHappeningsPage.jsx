@@ -233,7 +233,17 @@ export function AdminHappeningsPage() {
 
                 <div className="p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <StatusBadge label={item.category} tone="gold" />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge label={item.category} tone="gold" />
+                      <StatusBadge
+                        label={
+                          item.postedByRole === 'STAFF'
+                            ? `Staff: ${item.postedByName || 'Faculty'}`
+                            : 'Admin'
+                        }
+                        tone={item.postedByRole === 'STAFF' ? 'info' : 'navy'}
+                      />
+                    </div>
                     <StatusBadge
                       label={item.isPublished ? 'PUBLISHED' : 'DRAFT'}
                       tone={item.isPublished ? 'success' : 'neutral'}

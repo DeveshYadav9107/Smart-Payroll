@@ -67,13 +67,24 @@ export function StudentTimetablePage() {
                     {slots.map((slot) => (
                       <div
                         key={slot.id}
-                        className="rounded-lg border border-[#E6D5A9]/70 bg-[#FBF6EA]/50 p-2.5 text-xs"
+                        className={`rounded-lg border p-2.5 text-xs ${
+                          slot.isTeacherAbsent
+                            ? 'border-[#FECACA] bg-[#FEF2F2]/80'
+                            : 'border-[#E6D5A9]/70 bg-[#FBF6EA]/50'
+                        }`}
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-[#0A2240]">
-                            P{slot.periodNumber}: {slot.subject}
-                          </span>
-                          <span className="font-tabular text-[11px] text-[#8C6A22]">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-semibold text-[#0A2240]">
+                              P{slot.periodNumber}: {slot.subject}
+                            </span>
+                            {slot.isTeacherAbsent && (
+                              <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-[10px] font-bold text-[#B91C1C]">
+                                Teacher Absent
+                              </span>
+                            )}
+                          </div>
+                          <span className="font-tabular shrink-0 text-[11px] text-[#8C6A22]">
                             {slot.startTime}-{slot.endTime}
                           </span>
                         </div>
@@ -81,6 +92,11 @@ export function StudentTimetablePage() {
                           {slot.teacherName || 'TBA'}
                           {slot.roomNumber ? ` • Room ${slot.roomNumber}` : ''}
                         </p>
+                        {slot.isTeacherAbsent && slot.overrideNote && (
+                          <p className="mt-0.5 text-[10px] font-medium text-[#B91C1C]">
+                            {slot.overrideNote}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>

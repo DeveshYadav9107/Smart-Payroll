@@ -231,6 +231,7 @@ model Employee {
   payrolls              Payroll[]
   documents             StaffDocument[]
   subjectAssignments    TeacherSubjectAssignment[]
+  timetableSlots        Timetable[]
 
   @@index([departmentId])
   @@index([employeeRole])
@@ -419,13 +420,36 @@ model Timetable {
   startTime    String
   endTime      String
   subject      String
+  employeeId   String?
   teacherName  String?
   roomNumber   String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  employee  Employee?           @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  overrides TimetableOverride[]
+
   @@unique([className, section, dayOfWeek, periodNumber])
   @@index([className, section])
+  @@index([employeeId])
+}
+
+model TimetableOverride {
+  id              String   @id @default(cuid())
+  timetableId     String
+  date            DateTime @db.Date
+  status          String   @default("TEACHER_ABSENT")
+  note            String?
+  markedByStaffId String?
+  markedByAdminId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  timetable Timetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+
+  @@unique([timetableId, date])
+  @@index([date])
+  @@index([timetableId])
 }
 
 model ExamSchedule {
@@ -818,12 +842,16 @@ model Happening {
   externalMediaUrl String?
   eventDate        DateTime @default(now())
   isPublished      Boolean  @default(true)
-  createdByAdminId String
+  createdByAdminId String?
+  postedByRole     AuthRole @default(ADMIN)
+  postedByStaffId  String?
+  postedByName     String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
   @@index([isPublished, eventDate])
   @@index([category])
+  @@index([postedByStaffId])
 }
 
 // ============================================================================

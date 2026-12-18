@@ -46,6 +46,15 @@ export const createStaffSubjectExamSchema = z.object({
   roomNumber: emptyStringToNull(z.string().trim().max(30)),
 });
 
+export const updateStaffSubjectExamSchema = z.object({
+  examName: z.string({ required_error: 'Exam name is required' }).trim().min(2).max(120),
+  examDate: z.coerce.date({ required_error: 'Exam date is required' }),
+  maxMarks: z.coerce.number().positive('Max marks must be greater than zero').max(1000),
+  startTime: emptyStringToNull(z.string().trim().max(20)),
+  endTime: emptyStringToNull(z.string().trim().max(20)),
+  roomNumber: emptyStringToNull(z.string().trim().max(30)),
+});
+
 export const staffMarksEntriesQuerySchema = z.object({
   examScheduleId: z.string({ required_error: 'Exam schedule ID is required' }).trim().min(1),
 });

@@ -41,6 +41,12 @@ import {
 } from './staff.schema.js';
 import { staffMarksRouter } from '../marks/marks.routes.js';
 import { staffAnnouncementsRouter } from '../announcements/announcement.routes.js';
+import { staffHappeningsRouter } from '../happenings/happening.routes.js';
+import { getStaffAuthoritiesController } from './teacherOps.controller.js';
+import {
+  staffStudentAttendanceRouter,
+  staffTimetableRouter,
+} from './teacherOps.routes.js';
 import { ticketMessageBodySchema } from '../../utils/supportChat.js';
 
 const router = Router();
@@ -123,8 +129,12 @@ router.post(
   postStaffTicketMessageController
 );
 
-// Student Marks Entry & Scoped Announcements
+// Student Marks Entry, Scoped Announcements, First-Period Attendance, Teacher Timetable & Happenings
 router.use('/marks', staffMarksRouter);
 router.use('/announcements', staffAnnouncementsRouter);
+router.use('/student-attendance', staffStudentAttendanceRouter);
+router.use('/timetable', staffTimetableRouter);
+router.use('/happenings', staffHappeningsRouter);
+router.get('/authorities', getStaffAuthoritiesController);
 
 export default router;

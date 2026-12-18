@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
+import { employeeApi } from '../../../api/employeeApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 import { ModalShell } from '../../../components/ModalShell.jsx';
 import { ConfirmModal } from '../../../components/ConfirmModal.jsx';
@@ -11,10 +12,12 @@ const EMPTY_SLOT = {
   className: '10',
   section: 'A',
   dayOfWeek: 'MONDAY',
+  daysOfWeek: ['MONDAY'],
   periodNumber: 1,
   startTime: '09:00',
   endTime: '09:45',
   subject: '',
+  employeeId: '',
   teacherName: '',
   roomNumber: '',
 };
@@ -23,6 +26,7 @@ export function TimetableTab() {
   const [className, setClassName] = useState('');
   const [section, setSection] = useState('');
   const [slots, setSlots] = useState([]);
+  const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -56,6 +60,13 @@ export function TimetableTab() {
     loadSlots();
   }, [loadSlots]);
 
+  useEffect(() => {
+    employeeApi
+      .listEmployees({ page: 1, limit: 100, isActive: 'true' })
+      .then((res) => setEmployees(res.data?.employees || []))
+      .catch(() => {});
+  }, []);
+
   const openAdd = () => {
     setEditing(null);
     setForm({
@@ -73,10 +84,12 @@ export function TimetableTab() {
       className: slot.className,
       section: slot.section,
       dayOfWeek: slot.dayOfWeek,
+      daysOfWeek: [slot.dayOfWeek],
       periodNumber: slot.periodNumber,
       startTime: slot.startTime,
       endTime: slot.endTime,
       subject: slot.subject,
+      employeeId: slot.employeeId || '',
       teacherName: slot.teacherName || '',
       roomNumber: slot.roomNumber || '',
     });
@@ -84,15 +97,45 @@ export function TimetableTab() {
     setModalOpen(true);
   };
 
+  const toggleDayInForm = (day) => {
+    setForm((prev) => {
+      const exists = prev.daysOfWeek.includes(day);
+      const next = exists
+        ? prev.daysOfWeek.filter((d) => d !== day)
+        : [...prev.daysOfWeek, day];
+      return {
+        ...prev,
+        daysOfWeek: next,
+        dayOfWeek: next[0] || prev.dayOfWeek,
+      };
+    });
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setFormError('');
+    if (!editing && (!form.daysOfWeek || form.daysOfWeek.length === 0)) {
+      setFormError('Select at least one weekday.');
+      return;
+    }
     setSaving(true);
     try {
-      const payload = { ...form, periodNumber: Number(form.periodNumber) };
       if (editing) {
+        const { daysOfWeek: _ignored, ...rest } = form;
+        const payload = {
+          ...rest,
+          periodNumber: Number(form.periodNumber),
+          employeeId: form.employeeId || null,
+        };
         await adminApi.updateTimetableSlot(editing.id, payload);
       } else {
+        const payload = {
+          ...form,
+          dayOfWeek: form.daysOfWeek[0],
+          daysOfWeek: form.daysOfWeek,
+          periodNumber: Number(form.periodNumber),
+          employeeId: form.employeeId || null,
+        };
         await adminApi.createTimetableSlot(payload);
       }
       setModalOpen(false);
@@ -195,7 +238,17 @@ export function TimetableTab() {
                     </td>
                     <td className="px-4 py-3 font-semibold text-[#0A2240]">{s.subject}</td>
                     <td className="px-4 py-3 text-slate-600">
-                      {s.teacherName || '—'} {s.roomNumber ? `• Room ${s.roomNumber}` : ''}
+                      <span className="font-medium text-[#0A2240]">
+                        {s.employee
+                          ? `${s.employee.firstName} ${s.employee.lastName}`
+                          : s.teacherName || '—'}
+                      </span>
+                      {s.employee?.staffId && (
+                        <span className="font-tabular ml-1.5 rounded bg-[#FBF6EA] px-1.5 py-0.5 text-[10px] font-semibold text-[#8C6A22]">
+                          {s.employee.staffId}
+                        </span>
+                      )}
+                      {s.roomNumber ? ` • Room ${s.roomNumber}` : ''}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-1.5">
@@ -259,20 +312,59 @@ export function TimetableTab() {
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Day *</label>
-              <select
-                value={form.dayOfWeek}
-                onChange={(e) => setForm((p) => ({ ...p, dayOfWeek: e.target.value }))}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-              >
-                {DAYS.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {editing ? (
+              <div>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Day *</label>
+                <select
+                  value={form.dayOfWeek}
+                  onChange={(e) => setForm((p) => ({ ...p, dayOfWeek: e.target.value }))}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                >
+                  {DAYS.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div className="sm:col-span-2">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="text-xs font-medium text-slate-700">Apply to Days *</label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((p) => ({
+                        ...p,
+                        daysOfWeek: p.daysOfWeek.length === DAYS.length ? ['MONDAY'] : [...DAYS],
+                      }))
+                    }
+                    className="rounded-md border border-[#E6D5A9] bg-[#FBF6EA] px-2 py-0.5 text-[11px] font-semibold text-[#8C6A22]"
+                  >
+                    {form.daysOfWeek.length === DAYS.length ? 'Reset to Mon' : 'All Mon–Sat'}
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {DAYS.map((d) => {
+                    const active = form.daysOfWeek.includes(d);
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => toggleDayInForm(d)}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                          active
+                            ? 'border-[#0A2240] bg-[#0A2240] text-[#E8CA7A]'
+                            : 'border-slate-300 bg-white text-slate-600'
+                        }`}
+                      >
+                        {d.slice(0, 3)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-700">Period # *</label>
               <input
@@ -317,8 +409,35 @@ export function TimetableTab() {
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Assign Teacher (Links Faculty Timetable &amp; Period-1 Attendance)
+              </label>
+              <select
+                value={form.employeeId}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  const emp = employees.find((item) => item.id === nextId);
+                  setForm((p) => ({
+                    ...p,
+                    employeeId: nextId,
+                    teacherName: emp ? `${emp.firstName} ${emp.lastName}`.trim() : p.teacherName,
+                  }));
+                }}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="">-- Select Staff Account (Optional) --</option>
+                {employees.map((emp) => (
+                  <option key={emp.id} value={emp.id}>
+                    {emp.firstName} {emp.lastName} ({emp.staffId}) — {emp.employeeRole}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Teacher Name</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Teacher Display Name
+              </label>
               <input
                 type="text"
                 value={form.teacherName}

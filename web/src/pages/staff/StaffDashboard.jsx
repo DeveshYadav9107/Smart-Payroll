@@ -1,16 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowsClockwise, Calendar, Clock, Plus, SignIn, SignOut } from '@phosphor-icons/react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  ArrowsClockwise,
+  Calendar,
+  CalendarCheck,
+  CheckSquare,
+  ClipboardText,
+  Clock,
+  FileText,
+  Megaphone,
+  Newspaper,
+  Question,
+  User,
+  Wallet,
+} from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
 
-function formatTime(isoString) {
-  if (!isoString) return '—';
-  return new Date(isoString).toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+function formatMoney(v) {
+  return `₹${Number(v || 0).toLocaleString('en-IN', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  })}`;
 }
 
 function formatDate(dateVal) {
@@ -23,20 +37,93 @@ function formatDate(dateVal) {
   });
 }
 
+const MOBILE_TILES = [
+  {
+    to: '/staff/timetable',
+    label: 'My Timetable',
+    subtitle: 'Periods & absent notice',
+    icon: Clock,
+  },
+  {
+    to: '/staff/student-attendance',
+    label: 'Class Attendance',
+    subtitle: 'Period 1 marking',
+    icon: CheckSquare,
+  },
+  {
+    to: '/staff/marks',
+    label: 'Student Marks',
+    subtitle: 'Assigned exams & grades',
+    icon: ClipboardText,
+  },
+  {
+    to: '/staff/announcements',
+    label: 'Announcements',
+    subtitle: 'Post class updates',
+    icon: Megaphone,
+  },
+  {
+    to: '/staff/happenings',
+    label: 'Happenings',
+    subtitle: 'Campus feed & media',
+    icon: Newspaper,
+  },
+  {
+    to: '/staff/payslips',
+    label: 'Salary & Payslips',
+    subtitle: 'Monthly salary slips',
+    icon: Wallet,
+  },
+  {
+    to: '/staff/leaves',
+    label: 'Leave Management',
+    subtitle: 'Apply & track leaves',
+    icon: Calendar,
+  },
+  {
+    to: '/staff/documents',
+    label: 'My Documents',
+    subtitle: 'Certificates & files',
+    icon: FileText,
+  },
+  {
+    to: '/staff/support',
+    label: 'Help & Support',
+    subtitle: 'Raise HR/IT tickets',
+    icon: Question,
+  },
+  {
+    to: '/staff/profile',
+    label: 'My Profile',
+    subtitle: 'Details & photo',
+    icon: User,
+  },
+];
+
 export function StaffDashboard() {
   const { user } = useAuth();
   const [data, setData] = useState(null);
+  const [todayTimetable, setTodayTimetable] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [punching, setPunching] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const res = await staffApi.getDashboard();
-      setData(res.data || null);
+      const todayYmd = new Date().toISOString().slice(0, 10);
+      const [dashRes, ttRes] = await Promise.allSettled([
+        staffApi.getDashboard(),
+        staffApi.getTimetable({ date: todayYmd }),
+      ]);
+      if (dashRes.status === 'fulfilled') {
+        setData(dashRes.value?.data || null);
+      } else {
+        throw dashRes.reason;
+      }
+      if (ttRes.status === 'fulfilled') {
+        setTodayTimetable(ttRes.value?.data?.selectedDateSchedule || []);
+      }
     } catch (err) {
       setError(extractApiError(err, 'Failed to load staff dashboard.'));
     } finally {
@@ -48,65 +135,39 @@ export function StaffDashboard() {
     loadDashboard();
   }, [loadDashboard]);
 
-  const handlePunch = async (action) => {
-    setError('');
-    setNotice('');
-    setPunching(true);
-    try {
-      if (action === 'in') {
-        await staffApi.punchIn({});
-        setNotice('Punched in for today.');
-      } else {
-        await staffApi.punchOut({});
-        setNotice('Punched out for today.');
-      }
-      await loadDashboard();
-    } catch (err) {
-      setError(extractApiError(err, 'Unable to record attendance punch.'));
-    } finally {
-      setPunching(false);
-    }
-  };
-
-  const today = data?.todayAttendance || {};
-  const monthSummary = data?.monthSummary || {};
-  const latestPayslip = data?.latestPayslip;
   const holidays = data?.upcomingHolidays || [];
+  const firstPeriodToday = data?.firstPeriodClassesToday || [];
 
-  const cards = [
+  const stats = [
     {
-      label: 'Month Present Days',
-      value: (monthSummary.present || 0) + (monthSummary.halfDay ? monthSummary.halfDay * 0.5 : 0),
+      label: "Today's Classes",
+      value: data?.todayClassesCount ?? todayTimetable.length,
     },
     {
-      label: 'Leaves Taken / Pending',
-      value: `${monthSummary.onLeave || 0} / ${data?.pendingLeavesCount ?? 0}`,
+      label: 'Assigned Subjects',
+      value: data?.assignedSubjectsCount ?? 0,
     },
     {
-      label: 'Latest Net Salary',
-      value: latestPayslip
-        ? Number(latestPayslip.netSalary || 0).toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        : '—',
+      label: 'Pending Leaves',
+      value: data?.pendingLeavesCount ?? 0,
     },
     {
-      label: 'Open Support Tickets',
-      value: data?.openTicketsCount ?? 0,
+      label: 'Latest Net Pay',
+      value: data?.latestPayslip ? formatMoney(data.latestPayslip.netSalary) : '—',
     },
   ];
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-lg font-bold text-[#0A2240]">
-            Welcome, {user?.firstName || user?.name}
+            Welcome, {data?.staff?.firstName || user?.name}
           </h1>
-          <p className="text-xs text-[#64748B]">
-            Staff ID: <span className="font-tabular font-semibold text-[#0A2240]">{user?.staffId || 'N/A'}</span> • Role:{' '}
-            {user?.employeeRole || 'STAFF'}
+          <p className="font-tabular text-xs text-[#64748B]">
+            {data?.staff?.staffId || user?.staffId || user?.userId}
+            {data?.staff?.designation ? ` • ${data.staff.designation}` : ''}
+            {data?.staff?.departmentName ? ` • ${data.staff.departmentName}` : ''}
           </p>
         </div>
 
@@ -114,7 +175,7 @@ export function StaffDashboard() {
           type="button"
           onClick={loadDashboard}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]"
         >
           <ArrowsClockwise className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
@@ -126,112 +187,128 @@ export function StaffDashboard() {
           {error}
         </div>
       )}
-      {notice && (
-        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
-          {notice}
-        </div>
-      )}
 
-      {/* Today's Attendance Quick Punch Widget */}
-      <div className="prestige-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] text-[#8C6A22]">
-            <Clock className="h-5 w-5" weight="duotone" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-heading text-sm font-semibold text-[#0A2240]">Today&apos;s Attendance</h2>
-              <StatusBadge
-                label={
-                  today.punchedOut
-                    ? today.status || 'Completed'
-                    : today.punchedIn
-                      ? 'Punched In'
-                      : 'Not Punched In'
-                }
-                tone={today.punchedOut ? 'success' : today.punchedIn ? 'warning' : 'neutral'}
-              />
-            </div>
-            <p className="mt-1 text-xs text-[#64748B]">
-              In: <strong className="font-tabular text-[#0A2240]">{formatTime(today.punchInTime)}</strong> • Out:{' '}
-              <strong className="font-tabular text-[#0A2240]">{formatTime(today.punchOutTime)}</strong>
-              {today.workHours !== null && today.workHours !== undefined && (
-                <>
-                  {' '}
-                  • Hours: <strong className="font-tabular text-[#0A2240]">{today.workHours} hrs</strong>
-                </>
-              )}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex gap-2">
-          {!today.punchedIn && (
-            <button
-              type="button"
-              disabled={punching || loading}
-              onClick={() => handlePunch('in')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
-            >
-              <SignIn className="h-3.5 w-3.5" />
-              <span>{punching ? 'Recording...' : 'Punch In'}</span>
-            </button>
-          )}
-          {today.punchedIn && !today.punchedOut && (
-            <button
-              type="button"
-              disabled={punching || loading}
-              onClick={() => handlePunch('out')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C89B3C] px-4 py-2 text-xs font-semibold text-[#0A2240] transition-colors hover:bg-[#E8CA7A] disabled:opacity-60"
-            >
-              <SignOut className="h-3.5 w-3.5" />
-              <span>{punching ? 'Recording...' : 'Punch Out'}</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((card) => (
-          <div key={card.label} className="prestige-card rounded-xl border-l-4 border-l-[#C89B3C] p-4">
-            <p className="text-xs font-medium text-[#64748B]">{card.label}</p>
-            <p className="font-tabular mt-2 text-2xl font-bold text-[#0A2240]">
-              {loading && !data ? '—' : card.value}
+      {/* Teacher Summary Stats */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="prestige-card rounded-xl p-3.5">
+            <p className="text-[11px] font-medium text-[#64748B]">{s.label}</p>
+            <p className="font-tabular mt-1 text-lg font-bold text-[#0A2240]">
+              {loading && !data ? '—' : s.value}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Upcoming Holidays */}
-      <div className="prestige-card rounded-xl p-5">
-        <div className="mb-3 flex items-center gap-2 border-b border-[#F1F3F6] pb-3">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] text-[#8C6A22]">
-            <Calendar className="h-4 w-4" weight="duotone" />
+      {/* Period 1 Quick Alert if eligible today */}
+      {firstPeriodToday.length > 0 && (
+        <Link
+          to="/staff/student-attendance"
+          className="flex items-center justify-between gap-2 rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] px-4 py-2.5 text-xs font-semibold text-[#0A2240]"
+        >
+          <span className="flex items-center gap-2">
+            <CheckSquare className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
+            <span>
+              Period 1 Attendance Open:{' '}
+              {firstPeriodToday.map((c) => `${c.className}-${c.section}`).join(', ')}
+            </span>
           </span>
+          <ArrowRight className="h-3.5 w-3.5 text-[#8C6A22]" />
+        </Link>
+      )}
+
+      {/* Today's Classes Preview */}
+      <div className="prestige-card rounded-xl p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Clock className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
+            <h2 className="font-heading text-sm font-semibold text-[#0A2240]">
+              Today&apos;s Teaching Schedule
+            </h2>
+          </div>
+          <Link
+            to="/staff/timetable"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#8C6A22]"
+          >
+            <span>Manage</span>
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+
+        {loading && !data ? (
+          <p className="py-4 text-center text-xs text-[#64748B]">Loading periods...</p>
+        ) : todayTimetable.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[#E6E8EC] py-5 text-center text-xs text-[#64748B]">
+            No teaching periods scheduled today.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {todayTimetable.map((slot) => (
+              <div
+                key={slot.id}
+                className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${
+                  slot.isTeacherAbsent
+                    ? 'border-[#FECACA] bg-[#FEF2F2]/70'
+                    : 'border-[#E6E8EC] bg-[#FAF9F6]'
+                }`}
+              >
+                <div>
+                  <p className="font-semibold text-[#0A2240]">
+                    P{slot.periodNumber}: Class {slot.className}-{slot.section} ({slot.subject})
+                  </p>
+                  <p className="text-[11px] text-[#64748B]">
+                    {slot.roomNumber ? `Room ${slot.roomNumber}` : 'Classroom'}
+                    {slot.isTeacherAbsent ? ' • Marked Absent' : ''}
+                  </p>
+                </div>
+                <span className="font-tabular text-[11px] font-semibold text-[#8C6A22]">
+                  {slot.startTime}–{slot.endTime}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Quick Action Tile Grid */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {MOBILE_TILES.map(({ to, label, subtitle, icon: Icon }) => (
+          <Link
+            key={to}
+            to={to}
+            className="prestige-card flex flex-col justify-between rounded-xl p-3.5 transition-colors hover:border-[#C89B3C]"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] text-[#0A2240]">
+              <Icon className="h-4 w-4 text-[#0A2240]" weight="duotone" />
+            </span>
+            <div className="mt-2.5">
+              <p className="font-heading text-xs font-bold text-[#0A2240]">{label}</p>
+              <p className="mt-0.5 text-[10px] text-[#64748B]">{subtitle}</p>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {/* Upcoming Holidays */}
+      <div className="prestige-card rounded-xl p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <CalendarCheck className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
           <h2 className="font-heading text-sm font-semibold text-[#0A2240]">Upcoming Holidays</h2>
         </div>
         {holidays.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-[#E6E8EC] bg-[#FAF9F6] py-4 text-center text-xs text-[#64748B]">
-            No upcoming holidays scheduled.
-          </p>
+          <p className="text-xs text-[#64748B]">No upcoming holidays scheduled.</p>
         ) : (
-          <div className="divide-y divide-[#F1F3F6]">
+          <div className="space-y-2">
             {holidays.map((h) => (
               <div
                 key={h.id}
-                className="flex items-center justify-between py-2.5 text-xs"
+                className="flex items-center justify-between rounded-lg border border-[#F1F3F6] px-3 py-2 text-xs"
               >
                 <div>
-                  <p className="font-medium text-[#0A2240]">{h.title}</p>
-                  {h.description && <p className="text-[#64748B]">{h.description}</p>}
+                  <p className="font-semibold text-[#0A2240]">{h.title}</p>
+                  <p className="font-tabular text-[11px] text-[#64748B]">{formatDate(h.date)}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full border border-[#E6D5A9] bg-[#FBF6EA] px-2.5 py-0.5 text-[11px] font-medium text-[#0A2240]">
-                    {h.type}
-                  </span>
-                  <span className="font-tabular font-medium text-[#334155]">{formatDate(h.date)}</span>
-                </div>
+                <StatusBadge label={h.type || 'HOLIDAY'} tone="navy" />
               </div>
             ))}
           </div>

@@ -13,6 +13,7 @@ import {
   listStaffSafeStudents,
   listStaffSubjectExams,
   listTeacherSubjectAssignments,
+  updateStaffSubjectExam,
 } from './marks.service.js';
 
 // Admin Teacher Subject Assignment Controllers
@@ -82,6 +83,19 @@ export const createStaffSubjectController = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     statusCode: 201,
     message: 'Subject exam created.',
+    data: { subject },
+  });
+});
+
+export const updateStaffSubjectController = asyncHandler(async (req, res) => {
+  const subject = await updateStaffSubjectExam(
+    req.user.id,
+    req.validated.params.id,
+    req.body
+  );
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Subject exam updated.',
     data: { subject },
   });
 });

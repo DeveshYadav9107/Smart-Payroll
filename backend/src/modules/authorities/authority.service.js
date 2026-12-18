@@ -123,6 +123,14 @@ export async function deleteAuthorityAdmin(id) {
   return { id };
 }
 
+export async function listActiveAuthoritiesPublic() {
+  const rows = await prisma.schoolAuthority.findMany({
+    where: { isActive: true },
+    orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
+  });
+  return Promise.all(rows.map(serializeAuthority));
+}
+
 /**
  * STUDENT-scoped directory lookup:
  * Strictly uses req.user.id to resolve student's class & section and returns:
@@ -138,11 +146,8 @@ export async function getStudentAuthoritiesAndTeachers(studentId) {
     throw new AppError('Student profile not found.', 404);
   }
 
-  const [authorityRows, allActiveAssignments] = await Promise.all([
-    prisma.schoolAuthority.findMany({
-      where: { isActive: true },
-      orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
-    }),
+  const [authorities, allActiveAssignments] = await Promise.all([
+    listActiveAuthoritiesPublic(),
     prisma.teacherSubjectAssignment.findMany({
       where: {
         isActive: true,
@@ -173,8 +178,6 @@ export async function getStudentAuthoritiesAndTeachers(studentId) {
   const assignments = allActiveAssignments.filter((row) =>
     isSameClassSection(row, student)
   );
-
-  const authorities = await Promise.all(authorityRows.map(serializeAuthority));
 
   const teacherMap = new Map();
   for (const row of assignments) {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Camera } from '@phosphor-icons/react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Camera } from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -17,6 +18,7 @@ function toInputDate(v) {
 }
 
 export function StaffProfilePage() {
+  const navigate = useNavigate();
   const { refreshProfile } = useAuth();
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({
@@ -111,11 +113,22 @@ export function StaffProfilePage() {
 
   return (
     <section className="space-y-6">
-      <div>
-        <h1 className="font-heading text-lg font-bold text-[#0A2240]">Personal Information</h1>
-        <p className="text-xs text-[#64748B]">
-          Update your contact details and review your employment & salary structure
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Personal Information</h1>
+          <p className="text-xs text-[#64748B]">
+            Update your contact details and review your employment &amp; salary structure
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate('/staff')}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to Dashboard</span>
+        </button>
       </div>
 
       {/* Circular Photo Banner */}

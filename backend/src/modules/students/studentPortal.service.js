@@ -9,7 +9,15 @@ import {
   toUtcDateOnly,
 } from '../../utils/date.js';
 import { buildSingleFeeStatementPdfBuffer } from '../../utils/pdfStatement.js';
-import { getClassNameVariants } from '../../utils/classSection.js';
+import {
+  buildClassSectionPrismaOr,
+  getClassNameVariants,
+  isSameClassSection,
+} from '../../utils/classSection.js';
+import {
+  enrichSlotWithOverride,
+  getCurrentWeekDayDatesUtc,
+} from '../../utils/timetableHelper.js';
 import { createInitialTicketMessageRow } from '../../utils/supportChat.js';
 import { generateNextNumber } from '../../utils/numberSeries.js';
 import { getSchoolProfile } from '../admin/school.service.js';
@@ -138,9 +146,8 @@ export async function getStudentDashboard(studentId) {
     }),
     prisma.timetable.findMany({
       where: {
-        className: student.className,
-        section: student.section,
         dayOfWeek: todayDayName,
+        OR: buildClassSectionPrismaOr([student]),
       },
       orderBy: { periodNumber: 'asc' },
     }),
@@ -151,6 +158,23 @@ export async function getStudentDashboard(studentId) {
     listPublishedHappenings(),
     signOptionalObjectUrl(student.photoKey, 300),
   ]);
+
+  const matchedTodayTimetable = (todayTimetable || []).filter((slot) =>
+    isSameClassSection(slot, student)
+  );
+  const todayOverrides =
+    matchedTodayTimetable.length > 0
+      ? await prisma.timetableOverride.findMany({
+          where: {
+            timetableId: { in: matchedTodayTimetable.map((s) => s.id) },
+            date: todayUtc,
+          },
+        })
+      : [];
+  const todayOverrideMap = new Map(todayOverrides.map((ov) => [ov.timetableId, ov]));
+  const enrichedTodayTimetable = matchedTodayTimetable.map((slot) =>
+    enrichSlotWithOverride(slot, todayOverrideMap.get(slot.id))
+  );
 
   const attendance = computeAttendanceSummary(attendanceRecords);
 
@@ -189,7 +213,7 @@ export async function getStudentDashboard(studentId) {
     upcomingExams,
     upcomingExamsCount: upcomingExams.length,
     latestNotifications,
-    todayTimetable,
+    todayTimetable: enrichedTodayTimetable,
     recentHappenings: recentHappenings.slice(0, 3),
   };
 }
@@ -253,29 +277,54 @@ export async function getStudentTimetable(studentId) {
   });
   if (!student) throw new AppError('Student not found.', 404);
 
-  const slots = await prisma.timetable.findMany({
+  const candidateSlots = await prisma.timetable.findMany({
     where: {
-      className: student.className,
-      section: student.section,
+      OR: buildClassSectionPrismaOr([student]),
     },
     orderBy: [{ periodNumber: 'asc' }],
   });
+
+  const baseSlots = candidateSlots.filter((s) => isSameClassSection(s, student));
+  const weekDayDates = getCurrentWeekDayDatesUtc(getTodayUtcDate());
+  const weekDateValues = Object.values(weekDayDates);
+
+  const overrides =
+    baseSlots.length > 0
+      ? await prisma.timetableOverride.findMany({
+          where: {
+            timetableId: { in: baseSlots.map((s) => s.id) },
+            date: { in: weekDateValues },
+          },
+        })
+      : [];
+
+  const overrideMap = new Map(
+    overrides.map((ov) => [
+      `${ov.timetableId}::${ov.date.toISOString().slice(0, 10)}`,
+      ov,
+    ])
+  );
 
   const grouped = {};
   for (const day of DAYS_OF_WEEK) {
     grouped[day] = [];
   }
-  for (const slot of slots) {
+
+  const enrichedSlots = baseSlots.map((slot) => {
     const key = String(slot.dayOfWeek || '').toUpperCase();
+    const targetDate = weekDayDates[key];
+    const ovKey = targetDate ? `${slot.id}::${targetDate.toISOString().slice(0, 10)}` : '';
+    const enriched = enrichSlotWithOverride(slot, overrideMap.get(ovKey));
     if (!grouped[key]) grouped[key] = [];
-    grouped[key].push(slot);
-  }
+    grouped[key].push(enriched);
+    return enriched;
+  });
 
   return {
     className: student.className,
     section: student.section,
     grouped,
-    slots,
+    slots: enrichedSlots,
   };
 }
 
