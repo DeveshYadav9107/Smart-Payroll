@@ -1,4 +1,4 @@
-import { Printer } from 'lucide-react';
+import { Printer } from '@phosphor-icons/react';
 import { ModalShell } from './ModalShell.jsx';
 import { StatusBadge } from './StatusBadge.jsx';
 
@@ -74,7 +74,7 @@ export function PayslipModal({ isOpen, onClose, receipt, loading = false, error 
                   className="h-12 w-12 rounded object-contain"
                 />
                 <div>
-                  <h3 className="text-base font-bold text-[#0B2545]">
+                  <h3 className="font-heading text-base font-bold text-[#0A2240]">
                     {school?.schoolName || 'RMS World School'}
                   </h3>
                   <p className="text-[11px] text-[#64748B]">
@@ -86,7 +86,7 @@ export function PayslipModal({ isOpen, onClose, receipt, loading = false, error 
               </div>
               <div className="text-right">
                 <StatusBadge label={payroll.status} tone={statusTone(payroll.status)} />
-                <p className="mt-1 font-mono text-xs font-semibold text-slate-700">
+                <p className="font-tabular mt-1 text-xs font-semibold text-[#334155]">
                   {payroll.payslipNumber}
                 </p>
               </div>
@@ -148,19 +148,19 @@ export function PayslipModal({ isOpen, onClose, receipt, loading = false, error 
                 <div className="space-y-2 p-3 text-xs">
                   <div className="flex justify-between">
                     <span className="text-slate-600">Basic Salary</span>
-                    <span className="font-medium">{money(payroll.basicSalary)}</span>
+                    <span className="font-tabular font-medium">{money(payroll.basicSalary)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-600">HRA</span>
-                    <span className="font-medium">{money(payroll.hra)}</span>
+                    <span className="font-tabular font-medium">{money(payroll.hra)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-600">Allowances</span>
-                    <span className="font-medium">{money(payroll.allowances)}</span>
+                    <span className="font-tabular font-medium">{money(payroll.allowances)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-slate-100 pt-2 font-semibold text-slate-900">
+                  <div className="flex justify-between border-t border-slate-100 pt-2 font-semibold text-[#0A2240]">
                     <span>Gross Salary</span>
-                    <span>{money(payroll.grossSalary)}</span>
+                    <span className="font-tabular">{money(payroll.grossSalary)}</span>
                   </div>
                 </div>
               </div>
@@ -172,28 +172,28 @@ export function PayslipModal({ isOpen, onClose, receipt, loading = false, error 
                 <div className="space-y-2 p-3 text-xs">
                   <div className="flex justify-between">
                     <span className="text-slate-600">PF Deduction</span>
-                    <span className="font-medium">{money(payroll.pfDeduction)}</span>
+                    <span className="font-tabular font-medium">{money(payroll.pfDeduction)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-600">Tax Deduction</span>
-                    <span className="font-medium">{money(payroll.taxDeduction)}</span>
+                    <span className="font-tabular font-medium">{money(payroll.taxDeduction)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-600">Other / Unpaid Absence</span>
-                    <span className="font-medium">{money(payroll.otherDeductions)}</span>
+                    <span className="font-tabular font-medium">{money(payroll.otherDeductions)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-slate-100 pt-2 font-semibold text-slate-900">
+                  <div className="flex justify-between border-t border-slate-100 pt-2 font-semibold text-[#0A2240]">
                     <span>Total Deductions</span>
-                    <span>{money(totalDeductions)}</span>
+                    <span className="font-tabular">{money(totalDeductions)}</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Net Salary Bar */}
-            <div className="flex flex-wrap items-center justify-between rounded-lg border border-[#C5A059]/40 bg-[#FAF6EC] px-4 py-3 text-sm text-[#0B2545]">
+            <div className="flex flex-wrap items-center justify-between rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] px-4 py-3 text-sm text-[#0A2240]">
               <span className="font-semibold">Net Payable Salary</span>
-              <span className="text-lg font-bold">{money(payroll.netSalary)}</span>
+              <span className="font-tabular text-lg font-bold">{money(payroll.netSalary)}</span>
             </div>
           </div>
 
@@ -202,16 +202,16 @@ export function PayslipModal({ isOpen, onClose, receipt, loading = false, error 
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[#E5E9F2] px-4 py-2 text-xs font-medium text-[#334155] hover:bg-slate-50"
+              className="rounded-lg border border-[#E6E8EC] px-4 py-2 text-xs font-medium text-[#334155] transition-colors hover:bg-[#FAF9F6]"
             >
               Close
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-medium text-white hover:bg-[#123663]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#13345E]"
             >
-              <Printer className="h-3.5 w-3.5 text-[#E3C68A]" />
+              <Printer className="h-3.5 w-3.5 text-[#E8CA7A]" />
               <span>Print / Save PDF</span>
             </button>
           </div>

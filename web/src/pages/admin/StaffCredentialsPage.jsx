@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, KeyRound, Pencil, Power, Search } from 'lucide-react';
+import { CheckCircle, Key, MagnifyingGlass, PencilSimple, Power } from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { employeeApi } from '../../api/employeeApi.js';
 import { extractApiError } from '../../api/authApi.js';
@@ -149,46 +149,46 @@ export function StaffCredentialsPage() {
   return (
     <section className="space-y-5">
       <div>
-        <h1 className="text-lg font-bold text-[#0B2545]">Staff ID & Password</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="font-heading text-lg font-bold text-[#0A2240]">Staff ID &amp; Password</h1>
+        <p className="text-xs text-[#64748B]">
           Manage staff login IDs, account verification, active status, and password resets
         </p>
       </div>
 
       <form onSubmit={handleSearch} className="flex flex-wrap gap-2">
         <div className="relative flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#85662D]" />
+          <MagnifyingGlass className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8C6A22]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search staff ID, name, or email..."
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-xs focus:border-[#C5A059] focus:outline-none"
+            className="w-full rounded-lg border border-[#E6E8EC] bg-white py-2 pr-3 pl-9 text-xs focus:border-[#C89B3C] focus:outline-none"
           />
         </div>
         <button
           type="submit"
-          className="rounded-lg border border-[#E5E9F2] bg-white px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+          className="rounded-lg border border-[#E6E8EC] bg-white px-4 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
         >
           Search
         </button>
       </form>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {notice}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Staff ID</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Name</th>
@@ -213,14 +213,14 @@ export function StaffCredentialsPage() {
                 </tr>
               ) : (
                 staffList.map((staff) => (
-                  <tr key={staff.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono font-medium text-slate-900">
+                  <tr key={staff.id} className="hover:bg-[#FAF9F6]">
+                    <td className="font-tabular px-4 py-3 font-medium text-[#0A2240]">
                       {staff.staffId}
                     </td>
-                    <td className="px-4 py-3 font-medium text-slate-900">
+                    <td className="px-4 py-3 font-medium text-[#0A2240]">
                       {staff.firstName} {staff.lastName}
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{staff.email}</td>
+                    <td className="px-4 py-3 text-[#64748B]">{staff.email}</td>
                     <td className="px-4 py-3">
                       <StatusBadge
                         label={staff.isVerified ? 'Verified' : 'Pending'}
@@ -238,32 +238,32 @@ export function StaffCredentialsPage() {
                         <button
                           type="button"
                           onClick={() => openResetPasswordModal(staff)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#E5E9F2] px-2.5 py-1 text-[11px] font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6E8EC] px-2.5 py-1 text-[11px] font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                         >
-                          <KeyRound className="h-3 w-3" /> Reset Password
+                          <Key className="h-3.5 w-3.5" /> Reset Password
                         </button>
                         <button
                           type="button"
                           onClick={() => openEditIdModal(staff)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#E5E9F2] px-2.5 py-1 text-[11px] font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6E8EC] px-2.5 py-1 text-[11px] font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                         >
-                          <Pencil className="h-3 w-3" /> Edit Staff ID
+                          <PencilSimple className="h-3.5 w-3.5" /> Edit Staff ID
                         </button>
                         {!staff.isVerified && (
                           <button
                             type="button"
                             onClick={() => handleVerifyAccount(staff)}
-                            className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-medium text-[#047857] hover:bg-[#D1FAE5]"
                           >
-                            <CheckCircle2 className="h-3 w-3" /> Verify Account
+                            <CheckCircle className="h-3.5 w-3.5" weight="fill" /> Verify Account
                           </button>
                         )}
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(staff)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#E5E9F2] px-2.5 py-1 text-[11px] font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6E8EC] px-2.5 py-1 text-[11px] font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                         >
-                          <Power className="h-3 w-3" />{' '}
+                          <Power className="h-3.5 w-3.5" />{' '}
                           {staff.isActive ? 'Deactivate' : 'Activate'}
                         </button>
                       </div>

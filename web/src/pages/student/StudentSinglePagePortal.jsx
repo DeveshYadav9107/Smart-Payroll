@@ -1,38 +1,41 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import {
-  AlertCircle,
-  Award,
+  ArrowRight,
+  ArrowSquareOut,
+  ArrowsClockwise,
   Bell,
   BookOpen,
-  Building2,
+  Buildings,
   Bus,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  ClipboardCheck,
+  Calendar,
+  CaretLeft,
+  CaretRight,
+  ClipboardText,
   Clock,
-  Download,
-  ExternalLink,
-  FileSpreadsheet,
+  CreditCard,
+  CurrencyInr,
+  DownloadSimple,
+  Envelope,
   FileText,
   GraduationCap,
-  HelpCircle,
-  IndianRupee,
-  Mail,
+  Key,
   MapPin,
   Newspaper,
   Phone,
-  Pin,
   PlayCircle,
   Plus,
+  PushPin,
+  Question,
   Receipt,
-  RefreshCw,
-  Trash2,
+  Trash,
+  Trophy,
   UserCheck,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useSmoothScroll } from '../../context/SmoothScrollContext.jsx';
 import { DashboardBlock } from '../../components/DashboardBlock.jsx';
 import { ModalShell } from '../../components/ModalShell.jsx';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -151,6 +154,9 @@ function attendanceRowStyle(status) {
 
 export function StudentSinglePagePortal() {
   const { user } = useAuth();
+  const { scrollToSection } = useSmoothScroll();
+  const outletCtx = useOutletContext() || {};
+  const searchQuery = (outletCtx.searchQuery || '').trim().toLowerCase();
   const directoryScrollRef = useRef(null);
 
   const now = new Date();
@@ -349,7 +355,7 @@ export function StudentSinglePagePortal() {
   const activeSlide = spotlightSlides[spotlightIndex % spotlightSlides.length] || spotlightSlides[0];
 
   const scrollToBlock = (id) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSection(id, -84);
   };
 
   const openContactTicketModal = ({ subject = '', category = 'ACADEMIC' } = {}) => {
@@ -549,72 +555,86 @@ export function StudentSinglePagePortal() {
 
   const quickLinks = [
     {
-      label: 'Pay Fee',
+      label: 'Pay Online',
+      icon: CreditCard,
       badge: feesData.summary?.totalPending > 0 ? formatInr(feesData.summary.totalPending) : null,
-      tone: 'navy',
       onClick: () => (firstUnpaidFee ? setPayFeeTarget(firstUnpaidFee) : scrollToBlock('sec-finance')),
     },
     {
       label: downloadingPdf === 'live' ? 'Generating PDF...' : 'Fee Statement PDF',
+      icon: DownloadSimple,
       badge: null,
-      tone: 'gold',
       onClick: handleDownloadLivePdf,
     },
     {
-      label: 'Datesheet',
+      label: 'Exam Datesheet',
+      icon: Calendar,
       badge: String(upcomingSchedules.length),
-      tone: 'navy',
       onClick: () => {
         setExamsMode('datesheet');
         scrollToBlock('sec-exams');
       },
     },
     {
-      label: 'View Marks',
+      label: 'View Subject Marks',
+      icon: ClipboardText,
       badge: String(marksList.length),
-      tone: 'gold',
       onClick: () => scrollToBlock('sec-academics'),
     },
     {
       label: 'Transport Opt-In',
+      icon: Bus,
       badge: transportData.allocation?.status === 'ACTIVE' ? 'ACTIVE' : null,
-      tone: 'navy',
       onClick: () => setTransportModalOpen(true),
     },
     {
       label: 'Scholarships',
+      icon: Trophy,
       badge:
         Number(scholarshipData.totalScholarshipSaved || 0) > 0
           ? `-${formatInr(scholarshipData.totalScholarshipSaved)}`
           : String((scholarshipData.schemes || []).length),
-      tone: 'gold',
       onClick: () => scrollToBlock('sec-facilities'),
     },
     {
       label: 'Apply Leave',
+      icon: FileText,
       badge: null,
-      tone: 'navy',
       onClick: () => {
         setLeaveError('');
         setLeaveModalOpen(true);
       },
     },
     {
-      label: 'Raise Ticket',
+      label: 'Helpdesk Query',
+      icon: Question,
       badge: String(tickets.length),
-      tone: 'gold',
       onClick: () => openContactTicketModal({ category: 'GENERAL' }),
     },
     {
       label: 'Change Password',
+      icon: Key,
       badge: null,
-      tone: 'navy',
       onClick: () =>
         window.dispatchEvent(
           new CustomEvent('rms-student-modal', { detail: { modal: 'change-password' } })
         ),
     },
   ];
+
+  const visibleQuickLinks = searchQuery
+    ? quickLinks.filter((q) => q.label.toLowerCase().includes(searchQuery))
+    : quickLinks;
+
+  const visibleNotifications = searchQuery
+    ? notifications.filter(
+        (n) =>
+          (n.title || '').toLowerCase().includes(searchQuery) ||
+          (n.message || '').toLowerCase().includes(searchQuery) ||
+          (n.category || '').toLowerCase().includes(searchQuery) ||
+          (n.targetSubject || '').toLowerCase().includes(searchQuery)
+      )
+    : notifications;
 
   const selectedModalRoute =
     (transportData.routes || []).find((r) => r.id === optInForm.routeId) ||
@@ -629,15 +649,17 @@ export function StudentSinglePagePortal() {
       <section id="sec-top" className="scroll-mt-20 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-[#0B2545]">
+            <h1 className="font-heading text-xl font-bold tracking-tight text-[#0A2240]">
               Welcome back, {user?.firstName || user?.name}
             </h1>
-            <p className="text-xs text-slate-500">
-              Roll #: <span className="font-mono font-semibold text-[#0B2545]">{user?.rollNumber}</span> • Class{' '}
-              <span className="font-semibold text-[#0B2545]">
+            <p className="text-xs text-[#64748B]">
+              Roll #:{' '}
+              <span className="font-tabular font-semibold text-[#0A2240]">{user?.rollNumber}</span>{' '}
+              • Class{' '}
+              <span className="font-semibold text-[#0A2240]">
                 {user?.className} — Section {user?.section}
               </span>{' '}
-              ({user?.academicYear})
+              {user?.academicYear ? `(${user.academicYear})` : ''}
             </p>
           </div>
 
@@ -648,15 +670,17 @@ export function StudentSinglePagePortal() {
               loadAttendance();
             }}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#C5A059] bg-white px-4 py-1.5 text-xs font-semibold text-[#0B2545] shadow-2xs transition hover:bg-[#FAF6EC]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E8EC] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0A2240] shadow-2xs transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#85662D] ${loading ? 'animate-spin' : ''}`} />
-            Refresh Portal
+            <ArrowsClockwise
+              className={`h-3.5 w-3.5 text-[#8C6A22] ${loading ? 'animate-spin' : ''}`}
+            />
+            <span>Refresh Portal</span>
           </button>
         </div>
 
         {notice && (
-          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">
+          <div className="flex items-center justify-between rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2.5 text-xs text-[#047857]">
             <span>{notice}</span>
             <button
               type="button"
@@ -669,7 +693,7 @@ export function StudentSinglePagePortal() {
         )}
 
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
+          <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-xs text-[#B91C1C]">
             {error}
           </div>
         )}
@@ -678,48 +702,51 @@ export function StudentSinglePagePortal() {
           <button
             type="button"
             onClick={() => (firstUnpaidFee ? setPayFeeTarget(firstUnpaidFee) : scrollToBlock('sec-finance'))}
-            className="flex w-full items-center justify-between rounded-xl border border-red-400 bg-red-50 px-4 py-2.5 text-left text-xs font-semibold text-red-700 transition hover:bg-red-100/70"
+            className="flex w-full items-center justify-between rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] px-4 py-2.5 text-left text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]"
           >
             <span className="flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
-              Last Date to Clear Next Term Fee: {formatDate(dashboard.nearestFeeDueDate)}. Pending:{' '}
-              {formatInr(feesData.summary.totalPending)}
+              <Calendar className="h-4 w-4 shrink-0 text-[#8C6A22]" weight="duotone" />
+              <span>
+                Next Fee Due Date:{' '}
+                <span className="font-tabular">{formatDate(dashboard.nearestFeeDueDate)}</span> •
+                Pending Balance:{' '}
+                <span className="font-tabular text-[#B91C1C]">
+                  {formatInr(feesData.summary.totalPending)}
+                </span>
+              </span>
             </span>
-            <span className="underline">Pay Online →</span>
+            <span className="inline-flex items-center gap-1 text-[#8C6A22] underline">
+              <span>Pay Online</span>
+              <ArrowRight className="h-3.5 w-3.5" weight="bold" />
+            </span>
           </button>
         )}
 
         {/* Quick Links Pill Bar */}
-        <div className="rounded-2xl border border-[#C5A059]/40 bg-white p-4 shadow-xs">
-          <div className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-[#85662D]">
+        <div className="prestige-card rounded-xl p-4">
+          <div className="mb-2.5 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
             Quick Links
           </div>
           <div className="flex flex-wrap gap-2">
-            {quickLinks.map((pill) => (
-              <button
-                key={pill.label}
-                type="button"
-                onClick={pill.onClick}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-2xs transition hover:brightness-105 ${
-                  pill.tone === 'navy'
-                    ? 'bg-[#0B2545] text-white hover:bg-[#123663]'
-                    : 'bg-gradient-to-r from-[#C5A059] to-[#DEBF81] text-[#0B2545]'
-                }`}
-              >
-                <span>{pill.label}</span>
-                {pill.badge !== null && pill.badge !== undefined && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                      pill.tone === 'navy'
-                        ? 'bg-[#C5A059] text-[#0B2545]'
-                        : 'bg-[#0B2545] text-[#E3C68A]'
-                    }`}
-                  >
-                    {pill.badge}
-                  </span>
-                )}
-              </button>
-            ))}
+            {(visibleQuickLinks.length > 0 ? visibleQuickLinks : quickLinks).map((pill) => {
+              const PillIcon = pill.icon;
+              return (
+                <button
+                  key={pill.label}
+                  type="button"
+                  onClick={pill.onClick}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#0A2240] hover:bg-[#FAF9F6]"
+                >
+                  {PillIcon && <PillIcon className="h-3.5 w-3.5 text-[#8C6A22]" />}
+                  <span>{pill.label}</span>
+                  {pill.badge !== null && pill.badge !== undefined && (
+                    <span className="font-tabular rounded-md border border-[#E6D5A9] bg-[#FBF6EA] px-1.5 py-0.5 text-[10px] font-semibold text-[#8C6A22]">
+                      {pill.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -727,7 +754,7 @@ export function StudentSinglePagePortal() {
       {/* SECTION 2: Featured Spotlight, Happenings & Announcements */}
       <section id="sec-feed" className="scroll-mt-20 grid grid-cols-12 gap-5">
         {/* Col 1: Featured Campus & Achievements Spotlight */}
-        <div className="col-span-5 mt-4 flex h-[390px] flex-col overflow-hidden rounded-2xl border border-[#C5A059]/45 bg-[#081B33] text-white shadow-sm">
+        <div className="col-span-5 flex h-[380px] flex-col overflow-hidden rounded-xl border border-[#E6E8EC] bg-[#081A33] text-white shadow-[0_1px_2px_rgba(10,34,64,0.04)]">
           <div className="relative flex-1 overflow-hidden">
             {activeSlide?.mediaType === 'VIDEO' && activeSlide?.mediaUrl ? (
               <video
@@ -768,28 +795,28 @@ export function StudentSinglePagePortal() {
                       (prev) => (prev - 1 + spotlightSlides.length) % spotlightSlides.length
                     )
                   }
-                  className="absolute top-1/2 left-2.5 -translate-y-1/2 rounded-full bg-[#081B33]/75 p-1.5 text-white hover:bg-[#0B2545]"
+                  className="absolute top-1/2 left-2.5 -translate-y-1/2 rounded-full bg-[#081A33]/75 p-1.5 text-white hover:bg-[#0A2240]"
                   aria-label="Previous Slide"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <CaretLeft className="h-4 w-4" weight="bold" />
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     setSpotlightIndex((prev) => (prev + 1) % spotlightSlides.length)
                   }
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full bg-[#081B33]/75 p-1.5 text-white hover:bg-[#0B2545]"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full bg-[#081A33]/75 p-1.5 text-white hover:bg-[#0A2240]"
                   aria-label="Next Slide"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <CaretRight className="h-4 w-4" weight="bold" />
                 </button>
               </>
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-white/10 bg-[#0B2545] px-4 py-2 text-[11px] text-[#E3C68A]">
+          <div className="flex items-center justify-between border-t border-white/10 bg-[#0A2240] px-4 py-2 text-[11px] text-[#E8CA7A]">
             <span>Campus &amp; Achievements Spotlight</span>
-            <span>
+            <span className="font-tabular">
               {spotlightIndex + 1} / {spotlightSlides.length}
             </span>
           </div>
@@ -801,10 +828,10 @@ export function StudentSinglePagePortal() {
             title="Happenings"
             icon={Newspaper}
             badge={happenings.length}
-            heightClass="h-[390px]"
+            heightClass="h-[380px]"
           >
             {happenings.length === 0 ? (
-              <p className="py-10 text-center text-xs text-slate-400">
+              <p className="py-10 text-center text-xs text-[#64748B]">
                 No school happenings published yet.
               </p>
             ) : (
@@ -814,18 +841,18 @@ export function StudentSinglePagePortal() {
                     key={item.id}
                     type="button"
                     onClick={() => setPreviewHappening(item)}
-                    className="w-full rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-[#FAF6EC]/40 p-3 text-left transition hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                    className="w-full rounded-xl border border-[#E6E8EC] border-l-4 border-l-[#C89B3C] bg-[#FAF9F6] p-3 text-left transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <StatusBadge label={item.category} tone="gold" />
-                      <span className="text-[10px] text-slate-500">
+                      <span className="font-tabular text-[10px] text-[#64748B]">
                         {formatDate(item.eventDate)}
                       </span>
                     </div>
-                    <p className="mt-1.5 line-clamp-1 text-xs font-bold text-[#0B2545]">
+                    <p className="font-heading mt-1.5 line-clamp-1 text-xs font-bold text-[#0A2240]">
                       {item.title}
                     </p>
-                    <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-600">
+                    <p className="mt-0.5 line-clamp-2 text-[11px] text-[#334155]">
                       {item.description}
                     </p>
                   </button>
@@ -840,32 +867,32 @@ export function StudentSinglePagePortal() {
           <DashboardBlock
             title="Announcements"
             icon={Bell}
-            badge={notifications.length}
-            heightClass="h-[390px]"
+            badge={visibleNotifications.length}
+            heightClass="h-[380px]"
           >
-            {notifications.length === 0 ? (
-              <p className="py-10 text-center text-xs text-slate-400">
+            {visibleNotifications.length === 0 ? (
+              <p className="py-10 text-center text-xs text-[#64748B]">
                 No announcements right now.
               </p>
             ) : (
               <div className="space-y-2.5">
-                {notifications.map((n) => (
+                {visibleNotifications.map((n) => (
                   <div
                     key={n.id}
-                    className="rounded-xl border border-[#E5E9F2] bg-white p-3 shadow-2xs"
+                    className="rounded-xl border border-[#E6E8EC] bg-white p-3 shadow-2xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1">
-                      <StatusBadge label={n.category || 'GENERAL'} tone="navy" />
-                      {n.isPinned && <Pin className="h-3.5 w-3.5 text-[#85662D]" />}
+                      <StatusBadge label={n.category || 'GENERAL'} tone="info" />
+                      {n.isPinned && <PushPin className="h-3.5 w-3.5 text-[#8C6A22]" weight="fill" />}
                     </div>
-                    <p className="mt-1.5 text-xs font-bold text-[#0B2545]">{n.title}</p>
-                    <p className="mt-1 line-clamp-3 text-[11px] text-slate-600">{n.message}</p>
-                    <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                    <p className="font-heading mt-1.5 text-xs font-bold text-[#0A2240]">{n.title}</p>
+                    <p className="mt-1 line-clamp-3 text-[11px] text-[#334155]">{n.message}</p>
+                    <div className="mt-2 flex items-center justify-between text-[10px] text-[#64748B]">
                       <span className="truncate">
                         {n.postedByName || 'Administration'}
                         {n.targetSubject ? ` (${n.targetSubject})` : ''}
                       </span>
-                      <span>{formatDate(n.createdAt)}</span>
+                      <span className="font-tabular">{formatDate(n.createdAt)}</span>
                     </div>
                   </div>
                 ))}
@@ -881,15 +908,15 @@ export function StudentSinglePagePortal() {
         <div className="col-span-4">
           <DashboardBlock
             title="My Subjects & Marks"
-            icon={ClipboardCheck}
+            icon={ClipboardText}
             badge={filteredMarks.length}
-            heightClass="h-[380px]"
+            heightClass="h-[360px]"
             headerRight={
               examNames.length > 0 ? (
                 <select
                   value={marksExamFilter}
                   onChange={(e) => setMarksExamFilter(e.target.value)}
-                  className="rounded-full border border-[#C5A059] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0B2545] shadow-2xs focus:outline-none"
+                  className="rounded-lg border border-[#E6E8EC] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0A2240] focus:border-[#C89B3C] focus:outline-none"
                 >
                   <option value="">All Exams</option>
                   {examNames.map((name) => (
@@ -935,7 +962,7 @@ export function StudentSinglePagePortal() {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      <span className="font-mono font-semibold text-[#0B2545]">
+                      <span className="font-tabular font-semibold text-[#0A2240]">
                         {m.marksObtained}/{m.maxMarks}
                       </span>
                       <StatusBadge label={m.grade} tone="gold" />
@@ -951,34 +978,34 @@ export function StudentSinglePagePortal() {
         <div className="col-span-2">
           <DashboardBlock
             title="Fee"
-            icon={IndianRupee}
-            heightClass="h-[380px]"
+            icon={CurrencyInr}
+            heightClass="h-[360px]"
             footer={
               <button
                 type="button"
                 onClick={() => scrollToBlock('sec-finance')}
-                className="w-full rounded-full bg-[#0B2545] py-1.5 text-center text-[11px] font-bold text-[#E3C68A] hover:bg-[#123663]"
+                className="w-full rounded-lg bg-[#0A2240] py-1.5 text-center text-[11px] font-semibold text-[#E8CA7A] transition-colors hover:bg-[#13345E]"
               >
                 Transactions &amp; Fees
               </button>
             }
           >
             <div className="flex h-full flex-col items-center justify-center text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                 Balance Payable
               </p>
               <p
-                className={`mt-1 text-2xl font-black ${
+                className={`font-tabular mt-1 text-2xl font-bold ${
                   Number(feesData.summary?.totalPending || 0) > 0
-                    ? 'text-[#0B2545]'
-                    : 'text-emerald-700'
+                    ? 'text-[#0A2240]'
+                    : 'text-[#047857]'
                 }`}
               >
-                {formatInr(feesData.summary?.totalPending || 0)}/-
+                {formatInr(feesData.summary?.totalPending || 0)}
               </p>
 
               {Number(feesData.summary?.totalScholarshipDiscount || 0) > 0 && (
-                <span className="mt-2 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                <span className="font-tabular mt-2 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 text-[10px] font-semibold text-[#047857]">
                   -{formatInr(feesData.summary.totalScholarshipDiscount)} Scholarship
                 </span>
               )}
@@ -988,7 +1015,7 @@ export function StudentSinglePagePortal() {
                 onClick={() =>
                   firstUnpaidFee ? setPayFeeTarget(firstUnpaidFee) : scrollToBlock('sec-finance')
                 }
-                className="mt-5 w-full rounded-xl border-2 border-[#C5A059] bg-[#FAF6EC] py-2 text-xs font-bold text-[#0B2545] transition hover:bg-[#F2E6CA]"
+                className="mt-5 w-full rounded-lg border border-[#C89B3C] bg-[#FBF6EA] py-2 text-xs font-bold text-[#0A2240] transition-colors hover:bg-[#F3E5C2]"
               >
                 Pay Online
               </button>
@@ -997,9 +1024,9 @@ export function StudentSinglePagePortal() {
                 type="button"
                 onClick={handleDownloadLivePdf}
                 disabled={downloadingPdf === 'live'}
-                className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#85662D] hover:underline"
+                className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C6A22] hover:underline"
               >
-                <Download className="h-3 w-3" />
+                <DownloadSimple className="h-3.5 w-3.5" />
                 {downloadingPdf === 'live' ? 'Downloading...' : 'Download Statement PDF'}
               </button>
             </div>
@@ -1010,14 +1037,14 @@ export function StudentSinglePagePortal() {
         <div className="col-span-3">
           <DashboardBlock
             title="Attendance"
-            icon={CalendarDays}
+            icon={Calendar}
             badge={`${Math.round(Number(attSummary.percentage ?? 0))}%`}
-            heightClass="h-[380px]"
+            heightClass="h-[360px]"
             headerRight={
               <select
                 value={attMonth}
                 onChange={(e) => setAttMonth(e.target.value)}
-                className="rounded-full border border-[#C5A059] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0B2545] shadow-2xs focus:outline-none"
+                className="rounded-lg border border-[#E6E8EC] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0A2240] focus:border-[#C89B3C] focus:outline-none"
               >
                 <option value="">All Months</option>
                 {MONTHS.map((m, idx) => (
@@ -1075,7 +1102,7 @@ export function StudentSinglePagePortal() {
           <DashboardBlock
             title="Exams & Results"
             icon={BookOpen}
-            heightClass="h-[380px]"
+            heightClass="h-[360px]"
             headerRight={
               <div className="flex rounded-full border border-[#C5A059] bg-white p-0.5 text-[10px] font-bold shadow-2xs">
                 <button
@@ -1193,17 +1220,17 @@ export function StudentSinglePagePortal() {
         <div id="sec-finance" className="col-span-4 scroll-mt-20">
           <DashboardBlock
             title="Fee Records & Statements"
-            icon={FileSpreadsheet}
+            icon={FileText}
             heightClass="h-[380px]"
             headerRight={
-              <div className="flex rounded-full border border-[#C5A059] bg-white p-0.5 text-[10px] font-bold shadow-2xs">
+              <div className="flex rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-0.5 text-[10px] font-semibold">
                 {['records', 'payments', 'statements'].map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setFinanceTab(t)}
-                    className={`rounded-full px-2 py-0.5 capitalize transition ${
-                      financeTab === t ? 'bg-[#0B2545] text-[#E3C68A]' : 'text-[#0B2545]'
+                    className={`rounded-md px-2 py-0.5 capitalize transition-colors ${
+                      financeTab === t ? 'bg-[#0A2240] text-[#E8CA7A]' : 'text-[#0A2240]'
                     }`}
                   >
                     {t}
@@ -1213,16 +1240,16 @@ export function StudentSinglePagePortal() {
             }
             footer={
               <>
-                <span className="text-[11px] font-semibold text-slate-600">
+                <span className="font-tabular text-[11px] font-semibold text-[#334155]">
                   Paid: {formatInr(feesData.summary?.totalPaid || 0)}
                 </span>
                 <button
                   type="button"
                   onClick={handleDownloadLivePdf}
                   disabled={downloadingPdf === 'live'}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#0B2545] px-3 py-1 text-[10px] font-bold text-[#E3C68A] hover:bg-[#123663]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#0A2240] px-3 py-1 text-[10px] font-bold text-[#E8CA7A] transition-colors hover:bg-[#13345E]"
                 >
-                  <Download className="h-3 w-3" />
+                  <DownloadSimple className="h-3 w-3" />
                   Live PDF
                 </button>
               </>
@@ -1307,7 +1334,7 @@ export function StudentSinglePagePortal() {
                         onClick={() => handleOpenReceipt(p.id)}
                         className="inline-flex items-center gap-1 rounded-lg border border-[#C5A059] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0B2545]"
                       >
-                        <Receipt className="h-3 w-3 text-[#85662D]" />
+                        <Receipt className="h-3 w-3 text-[#8C6A22]" />
                         Receipt
                       </button>
                     </div>
@@ -1338,7 +1365,7 @@ export function StudentSinglePagePortal() {
                       disabled={downloadingPdf === stmt.id}
                       className="inline-flex items-center gap-1 rounded-lg border border-[#C5A059] bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0B2545]"
                     >
-                      <Download className="h-3 w-3" />
+                      <DownloadSimple className="h-3 w-3" />
                       PDF
                     </button>
                   </div>
@@ -1444,7 +1471,7 @@ export function StudentSinglePagePortal() {
         <div className="col-span-4">
           <DashboardBlock
             title="Scholarships"
-            icon={Award}
+            icon={Trophy}
             badge={(scholarshipData.myScholarships || []).length}
             heightClass="h-[380px]"
             footer={
@@ -1641,7 +1668,7 @@ export function StudentSinglePagePortal() {
                             className="text-rose-600 hover:text-rose-800"
                             title="Cancel Pending Leave"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
@@ -1663,7 +1690,7 @@ export function StudentSinglePagePortal() {
         <div className="col-span-4">
           <DashboardBlock
             title="Help & Support"
-            icon={HelpCircle}
+            icon={Question}
             badge={tickets.length}
             heightClass="h-[360px]"
             footer={
@@ -1725,14 +1752,14 @@ export function StudentSinglePagePortal() {
       <section id="sec-directory" className="scroll-mt-20 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0B2545] text-[#E3C68A]">
-              <UserCheck className="h-4 w-4" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0A2240] text-[#E8CA7A]">
+              <UserCheck className="h-4 w-4" weight="duotone" />
             </span>
             <div>
-              <h2 className="text-base font-extrabold text-[#0B2545]">
+              <h2 className="font-heading text-base font-bold text-[#0A2240]">
                 Know Your Authorities &amp; My Teachers
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#64748B]">
                 School heads and faculty currently assigned to Class {user?.className} — Section{' '}
                 {user?.section}
               </p>
@@ -1740,7 +1767,7 @@ export function StudentSinglePagePortal() {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex rounded-full border border-[#C5A059]/60 bg-white p-1 text-xs font-semibold shadow-2xs">
+            <div className="flex rounded-xl border border-[#E6E8EC] bg-white p-1 text-xs font-semibold shadow-2xs">
               {[
                 { key: 'ALL', label: 'All' },
                 { key: 'AUTHORITIES', label: 'School Authorities' },
@@ -1750,10 +1777,10 @@ export function StudentSinglePagePortal() {
                   key={tab.key}
                   type="button"
                   onClick={() => setDirectoryFilter(tab.key)}
-                  className={`rounded-full px-3 py-1 transition ${
+                  className={`rounded-lg px-3 py-1 transition-colors ${
                     directoryFilter === tab.key
-                      ? 'bg-[#0B2545] text-[#E3C68A]'
-                      : 'text-[#0B2545] hover:bg-[#FAF6EC]'
+                      ? 'bg-[#0A2240] text-[#E8CA7A]'
+                      : 'text-[#0A2240] hover:bg-[#FBF6EA]'
                   }`}
                 >
                   {tab.label}
@@ -1766,80 +1793,81 @@ export function StudentSinglePagePortal() {
               onClick={() =>
                 directoryScrollRef.current?.scrollBy({ left: -300, behavior: 'smooth' })
               }
-              className="rounded-full border border-[#C5A059] bg-white p-2 text-[#0B2545] shadow-2xs hover:bg-[#FAF6EC]"
+              className="rounded-lg border border-[#E6E8EC] bg-white p-2 text-[#0A2240] shadow-2xs transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
               aria-label="Scroll Left"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <CaretLeft className="h-4 w-4" weight="bold" />
             </button>
             <button
               type="button"
               onClick={() =>
                 directoryScrollRef.current?.scrollBy({ left: 300, behavior: 'smooth' })
               }
-              className="rounded-full border border-[#C5A059] bg-white p-2 text-[#0B2545] shadow-2xs hover:bg-[#FAF6EC]"
+              className="rounded-lg border border-[#E6E8EC] bg-white p-2 text-[#0A2240] shadow-2xs transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
               aria-label="Scroll Right"
             >
-              <ChevronRight className="h-4 w-4" />
+              <CaretRight className="h-4 w-4" weight="bold" />
             </button>
           </div>
         </div>
 
         {directoryCards.length === 0 ? (
-          <div className="rounded-2xl border border-[#E5E9F2] bg-white p-8 text-center text-xs text-slate-500">
+          <div className="prestige-card rounded-xl p-8 text-center text-xs text-[#64748B]">
             No contacts found for this view yet. Once Administration adds School Authorities or
             assigns teachers to Class {user?.className}-{user?.section}, they will appear here.
           </div>
         ) : (
           <div
             ref={directoryScrollRef}
+            data-lenis-prevent
             className="custom-scrollbar flex gap-5 overflow-x-auto pb-3 scroll-smooth"
           >
             {directoryCards.map((card) => (
               <div
                 key={card.key}
-                className="flex w-[270px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[#C5A059]/50 bg-white shadow-sm transition hover:shadow-md"
+                className="prestige-card flex w-[270px] shrink-0 flex-col overflow-hidden rounded-xl transition-shadow hover:shadow-md"
               >
                 {/* Circular Photo */}
                 {card.photoUrl ? (
                   <img
                     src={card.photoUrl}
                     alt={card.name}
-                    className="mx-auto mt-5 mb-4 h-24 w-24 rounded-full border-2 border-[#C5A059] object-cover shadow-sm"
+                    className="mx-auto mt-5 mb-4 h-24 w-24 rounded-full border-2 border-[#C89B3C] object-cover shadow-sm"
                   />
                 ) : (
-                  <div className="mx-auto mt-5 mb-4 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#C5A059] bg-[#0B2545] text-xl font-bold text-[#E3C68A] shadow-sm">
+                  <div className="mx-auto mt-5 mb-4 flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#C89B3C] bg-[#0A2240] text-xl font-bold text-[#E8CA7A] shadow-sm">
                     {initialsOf(card.name)}
                   </div>
                 )}
 
                 {/* Role Banner Strip */}
-                <div className="border-y border-[#C5A059]/30 bg-[#FAF6EC] px-3 py-2 text-center text-xs font-bold uppercase tracking-wider text-[#0B2545]">
+                <div className="border-y border-[#E6D5A9] bg-[#FBF6EA] px-3 py-2 text-center text-xs font-bold uppercase tracking-wider text-[#0A2240]">
                   {card.roleBanner}
                 </div>
 
                 {/* Details */}
                 <div className="flex-1 space-y-1.5 p-4 text-xs">
-                  <p className="text-sm font-bold text-[#0B2545]">{card.name}</p>
-                  <p className="font-medium text-slate-700">{card.designation}</p>
+                  <p className="font-heading text-sm font-bold text-[#0A2240]">{card.name}</p>
+                  <p className="font-medium text-[#334155]">{card.designation}</p>
                   {card.detailLine && (
-                    <p className="text-[11px] text-slate-500">{card.detailLine}</p>
+                    <p className="text-[11px] text-[#64748B]">{card.detailLine}</p>
                   )}
 
                   {card.email && (
-                    <p className="flex items-center gap-1.5 pt-1 text-[11px] text-slate-600">
-                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+                    <p className="flex items-center gap-1.5 pt-1 text-[11px] text-[#334155]">
+                      <Envelope className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" weight="duotone" />
                       <span className="truncate">{card.email}</span>
                     </p>
                   )}
                   {card.phone && (
-                    <p className="flex items-center gap-1.5 text-[11px] text-slate-600">
-                      <Phone className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
-                      <span>{card.phone}</span>
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#334155]">
+                      <Phone className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" weight="duotone" />
+                      <span className="font-tabular">{card.phone}</span>
                     </p>
                   )}
                   {card.officeHours && (
-                    <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                      <Building2 className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+                    <p className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
+                      <Buildings className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" weight="duotone" />
                       <span className="truncate">{card.officeHours}</span>
                     </p>
                   )}
@@ -1855,7 +1883,7 @@ export function StudentSinglePagePortal() {
                         category: card.group === 'TEACHERS' ? 'ACADEMIC' : 'ADMINISTRATION',
                       })
                     }
-                    className="w-full rounded-full bg-[#0B2545] py-2 text-xs font-bold text-[#E3C68A] transition hover:bg-[#123663]"
+                    className="w-full rounded-lg bg-[#0A2240] py-2 text-xs font-semibold text-[#E8CA7A] transition-colors hover:bg-[#13345E]"
                   >
                     Contact / Raise Query
                   </button>
@@ -1918,9 +1946,9 @@ export function StudentSinglePagePortal() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5A059] bg-[#FAF6EC] px-3 py-1.5 text-xs font-semibold text-[#0B2545]"
               >
-                <PlayCircle className="h-4 w-4 text-[#85662D]" />
+                <PlayCircle className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
                 Open External Media
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ArrowSquareOut className="h-3.5 w-3.5" />
               </a>
             )}
           </div>
@@ -2024,7 +2052,7 @@ export function StudentSinglePagePortal() {
           {pickedModalStop && (
             <div className="flex items-center justify-between rounded-xl border border-[#C5A059]/40 bg-[#FAF6EC] px-3.5 py-2.5 text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium text-[#0B2545]">
-                <MapPin className="h-4 w-4 text-[#85662D]" />
+                <MapPin className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
                 {pickedModalStop.stopName}
               </span>
               <span className="font-bold text-[#0B2545]">

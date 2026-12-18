@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Award, Edit2, Plus, Trash2 } from 'lucide-react';
+import { PencilSimple, Plus, Trash, Trophy } from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 import { ModalShell } from '../../../components/ModalShell.jsx';
@@ -158,33 +158,33 @@ export function YearlyResultsTab() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
-          <Plus className="h-4 w-4 text-[#DEBF81]" />
+          <Plus size={16} weight="bold" className="text-[#DFB963]" />
           <span>Add Yearly Result</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {notice}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
-        <div className="flex items-center gap-2 border-b border-[#E5E9F2] bg-[#FAF6EC]/70 px-4 py-2.5 text-xs font-bold text-[#0B2545]">
-          <Award className="h-4 w-4 text-[#85662D]" />
-          Multi-Year Class Result History ({results.length})
+      <div className="prestige-card overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-[#E6E8EC] bg-[#FBF6EA]/70 px-4 py-2.5 text-xs font-bold text-[#0A2240]">
+          <Trophy size={16} weight="duotone" className="text-[#8C6A22]" />
+          Multi-Year Class Result History (<span className="font-tabular">{results.length}</span>)
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FBF6EA] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 font-bold uppercase">Student</th>
                 <th className="px-4 py-3 font-bold uppercase">Academic Year</th>
@@ -210,26 +210,26 @@ export function YearlyResultsTab() {
                 </tr>
               ) : (
                 results.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50">
+                  <tr key={r.id} className="transition-colors hover:bg-[#FAF9F6]">
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-[#0B2545]">
+                      <p className="font-semibold text-[#0A2240]">
                         {r.student?.firstName} {r.student?.lastName}
                       </p>
-                      <p className="font-mono text-[11px] text-slate-500">
+                      <p className="font-tabular text-[11px] text-slate-500">
                         {r.student?.rollNumber}
                       </p>
                     </td>
-                    <td className="px-4 py-3 font-mono font-bold text-[#0B2545]">
+                    <td className="px-4 py-3 font-tabular font-bold text-[#0A2240]">
                       {r.academicYear}
                     </td>
                     <td className="px-4 py-3 text-slate-700">
                       {r.className}
                       {r.section ? ` (${r.section})` : ''}
                     </td>
-                    <td className="px-4 py-3 text-slate-700">
+                    <td className="px-4 py-3 font-tabular text-slate-700">
                       {r.totalMarksObtained} / {r.totalMaxMarks}
                     </td>
-                    <td className="px-4 py-3 font-bold text-[#0B2545]">
+                    <td className="px-4 py-3 font-tabular font-bold text-[#0A2240]">
                       {Number(r.percentage).toFixed(1)}% ({r.grade})
                     </td>
                     <td className="px-4 py-3">
@@ -243,18 +243,18 @@ export function YearlyResultsTab() {
                         <button
                           type="button"
                           onClick={() => openEdit(r)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                           title="Edit"
                         >
-                          <Edit2 className="h-3.5 w-3.5" />
+                          <PencilSimple size={14} weight="regular" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(r)}
-                          className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                           title="Delete"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash size={14} weight="regular" />
                         </button>
                       </div>
                     </td>
@@ -394,14 +394,14 @@ export function YearlyResultsTab() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545]"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:bg-[#FBF6EA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+              className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
             >
               {saving ? 'Saving...' : editing ? 'Update Result' : 'Save Result'}
             </button>

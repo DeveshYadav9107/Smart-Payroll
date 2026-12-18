@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { DownloadSimple } from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { extractApiError } from '../../api/authApi.js';
 
@@ -74,8 +74,8 @@ export function AdminDownloadsPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Downloads</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Downloads</h1>
+          <p className="text-xs text-[#64748B]">
             Stream live PostgreSQL CSV exports directly from memory (zero server disk files)
           </p>
         </div>
@@ -84,7 +84,7 @@ export function AdminDownloadsPage() {
           <select
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-2 text-xs text-[#0A2240]"
           >
             {MONTHS.map((m, idx) => (
               <option key={m} value={String(idx + 1)}>
@@ -96,7 +96,7 @@ export function AdminDownloadsPage() {
           <select
             value={year}
             onChange={(e) => setYear(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-2 text-xs text-[#0A2240]"
           >
             {[now.getUTCFullYear() - 1, now.getUTCFullYear(), now.getUTCFullYear() + 1].map(
               (y) => (
@@ -119,15 +119,15 @@ export function AdminDownloadsPage() {
         {cards.map((card) => (
           <div
             key={card.key}
-            className="flex flex-col justify-between rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-5 shadow-xs"
+            className="prestige-card flex flex-col justify-between rounded-xl border-l-4 border-l-[#C89B3C] p-5"
           >
             <div>
-              <h2 className="text-sm font-semibold text-[#0B2545]">{card.title}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">{card.description}</p>
+              <h2 className="font-heading text-sm font-semibold text-[#0A2240]">{card.title}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#64748B]">{card.description}</p>
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-              <span className="font-mono text-[11px] text-slate-500">{card.filename}</span>
+            <div className="mt-4 flex items-center justify-between border-t border-[#F1F3F6] pt-3">
+              <span className="font-tabular text-[11px] text-[#64748B]">{card.filename}</span>
               <button
                 type="button"
                 disabled={downloadingKey === card.key}
@@ -139,9 +139,9 @@ export function AdminDownloadsPage() {
                     fallbackFilename: card.filename,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
               >
-                <Download className="h-3.5 w-3.5" />
+                <DownloadSimple className="h-3.5 w-3.5" />
                 <span>
                   {downloadingKey === card.key ? 'Preparing...' : 'Download CSV'}
                 </span>

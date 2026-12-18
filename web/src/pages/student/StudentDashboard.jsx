@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertCircle,
-  Award,
+  ArrowRight,
+  ArrowsClockwise,
   Bell,
   BookOpen,
   Bus,
-  CalendarDays,
-  ClipboardCheck,
-  FileSpreadsheet,
+  Calendar,
+  ClipboardText,
+  FileText,
   GraduationCap,
   Newspaper,
   Receipt,
-  RefreshCw,
-} from 'lucide-react';
+  Trophy,
+  WarningCircle,
+} from '@phosphor-icons/react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -66,19 +67,19 @@ export function StudentDashboard() {
     {
       label: 'Fee Statement',
       to: '/student/fee-statements',
-      icon: FileSpreadsheet,
+      icon: FileText,
       badge: null,
     },
     {
       label: 'Attendance',
       to: '/student/attendance',
-      icon: CalendarDays,
-      badge: data ? `${Math.round(Number(data.attendancePercentage ?? 0))} %` : null,
+      icon: Calendar,
+      badge: data ? `${Math.round(Number(data.attendancePercentage ?? 0))}%` : null,
     },
     {
       label: 'Marks',
       to: '/student/marks',
-      icon: ClipboardCheck,
+      icon: ClipboardText,
       badge: data ? String(data.marksCount ?? 0) : null,
     },
     {
@@ -87,7 +88,7 @@ export function StudentDashboard() {
       icon: GraduationCap,
       badge:
         data && Number(data.overallResultPercentage || 0) > 0
-          ? `${Number(data.overallResultPercentage).toFixed(1)} %`
+          ? `${Number(data.overallResultPercentage).toFixed(1)}%`
           : null,
     },
     {
@@ -114,7 +115,7 @@ export function StudentDashboard() {
     {
       label: 'Scholarships',
       to: '/student/scholarships',
-      icon: Award,
+      icon: Trophy,
       badge: null,
     },
   ];
@@ -124,12 +125,16 @@ export function StudentDashboard() {
       {/* Header Welcome Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-[#0B2545] sm:text-base">
+          <p className="font-heading text-sm font-bold text-[#0A2240] sm:text-base">
             Welcome, {user?.firstName || user?.name}
           </p>
-          <p className="text-xs text-slate-500">
-            Roll #: <span className="font-mono font-semibold text-[#0B2545]">{user?.rollNumber || 'N/A'}</span> •{' '}
-            Class {user?.className || '-'} — Section {user?.section || '-'} ({user?.academicYear || ''})
+          <p className="text-xs text-[#64748B]">
+            Roll #:{' '}
+            <span className="font-tabular font-semibold text-[#0A2240]">
+              {user?.rollNumber || 'N/A'}
+            </span>{' '}
+            • Class {user?.className || '-'} — Section {user?.section || '-'}{' '}
+            {user?.academicYear ? `(${user.academicYear})` : ''}
           </p>
         </div>
 
@@ -137,40 +142,43 @@ export function StudentDashboard() {
           type="button"
           onClick={loadDashboard}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E9F2] bg-white px-3 py-1.5 text-xs font-semibold text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <ArrowsClockwise className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
 
       {/* Today's Timetable Card */}
-      <div className="rounded-2xl border border-[#E5E9F2] bg-white p-4 shadow-xs sm:p-5">
-        <div className="mb-3 flex items-center justify-between">
+      <div className="prestige-card rounded-xl p-4 sm:p-5">
+        <div className="mb-3 flex items-center justify-between border-b border-[#F1F3F6] pb-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
-              <CalendarDays className="h-4 w-4" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] text-[#8C6A22]">
+              <Calendar className="h-4 w-4" weight="duotone" />
             </span>
-            <h2 className="text-sm font-bold text-[#0B2545]">Today&apos;s Timetable</h2>
+            <h2 className="font-heading text-sm font-semibold text-[#0A2240]">
+              Today&apos;s Timetable
+            </h2>
           </div>
           <Link
             to="/student/timetable"
-            className="text-xs font-semibold text-[#85662D] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#8C6A22] hover:underline"
           >
-            Full Week →
+            <span>Full Week</span>
+            <ArrowRight className="h-3 w-3" weight="bold" />
           </Link>
         </div>
 
         {loading && !data ? (
-          <p className="py-5 text-center text-xs text-slate-400">Loading timetable...</p>
+          <p className="py-5 text-center text-xs text-[#64748B]">Loading timetable...</p>
         ) : todayTimetable.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#E5E9F2] bg-[#FAF6EC]/40 py-6 text-center text-xs font-medium text-slate-500">
+          <div className="rounded-xl border border-dashed border-[#E6E8EC] bg-[#FAF9F6] py-6 text-center text-xs font-medium text-[#64748B]">
             No Timetable Available
           </div>
         ) : (
@@ -178,18 +186,18 @@ export function StudentDashboard() {
             {todayTimetable.map((slot) => (
               <div
                 key={slot.id}
-                className="flex items-center justify-between rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/40 px-3.5 py-2.5 text-xs"
+                className="flex items-center justify-between rounded-xl border border-[#E6E8EC] bg-[#FAF9F6] px-3.5 py-2.5 text-xs"
               >
                 <div>
-                  <p className="font-bold text-[#0B2545]">
+                  <p className="font-semibold text-[#0A2240]">
                     P{slot.periodNumber}: {slot.subject}
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#64748B]">
                     {slot.teacherName || 'Faculty TBA'}
                     {slot.roomNumber ? ` • Rm ${slot.roomNumber}` : ''}
                   </p>
                 </div>
-                <span className="font-mono text-[11px] font-semibold text-[#85662D]">
+                <span className="font-tabular text-[11px] font-semibold text-[#8C6A22]">
                   {slot.startTime}–{slot.endTime}
                 </span>
               </div>
@@ -202,21 +210,25 @@ export function StudentDashboard() {
       {data?.nearestFeeDueDate && Number(data?.fees?.totalPending || 0) > 0 && (
         <Link
           to="/student/fees"
-          className="flex items-center justify-between gap-2 rounded-xl border border-red-400 bg-red-50/90 px-4 py-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-100/80"
+          className="flex items-center justify-between gap-2 rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] px-4 py-2.5 text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]"
         >
           <span className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+            <WarningCircle className="h-4 w-4 shrink-0 text-[#B45309]" weight="fill" />
             <span>
-              Last Date to Clear Next Term Fee: {formatDueDate(data.nearestFeeDueDate)}.
+              Next Term Fee Due:{' '}
+              <span className="font-tabular">{formatDueDate(data.nearestFeeDueDate)}</span>
             </span>
           </span>
-          <span className="shrink-0 underline">Pay Now →</span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-[#8C6A22] underline">
+            <span>Pay Online</span>
+            <ArrowRight className="h-3 w-3" weight="bold" />
+          </span>
         </Link>
       )}
 
-      {/* Quick Menu Tile Grid (3 cols on Mobile, 3-5 on Desktop) */}
+      {/* Quick Menu Tile Grid (3 cols on Mobile, 5 on Desktop) */}
       <div>
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+        <h2 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
           Quick Menu
         </h2>
         <div className="grid grid-cols-3 gap-3 sm:gap-4 lg:grid-cols-5">
@@ -224,19 +236,19 @@ export function StudentDashboard() {
             <Link
               key={to}
               to={to}
-              className="group relative flex flex-col items-center justify-between rounded-2xl border border-[#E3C68A]/70 bg-[#FAF6EC] px-2 pt-5 pb-3 text-center shadow-xs transition hover:border-[#C5A059] hover:shadow-md"
+              className="prestige-card group relative flex flex-col items-center justify-between rounded-xl px-2.5 pt-5 pb-3 text-center transition-colors hover:border-[#C89B3C]"
             >
               {badge !== null && (
-                <span className="absolute top-2 right-2 rounded-full bg-[#0B2545] px-2 py-0.5 text-[10px] font-bold text-[#E3C68A] shadow-xs">
+                <span className="font-tabular absolute top-2 right-2 rounded-full border border-[#E6D5A9] bg-[#FBF6EA] px-2 py-0.5 text-[10px] font-bold text-[#8C6A22]">
                   {badge}
                 </span>
               )}
 
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#0B2545] shadow-xs ring-1 ring-[#E3C68A]/50 transition group-hover:scale-105">
-                <Icon className="h-6 w-6 text-[#85662D]" />
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] text-[#0A2240] transition-transform group-hover:scale-105">
+                <Icon className="h-5 w-5 text-[#0A2240]" weight="duotone" />
               </div>
 
-              <span className="w-full truncate rounded-full bg-gradient-to-r from-[#C5A059] to-[#DEBF81] px-2 py-1 text-[11px] font-bold text-[#0B2545]">
+              <span className="w-full truncate rounded-lg bg-[#0A2240] px-2 py-1 text-[11px] font-semibold text-white">
                 {label}
               </span>
             </Link>
@@ -245,24 +257,27 @@ export function StudentDashboard() {
       </div>
 
       {/* Desktop Recent Happenings Preview Strip */}
-      <div className="hidden rounded-2xl border border-[#E5E9F2] bg-white p-5 shadow-xs md:block">
-        <div className="mb-3 flex items-center justify-between">
+      <div className="prestige-card hidden rounded-xl p-5 md:block">
+        <div className="mb-3 flex items-center justify-between border-b border-[#F1F3F6] pb-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
-              <Newspaper className="h-4 w-4" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] text-[#8C6A22]">
+              <Newspaper className="h-4 w-4" weight="duotone" />
             </span>
-            <h2 className="text-sm font-bold text-[#0B2545]">Campus Happenings &amp; Achievements</h2>
+            <h2 className="font-heading text-sm font-semibold text-[#0A2240]">
+              Campus Happenings &amp; Achievements
+            </h2>
           </div>
           <Link
             to="/student/happenings"
-            className="text-xs font-semibold text-[#85662D] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#8C6A22] hover:underline"
           >
-            View All Happenings →
+            <span>View All Happenings</span>
+            <ArrowRight className="h-3 w-3" weight="bold" />
           </Link>
         </div>
 
         {recentHappenings.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-[#E5E9F2] bg-[#FAF6EC]/30 py-6 text-center text-xs text-slate-500">
+          <p className="rounded-xl border border-dashed border-[#E6E8EC] bg-[#FAF9F6] py-6 text-center text-xs text-[#64748B]">
             No school happenings or achievements published yet.
           </p>
         ) : (
@@ -271,19 +286,19 @@ export function StudentDashboard() {
               <Link
                 key={item.id}
                 to="/student/happenings"
-                className="flex flex-col justify-between rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/40 p-3.5 transition hover:border-[#C5A059]"
+                className="flex flex-col justify-between rounded-xl border border-[#E6E8EC] bg-[#FAF9F6] p-3.5 transition-colors hover:border-[#C89B3C]"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-[#85662D]">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-[#8C6A22]">
                     <span>{item.category}</span>
-                    <span className="text-slate-400">
+                    <span className="font-tabular text-[#64748B]">
                       {formatDueDate(item.eventDate)}
                     </span>
                   </div>
-                  <h3 className="mt-1.5 line-clamp-1 text-xs font-bold text-[#0B2545]">
+                  <h3 className="font-heading mt-1.5 line-clamp-1 text-xs font-bold text-[#0A2240]">
                     {item.title}
                   </h3>
-                  <p className="mt-1 line-clamp-2 text-[11px] text-slate-600">
+                  <p className="mt-1 line-clamp-2 text-[11px] text-[#334155]">
                     {item.description}
                   </p>
                 </div>

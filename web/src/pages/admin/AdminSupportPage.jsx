@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { MessageSquareReply, Search } from 'lucide-react';
+import { ChatText, MagnifyingGlass } from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -80,21 +80,21 @@ export function AdminSupportPage() {
   return (
     <section className="space-y-5">
       <div>
-        <h1 className="text-lg font-bold text-[#0B2545]">Help &amp; Support</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="font-heading text-lg font-bold text-[#0A2240]">Help &amp; Support</h1>
+        <p className="text-xs text-[#64748B]">
           Review and resolve support tickets raised by Staff and Students
         </p>
       </div>
 
-      <div className="grid gap-2.5 rounded-xl border border-[#E5E9F2] bg-white p-3.5 shadow-xs sm:grid-cols-3">
+      <div className="prestige-card grid gap-2.5 rounded-xl p-3.5 sm:grid-cols-3">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#85662D]" />
+          <MagnifyingGlass className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8C6A22]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search ticket #, subject, message..."
-            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-xs focus:border-[#C5A059] focus:outline-none"
+            className="w-full rounded-lg border border-[#E6E8EC] py-2 pr-3 pl-9 text-xs focus:border-[#C89B3C] focus:outline-none"
           />
         </div>
 
@@ -133,10 +133,10 @@ export function AdminSupportPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Ticket #</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Raised By</th>
@@ -161,24 +161,24 @@ export function AdminSupportPage() {
                 </tr>
               ) : (
                 tickets.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono font-medium text-slate-800">
+                  <tr key={t.id} className="hover:bg-[#FAF9F6]">
+                    <td className="font-tabular px-4 py-3 font-medium text-[#0A2240]">
                       {t.ticketNumber}
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold text-[#0A2240]">
                         {t.raisedByUser?.name || t.raisedById}
                       </p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="font-tabular text-[11px] text-[#64748B]">
                         {t.raisedByRole} {t.raisedByUser?.code ? `• ${t.raisedByUser.code}` : ''}
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{t.category}</td>
+                    <td className="px-4 py-3 text-[#334155]">{t.category}</td>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900">{t.subject}</p>
-                      <p className="mt-0.5 text-slate-500">{t.message}</p>
+                      <p className="font-semibold text-[#0A2240]">{t.subject}</p>
+                      <p className="mt-0.5 text-[#64748B]">{t.message}</p>
                       {t.adminReply && (
-                        <p className="mt-1 rounded border border-[#F2E6CA] bg-[#FAF6EC] px-2 py-1 text-[11px] text-[#0B2545]">
+                        <p className="mt-1 rounded border border-[#E6D5A9] bg-[#FBF6EA] px-2 py-1 text-[11px] text-[#0A2240]">
                           Reply: {t.adminReply}
                         </p>
                       )}
@@ -190,9 +190,9 @@ export function AdminSupportPage() {
                       <button
                         type="button"
                         onClick={() => openReplyModal(t)}
-                        className="inline-flex items-center gap-1 rounded-md border border-[#E5E9F2] px-2.5 py-1 text-[11px] font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#E6E8EC] px-2.5 py-1 text-[11px] font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                       >
-                        <MessageSquareReply className="h-3.5 w-3.5" /> Reply &amp; Update
+                        <ChatText className="h-3.5 w-3.5" /> Reply &amp; Update
                       </button>
                     </td>
                   </tr>

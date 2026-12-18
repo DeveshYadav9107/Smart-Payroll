@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import { holidayApi } from '../../api/holidayApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -122,8 +122,8 @@ export function HolidaysPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Holidays</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Holidays</h1>
+          <p className="text-xs text-[#64748B]">
             Maintain annual institutional holiday schedule
           </p>
         </div>
@@ -132,7 +132,7 @@ export function HolidaysPage() {
           <select
             value={yearFilter}
             onChange={(e) => setYearFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs focus:border-[#C5A059] focus:outline-none"
+            className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-2 text-xs text-[#0A2240] focus:border-[#C89B3C] focus:outline-none"
           >
             <option value="">All Years</option>
             {yearOptions.map((yr) => (
@@ -145,7 +145,7 @@ export function HolidaysPage() {
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
           >
             <Plus className="h-4 w-4" />
             <span>Add Holiday</span>
@@ -154,15 +154,15 @@ export function HolidaysPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Date</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Title</th>
@@ -187,28 +187,28 @@ export function HolidaysPage() {
                 </tr>
               ) : (
                 holidays.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-medium text-slate-900">
+                  <tr key={item.id} className="hover:bg-[#FAF9F6]">
+                    <td className="font-tabular px-4 py-3 font-medium text-[#0A2240]">
                       {formatDate(item.date)}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-slate-900">{item.title}</td>
-                    <td className="px-4 py-3 text-slate-700">{item.type}</td>
+                    <td className="px-4 py-3 font-semibold text-[#0A2240]">{item.title}</td>
+                    <td className="px-4 py-3 text-[#334155]">{item.type}</td>
                     <td className="px-4 py-3">
                       <StatusBadge
                         label={item.isOptional ? 'Optional' : 'Mandatory'}
                         tone={item.isOptional ? 'warning' : 'neutral'}
                       />
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{item.description || '—'}</td>
+                    <td className="px-4 py-3 text-[#64748B]">{item.description || '—'}</td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                           title="Edit Holiday"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <PencilSimple className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
@@ -216,10 +216,10 @@ export function HolidaysPage() {
                             setDeleteError('');
                             setDeleteTarget(item);
                           }}
-                          className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                           title="Delete Holiday"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </td>

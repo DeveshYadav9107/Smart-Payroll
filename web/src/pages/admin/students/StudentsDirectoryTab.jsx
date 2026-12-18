@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Camera, KeyRound, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
+import {
+  Camera,
+  Key,
+  MagnifyingGlass,
+  PencilSimple,
+  Plus,
+  Power,
+  Trash,
+} from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 import { StatusBadge } from '../../../components/StatusBadge.jsx';
@@ -247,13 +255,17 @@ export function StudentsDirectoryTab() {
           className="flex flex-wrap gap-2"
         >
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#85662D]" />
+            <MagnifyingGlass
+              size={16}
+              weight="regular"
+              className="pointer-events-none absolute top-2.5 left-3 text-[#8C6A22]"
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, roll #, email..."
-              className="rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-xs"
+              className="rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-xs text-[#0A2240]"
             />
           </div>
           <input
@@ -261,18 +273,18 @@ export function StudentsDirectoryTab() {
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
             placeholder="Class (e.g. 10)"
-            className="w-28 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="w-28 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-[#0A2240]"
           />
           <input
             type="text"
             value={sectionFilter}
             onChange={(e) => setSectionFilter(e.target.value)}
             placeholder="Section (e.g. A)"
-            className="w-28 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="w-28 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-[#0A2240]"
           />
           <button
             type="submit"
-            className="rounded-lg border border-[#E5E9F2] bg-white px-3 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+            className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
           >
             Filter
           </button>
@@ -281,28 +293,28 @@ export function StudentsDirectoryTab() {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
-          <Plus className="h-4 w-4" />
+          <Plus size={16} weight="bold" />
           <span>Add Student</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {notice}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FBF6EA] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Roll # / Code</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Name</th>
@@ -328,21 +340,21 @@ export function StudentsDirectoryTab() {
                 </tr>
               ) : (
                 students.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-50">
+                  <tr key={s.id} className="transition-colors hover:bg-[#FAF9F6]">
                     <td className="px-4 py-3">
-                      <p className="font-mono font-medium text-slate-900">{s.rollNumber}</p>
-                      <p className="font-mono text-[11px] text-slate-500">{s.studentCode}</p>
+                      <p className="font-tabular font-medium text-[#0A2240]">{s.rollNumber}</p>
+                      <p className="font-tabular text-[11px] text-slate-500">{s.studentCode}</p>
                     </td>
-                    <td className="px-4 py-3 font-semibold text-slate-900">
+                    <td className="px-4 py-3 font-semibold text-[#0A2240]">
                       <div className="flex items-center gap-2.5">
                         {s.photoUrl ? (
                           <img
                             src={s.photoUrl}
                             alt={s.firstName}
-                            className="h-7 w-7 shrink-0 rounded-full border border-[#DEBF81] object-cover"
+                            className="h-7 w-7 shrink-0 rounded-full border border-[#DFB963] object-cover"
                           />
                         ) : (
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FAF6EC] text-[10px] font-bold text-[#0B2545]">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FBF6EA] text-[10px] font-bold text-[#0A2240]">
                             {(s.firstName || 'S').charAt(0).toUpperCase()}
                           </span>
                         )}
@@ -369,10 +381,10 @@ export function StudentsDirectoryTab() {
                         <button
                           type="button"
                           onClick={() => openEdit(s)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                           title="Edit Student"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <PencilSimple size={14} weight="regular" />
                         </button>
                         <button
                           type="button"
@@ -381,18 +393,18 @@ export function StudentsDirectoryTab() {
                             setNewPassword('');
                             setPwError('');
                           }}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                           title="Reset Password"
                         >
-                          <KeyRound className="h-3.5 w-3.5" />
+                          <Key size={14} weight="regular" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(s)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                           title={s.isActive ? 'Deactivate' : 'Activate'}
                         >
-                          <Power className="h-3.5 w-3.5" />
+                          <Power size={14} weight="regular" />
                         </button>
                         <button
                           type="button"
@@ -400,10 +412,10 @@ export function StudentsDirectoryTab() {
                             setDeleteError('');
                             setDeleteTarget(s);
                           }}
-                          className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                           title="Delete Student"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash size={14} weight="regular" />
                         </button>
                       </div>
                     </td>
@@ -414,10 +426,11 @@ export function StudentsDirectoryTab() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#E5E9F2] bg-[#FAF6EC]/50 px-4 py-2.5 text-xs text-slate-600">
+        <div className="flex items-center justify-between border-t border-[#E6E8EC] bg-[#FBF6EA]/50 px-4 py-2.5 text-xs text-slate-600">
           <span>
-            Page <strong>{pagination.page}</strong> of <strong>{pagination.totalPages}</strong> (
-            {pagination.total} students)
+            Page <strong className="font-tabular">{pagination.page}</strong> of{' '}
+            <strong className="font-tabular">{pagination.totalPages}</strong> (
+            <span className="font-tabular">{pagination.total}</span> students)
           </span>
           <div className="flex gap-2">
             <button
@@ -455,24 +468,24 @@ export function StudentsDirectoryTab() {
           )}
 
           {/* Profile Photo Picker / Direct Upload */}
-          <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
+          <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#E6E8EC] bg-[#FBF6EA]/50 p-3">
             {editing?.photoUrl ? (
               <img
                 src={editing.photoUrl}
                 alt={editing.firstName}
-                className="h-14 w-14 rounded-full border-2 border-[#C5A059] object-cover"
+                className="h-14 w-14 rounded-full border-2 border-[#C89B3C] object-cover"
               />
             ) : (
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C5A059] bg-[#0B2545] text-sm font-bold text-[#E3C68A]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C89B3C] bg-[#0A2240] text-sm font-bold text-[#DFB963]">
                 {(form.firstName || editing?.firstName || 'S').charAt(0).toUpperCase()}
               </div>
             )}
             <div className="flex-1 text-xs">
-              <p className="font-semibold text-[#0B2545]">Student Profile Photo (Optional)</p>
+              <p className="font-semibold text-[#0A2240]">Student Profile Photo (Optional)</p>
               <p className="text-[11px] text-slate-500">PNG, JPEG, or WEBP (max 3 MB)</p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C5A059] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0B2545] hover:bg-[#FAF6EC]">
-                  <Camera className="h-3.5 w-3.5 text-[#85662D]" />
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C89B3C] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0A2240] transition-colors hover:bg-[#FBF6EA]">
+                  <Camera size={14} weight="regular" className="text-[#8C6A22]" />
                   <span>{photoFile ? photoFile.name : 'Choose Photo'}</span>
                   <input
                     type="file"
@@ -500,7 +513,7 @@ export function StudentsDirectoryTab() {
                         setUploadingPhoto(false);
                       }
                     }}
-                    className="rounded-lg bg-[#0B2545] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#123663] disabled:opacity-50"
+                    className="rounded-lg bg-[#0A2240] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-50"
                   >
                     {uploadingPhoto ? 'Uploading...' : 'Upload Now'}
                   </button>

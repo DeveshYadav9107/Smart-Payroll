@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download, Trash2, Upload } from 'lucide-react';
+import { DownloadSimple, Trash, UploadSimple } from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { ConfirmModal } from '../../components/ConfirmModal.jsx';
@@ -112,19 +112,19 @@ export function StaffDocumentsPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-lg font-bold text-[#0B2545]">My Documents</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="font-heading text-lg font-bold text-[#0A2240]">My Documents</h1>
+        <p className="text-xs text-[#64748B]">
           Upload and access personal documents stored in S3/R2 cloud storage (PDF/JPG/PNG, max 5 MB)
         </p>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {notice}
         </div>
       )}
@@ -132,10 +132,10 @@ export function StaffDocumentsPage() {
       {/* Upload Form */}
       <form
         onSubmit={handleUpload}
-        className="grid gap-3 rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs sm:grid-cols-4"
+        className="prestige-card grid gap-3 rounded-xl p-5 sm:grid-cols-4"
       >
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-700">
+          <label className="mb-1 block text-xs font-medium text-[#334155]">
             Document Title *
           </label>
           <input
@@ -144,18 +144,18 @@ export function StaffDocumentsPage() {
             placeholder="e.g. PAN Card"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-xs focus:border-[#C89B3C] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-700">
+          <label className="mb-1 block text-xs font-medium text-[#334155]">
             Document Type *
           </label>
           <select
             value={documentType}
             onChange={(e) => setDocumentType(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="w-full rounded-lg border border-[#E6E8EC] bg-white px-3 py-2 text-xs focus:border-[#C89B3C] focus:outline-none"
           >
             {DOC_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -166,7 +166,7 @@ export function StaffDocumentsPage() {
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-700">
+          <label className="mb-1 block text-xs font-medium text-[#334155]">
             File (PDF/JPG/PNG) *
           </label>
           <input
@@ -174,7 +174,7 @@ export function StaffDocumentsPage() {
             type="file"
             accept="application/pdf,image/jpeg,image/png"
             onChange={(e) => setFile(e.target.files?.[0] || null)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+            className="w-full rounded-lg border border-[#E6E8EC] bg-white px-2 py-1.5 text-xs"
           />
         </div>
 
@@ -182,19 +182,19 @@ export function StaffDocumentsPage() {
           <button
             type="submit"
             disabled={uploading}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
           >
-            <Upload className="h-3.5 w-3.5" />
+            <UploadSimple className="h-3.5 w-3.5" />
             <span>{uploading ? 'Uploading...' : 'Upload'}</span>
           </button>
         </div>
       </form>
 
       {/* Documents List */}
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Title</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Type</th>
@@ -218,19 +218,19 @@ export function StaffDocumentsPage() {
                 </tr>
               ) : (
                 documents.map((doc) => (
-                  <tr key={doc.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-semibold text-slate-900">{doc.title}</td>
-                    <td className="px-4 py-3 text-slate-700">{doc.documentType}</td>
-                    <td className="px-4 py-3 text-slate-600">{doc.originalFileName}</td>
-                    <td className="px-4 py-3 text-slate-600">{formatBytes(doc.fileSize)}</td>
+                  <tr key={doc.id} className="hover:bg-[#FAF9F6]">
+                    <td className="px-4 py-3 font-semibold text-[#0A2240]">{doc.title}</td>
+                    <td className="px-4 py-3 text-[#334155]">{doc.documentType}</td>
+                    <td className="px-4 py-3 text-[#64748B]">{doc.originalFileName}</td>
+                    <td className="font-tabular px-4 py-3 text-[#64748B]">{formatBytes(doc.fileSize)}</td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-1.5">
                         <button
                           type="button"
                           onClick={() => handleDownload(doc)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#E5E9F2] px-2.5 py-1 text-[11px] font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6E8EC] px-2.5 py-1 text-[11px] font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                         >
-                          <Download className="h-3 w-3" /> View / Download
+                          <DownloadSimple className="h-3.5 w-3.5" /> View / Download
                         </button>
                         <button
                           type="button"
@@ -238,9 +238,9 @@ export function StaffDocumentsPage() {
                             setDeleteError('');
                             setDeleteTarget(doc);
                           }}
-                          className="inline-flex items-center gap-1 rounded-md border border-rose-200 px-2.5 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#FECACA] px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                         >
-                          <Trash2 className="h-3 w-3" /> Delete
+                          <Trash className="h-3.5 w-3.5" /> Delete
                         </button>
                       </div>
                     </td>

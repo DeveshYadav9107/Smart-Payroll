@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  AlertTriangle,
   Bell,
-  Pin,
   Plus,
+  PushPin,
   ShieldCheck,
-  Trash2,
-} from 'lucide-react';
+  Trash,
+  Warning,
+} from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { ModalShell } from '../../components/ModalShell.jsx';
@@ -103,8 +103,8 @@ export function StaffAnnouncementsPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Class &amp; Subject Announcements</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Class &amp; Subject Announcements</h1>
+          <p className="text-xs text-[#64748B]">
             Post updates exclusively for your assigned classes and subjects, and view campus
             notices
           </p>
@@ -117,35 +117,35 @@ export function StaffAnnouncementsPage() {
             setFormError('');
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Plus className="h-4 w-4 text-[#DEBF81]" />
+          <Plus className="h-4 w-4 text-[#E8CA7A]" />
           Post Announcement
         </button>
       </div>
 
       {assignments.length === 0 ? (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <div className="flex items-start gap-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-xs text-[#B45309]">
+          <Warning className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" weight="fill" />
           <div>
             <p className="font-bold">Subject Assignment Required</p>
-            <p className="mt-0.5 text-amber-800">
+            <p className="mt-0.5">
               Only teachers with assigned classes/subjects can post class announcements. Please
               ask Administration to assign your subjects.
             </p>
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-[#E3C68A]/70 bg-[#FAF6EC] px-4 py-3">
+        <div className="rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B2545]">
-              <ShieldCheck className="h-4 w-4 text-[#85662D]" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A2240]">
+              <ShieldCheck className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
               Authorized Target Scopes:
             </span>
             {assignments.map((a) => (
               <span
                 key={a.id}
-                className="rounded-full border border-[#C5A059]/40 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2545]"
+                className="rounded-full border border-[#E6D5A9] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#0A2240]"
               >
                 {a.className}-{a.section} • {a.subject}
               </span>
@@ -178,17 +178,17 @@ export function StaffAnnouncementsPage() {
           announcements.map((a) => (
             <div
               key={a.id}
-              className="flex items-start justify-between gap-4 rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs"
+              className="prestige-card flex items-start justify-between gap-4 rounded-xl border-l-4 border-l-[#C89B3C] p-4"
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
-                    <Bell className="h-3.5 w-3.5" />
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] text-[#8C6A22]">
+                    <Bell className="h-3.5 w-3.5" weight="duotone" />
                   </span>
-                  <h2 className="text-sm font-bold text-[#0B2545]">{a.title}</h2>
+                  <h2 className="font-heading text-sm font-bold text-[#0A2240]">{a.title}</h2>
                   {a.isPinned && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0B2545] px-2 py-0.5 text-[10px] font-bold text-[#E3C68A]">
-                      <Pin className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0A2240] px-2 py-0.5 text-[10px] font-bold text-[#E8CA7A]">
+                      <PushPin className="h-3 w-3" weight="fill" />
                       PINNED
                     </span>
                   )}
@@ -213,7 +213,7 @@ export function StaffAnnouncementsPage() {
                   className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
                   title="Delete My Announcement"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>

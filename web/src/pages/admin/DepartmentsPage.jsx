@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { MagnifyingGlass, PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -112,8 +112,8 @@ export function DepartmentsPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">Departments</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Departments</h1>
+          <p className="text-xs text-[#64748B]">
             Manage school departments and view live employee allocations
           </p>
         </div>
@@ -121,7 +121,7 @@ export function DepartmentsPage() {
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
           <Plus className="h-4 w-4" />
           <span>Add Department</span>
@@ -130,33 +130,33 @@ export function DepartmentsPage() {
 
       <form onSubmit={handleSearchSubmit} className="flex flex-wrap gap-2">
         <div className="relative flex-1 sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#85662D]" />
+          <MagnifyingGlass className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8C6A22]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, code, or head..."
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-xs focus:border-[#C5A059] focus:outline-none"
+            className="w-full rounded-lg border border-[#E6E8EC] bg-white py-2 pr-3 pl-9 text-xs focus:border-[#C89B3C] focus:outline-none"
           />
         </div>
         <button
           type="submit"
-          className="rounded-lg border border-[#E5E9F2] bg-white px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+          className="rounded-lg border border-[#E6E8EC] bg-white px-4 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
         >
           Search
         </button>
       </form>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Name</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Code</th>
@@ -181,11 +181,11 @@ export function DepartmentsPage() {
                 </tr>
               ) : (
                 departments.map((dept) => (
-                  <tr key={dept.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-semibold text-slate-900">{dept.name}</td>
-                    <td className="px-4 py-3 font-mono text-slate-700">{dept.code}</td>
-                    <td className="px-4 py-3 text-slate-600">{dept.headName || '—'}</td>
-                    <td className="px-4 py-3 text-slate-700">{dept._count?.employees ?? 0}</td>
+                  <tr key={dept.id} className="hover:bg-[#FAF9F6]">
+                    <td className="px-4 py-3 font-semibold text-[#0A2240]">{dept.name}</td>
+                    <td className="font-tabular px-4 py-3 text-[#334155]">{dept.code}</td>
+                    <td className="px-4 py-3 text-[#64748B]">{dept.headName || '—'}</td>
+                    <td className="font-tabular px-4 py-3 text-[#334155]">{dept._count?.employees ?? 0}</td>
                     <td className="px-4 py-3">
                       <StatusBadge
                         label={dept.isActive ? 'Active' : 'Inactive'}
@@ -197,10 +197,10 @@ export function DepartmentsPage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(dept)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                           title="Edit Department"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <PencilSimple className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
@@ -208,10 +208,10 @@ export function DepartmentsPage() {
                             setDeleteError('');
                             setDeleteTarget(dept);
                           }}
-                          className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                           title="Delete Department"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </td>

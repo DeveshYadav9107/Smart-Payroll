@@ -1,30 +1,30 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import {
-  Award,
-  BarChart3,
   Bell,
   BookOpen,
-  Building,
+  Buildings,
   Bus,
-  CalendarDays,
-  ClipboardCheck,
+  Calendar,
+  ChartBar,
+  ClipboardText,
   Clock,
   CreditCard,
-  Download,
+  DownloadSimple,
   FileText,
   FolderOpen,
   GraduationCap,
   Hash,
-  HelpCircle,
-  KeyRound,
-  LayoutDashboard,
+  Key,
   Newspaper,
+  Question,
+  SquaresFour,
+  Trophy,
   Umbrella,
   User,
   UserCheck,
   Users,
   Wallet,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { PortalLayout } from '../layouts/PortalLayout.jsx';
 import { StudentPortalLayout } from '../layouts/StudentPortalLayout.jsx';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
@@ -75,39 +75,39 @@ import { StudentMarksPage } from '../pages/student/StudentMarksPage.jsx';
 import { StudentHappeningsPage } from '../pages/student/StudentHappeningsPage.jsx';
 
 const adminNavItems = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/school', label: 'School Profile', icon: Building },
+  { to: '/admin', label: 'Dashboard', icon: SquaresFour, end: true },
+  { to: '/admin/school', label: 'School Profile', icon: Buildings },
   { to: '/admin/number-series', label: 'Number Series', icon: Hash },
   { to: '/admin/departments', label: 'Departments', icon: FolderOpen },
   { to: '/admin/employees', label: 'Employees', icon: Users },
   { to: '/admin/teacher-subjects', label: 'Teacher Subjects', icon: BookOpen },
-  { to: '/admin/staff-credentials', label: 'Staff ID & Password', icon: KeyRound },
+  { to: '/admin/staff-credentials', label: 'Staff ID & Password', icon: Key },
   { to: '/admin/attendance', label: 'Attendance', icon: Clock },
   { to: '/admin/holidays', label: 'Holidays', icon: Umbrella },
   { to: '/admin/payroll', label: 'Payroll', icon: Wallet },
-  { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/admin/reports', label: 'Reports', icon: ChartBar },
   { to: '/admin/students', label: 'Students', icon: GraduationCap },
   { to: '/admin/transport', label: 'Transport', icon: Bus },
-  { to: '/admin/scholarships', label: 'Scholarships', icon: Award },
+  { to: '/admin/scholarships', label: 'Scholarships', icon: Trophy },
   { to: '/admin/happenings', label: 'Happenings', icon: Newspaper },
   { to: '/admin/authorities', label: 'School Authorities', icon: UserCheck },
   { to: '/admin/payment-gateway', label: 'Payment Gateway', icon: CreditCard },
-  { to: '/admin/support', label: 'Help & Support', icon: HelpCircle },
-  { to: '/admin/downloads', label: 'Downloads', icon: Download },
-  { to: '/admin/change-password', label: 'Change Password', icon: KeyRound },
+  { to: '/admin/support', label: 'Help & Support', icon: Question },
+  { to: '/admin/downloads', label: 'Downloads', icon: DownloadSimple },
+  { to: '/admin/change-password', label: 'Change Password', icon: Key },
 ];
 
 const staffNavItems = [
-  { to: '/staff', label: 'Dashboard Overview', icon: LayoutDashboard, end: true },
+  { to: '/staff', label: 'Dashboard Overview', icon: SquaresFour, end: true },
   { to: '/staff/profile', label: 'Personal Information', icon: User },
   { to: '/staff/attendance', label: 'Attendance & Punch', icon: Clock },
-  { to: '/staff/leaves', label: 'Leave Management', icon: CalendarDays },
+  { to: '/staff/leaves', label: 'Leave Management', icon: Calendar },
   { to: '/staff/payslips', label: 'Salary & Payslip', icon: Wallet },
   { to: '/staff/documents', label: 'My Documents', icon: FileText },
-  { to: '/staff/marks', label: 'Student Marks', icon: ClipboardCheck },
+  { to: '/staff/marks', label: 'Student Marks', icon: ClipboardText },
   { to: '/staff/announcements', label: 'Announcements', icon: Bell },
-  { to: '/staff/support', label: 'Help & Support', icon: HelpCircle },
-  { to: '/staff/change-password', label: 'Change Password', icon: KeyRound },
+  { to: '/staff/support', label: 'Help & Support', icon: Question },
+  { to: '/staff/change-password', label: 'Change Password', icon: Key },
 ];
 
 export function AppRouter() {

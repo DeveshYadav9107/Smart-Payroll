@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { QrCode, Upload } from 'lucide-react';
+import { QrCode, UploadSimple } from '@phosphor-icons/react';
 import { paymentApi } from '../../api/paymentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 
@@ -124,32 +124,32 @@ export function AdminPaymentGatewayPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-lg font-bold text-[#0B2545]">Payment Gateway (Settings)</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="font-heading text-lg font-bold text-[#0A2240]">Payment Gateway (Settings)</h1>
+        <p className="text-xs text-[#64748B]">
           Configure school UPI, bank details, and cloud-hosted QR code shown to students during fee payment
         </p>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {success && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {success}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* QR Upload Card */}
-        <div className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
-          <h2 className="text-sm font-semibold text-[#0B2545]">Payment QR Code</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+        <div className="prestige-card rounded-xl p-5">
+          <h2 className="font-heading text-sm font-semibold text-[#0A2240]">Payment QR Code</h2>
+          <p className="mt-0.5 text-xs text-[#64748B]">
             PNG, JPEG, or WEBP up to 5 MB (stored in S3/R2 cloud storage)
           </p>
 
-          <div className="mt-4 flex h-48 items-center justify-center rounded-lg border border-dashed border-[#C5A059]/50 bg-[#FAF6EC]/40 p-3">
+          <div className="mt-4 flex h-48 items-center justify-center rounded-lg border border-dashed border-[#E6D5A9] bg-[#FAF9F6] p-3">
             {qrImageUrl ? (
               <img
                 src={qrImageUrl}
@@ -157,19 +157,19 @@ export function AdminPaymentGatewayPage() {
                 className="max-h-40 max-w-full rounded object-contain"
               />
             ) : (
-              <div className="text-center text-slate-400">
-                <QrCode className="mx-auto mb-1.5 h-8 w-8 text-[#85662D]" />
+              <div className="text-center text-[#64748B]">
+                <QrCode className="mx-auto mb-1.5 h-8 w-8 text-[#8C6A22]" weight="duotone" />
                 <p className="text-xs">No QR code uploaded</p>
               </div>
             )}
           </div>
 
           <label
-            className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#E5E9F2] bg-white px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC] ${
+            className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#E6E8EC] bg-white px-4 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA] ${
               !configId || uploadingQr ? 'pointer-events-none opacity-60' : ''
             }`}
           >
-            <Upload className="h-3.5 w-3.5 text-[#85662D]" />
+            <UploadSimple className="h-3.5 w-3.5 text-[#8C6A22]" />
             <span>{uploadingQr ? 'Uploading...' : 'Upload / Replace QR'}</span>
             <input
               type="file"

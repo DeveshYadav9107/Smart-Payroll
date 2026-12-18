@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, Pin, Plus, Trash2 } from 'lucide-react';
+import { Bell, Plus, PushPin, Trash } from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 import { StatusBadge } from '../../../components/StatusBadge.jsx';
@@ -98,9 +98,9 @@ export function NotificationsTab() {
             setFormError('');
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
-          <Plus className="h-4 w-4" />
+          <Plus size={16} weight="bold" />
           <span>Broadcast Notification</span>
         </button>
       </div>
@@ -133,13 +133,13 @@ export function NotificationsTab() {
             >
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
-                    <Bell className="h-3.5 w-3.5" />
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FBF6EA] text-[#8C6A22]">
+                    <Bell size={14} weight="duotone" />
                   </span>
-                  <h3 className="text-sm font-semibold text-[#0B2545]">{n.title}</h3>
+                  <h3 className="text-sm font-semibold text-[#0A2240]">{n.title}</h3>
                   {n.isPinned && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0B2545] px-2 py-0.5 text-[10px] font-bold text-[#E3C68A]">
-                      <Pin className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0A2240] px-2 py-0.5 text-[10px] font-bold text-[#DFB963]">
+                      <PushPin size={12} weight="fill" />
                       PINNED
                     </span>
                   )}
@@ -165,10 +165,10 @@ export function NotificationsTab() {
               <button
                 type="button"
                 onClick={() => handleDelete(n.id)}
-                className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                 title="Delete Notification"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash size={14} weight="regular" />
               </button>
             </div>
           ))

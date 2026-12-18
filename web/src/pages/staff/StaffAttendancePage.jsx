@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Clock, LogIn, LogOut, Plus } from 'lucide-react';
+import { Clock, Plus, SignIn, SignOut } from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -130,8 +130,8 @@ export function StaffAttendancePage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Attendance &amp; Punch</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Attendance &amp; Punch</h1>
+          <p className="text-xs text-[#64748B]">
             Daily punch clock, monthly attendance log, and correction requests
           </p>
         </div>
@@ -142,7 +142,7 @@ export function StaffAttendancePage() {
             setCorrError('');
             setCorrOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E9F2] bg-white px-3.5 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E8EC] bg-white px-3.5 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
         >
           <Plus className="h-4 w-4" />
           <span>Request Correction</span>
@@ -150,28 +150,28 @@ export function StaffAttendancePage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {notice}
         </div>
       )}
 
       {/* Punch Action Card */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
+      <div className="prestige-card flex flex-wrap items-center justify-between gap-4 rounded-xl p-5">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
-            <Clock className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] text-[#8C6A22]">
+            <Clock className="h-5 w-5" weight="duotone" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-[#0B2545]">Today&apos;s Status</p>
-            <p className="mt-0.5 text-xs text-slate-600">
-              Punch In: <strong>{formatTime(todayRecord?.punchInTime)}</strong> • Punch Out:{' '}
-              <strong>{formatTime(todayRecord?.punchOutTime)}</strong> • Work Hours:{' '}
-              <strong>
+            <p className="font-heading text-sm font-semibold text-[#0A2240]">Today&apos;s Status</p>
+            <p className="mt-0.5 text-xs text-[#334155]">
+              Punch In: <strong className="font-tabular">{formatTime(todayRecord?.punchInTime)}</strong> • Punch Out:{' '}
+              <strong className="font-tabular">{formatTime(todayRecord?.punchOutTime)}</strong> • Work Hours:{' '}
+              <strong className="font-tabular">
                 {todayRecord?.workHours !== null && todayRecord?.workHours !== undefined
                   ? `${todayRecord.workHours} hrs`
                   : '—'}
@@ -189,9 +189,9 @@ export function StaffAttendancePage() {
               type="button"
               disabled={punching}
               onClick={() => handlePunch('in')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
             >
-              <LogIn className="h-3.5 w-3.5" />
+              <SignIn className="h-3.5 w-3.5" />
               <span>Punch In</span>
             </button>
           )}
@@ -200,9 +200,9 @@ export function StaffAttendancePage() {
               type="button"
               disabled={punching}
               onClick={() => handlePunch('out')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C5A059] px-4 py-2 text-xs font-semibold text-[#0B2545] hover:bg-[#DEBF81] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C89B3C] px-4 py-2 text-xs font-semibold text-[#0A2240] transition-colors hover:bg-[#E8CA7A] disabled:opacity-60"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <SignOut className="h-3.5 w-3.5" />
               <span>Punch Out</span>
             </button>
           )}
@@ -212,12 +212,12 @@ export function StaffAttendancePage() {
       {/* History Table */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#0B2545]">Attendance History</h2>
+          <h2 className="font-heading text-sm font-semibold text-[#0A2240]">Attendance History</h2>
           <div className="flex gap-2">
             <select
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+              className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs text-[#0A2240]"
             >
               {Array.from({ length: 12 }, (_, idx) => (
                 <option key={idx + 1} value={String(idx + 1)}>
@@ -228,7 +228,7 @@ export function StaffAttendancePage() {
             <select
               value={year}
               onChange={(e) => setYear(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+              className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-1.5 text-xs text-[#0A2240]"
             >
               {[now.getUTCFullYear() - 1, now.getUTCFullYear(), now.getUTCFullYear() + 1].map(
                 (y) => (
@@ -241,10 +241,10 @@ export function StaffAttendancePage() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+        <div className="prestige-card overflow-hidden rounded-xl">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead className="bg-[#FAF6EC] text-[#0B2545]">
+            <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+              <thead className="bg-[#FAF9F6] text-[#0A2240]">
                 <tr>
                   <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Date</th>
                   <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Status</th>
@@ -411,14 +411,14 @@ export function StaffAttendancePage() {
             <button
               type="button"
               onClick={() => setCorrOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+              className="rounded-lg border border-[#E6E8EC] px-4 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={corrSaving}
-              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+              className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
             >
               {corrSaving ? 'Submitting...' : 'Submit Request'}
             </button>

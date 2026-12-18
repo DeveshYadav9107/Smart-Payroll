@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Camera } from 'lucide-react';
+import { Camera } from '@phosphor-icons/react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -104,29 +104,30 @@ export function StudentProfilePage() {
       </div>
 
       {/* Profile Photo & Read-Only Academic Info */}
-      <div className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
-        <div className="mb-4 flex flex-wrap items-center gap-4 border-b border-slate-100 pb-4">
+      <div className="prestige-card rounded-xl p-5">
+        <div className="mb-4 flex flex-wrap items-center gap-4 border-b border-[#F1F3F6] pb-4">
           {profile?.photoUrl ? (
             <img
               src={profile.photoUrl}
               alt={`${profile.firstName} ${profile.lastName}`}
-              className="h-20 w-20 rounded-full border-4 border-[#DEBF81] object-cover shadow-sm"
+              className="h-20 w-20 rounded-full border-4 border-[#E8CA7A] object-cover shadow-sm"
             />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#DEBF81] bg-[#0B2545] text-xl font-bold text-[#E3C68A] shadow-sm">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#E8CA7A] bg-[#0A2240] text-xl font-bold text-[#E8CA7A] shadow-sm">
               {(profile?.firstName || 'S').charAt(0).toUpperCase()}
               {(profile?.lastName || '').charAt(0).toUpperCase()}
             </div>
           )}
           <div>
-            <h2 className="text-sm font-bold text-[#0B2545]">
+            <h2 className="font-heading text-sm font-bold text-[#0A2240]">
               {profile?.firstName} {profile?.lastName}
             </h2>
-            <p className="text-xs text-slate-500">
-              Class {profile?.className} — Section {profile?.section} • Roll #{profile?.rollNumber}
+            <p className="text-xs text-[#64748B]">
+              Class {profile?.className} — Section {profile?.section} •{' '}
+              <span className="font-tabular">Roll #{profile?.rollNumber}</span>
             </p>
-            <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C5A059] bg-[#FAF6EC] px-3 py-1.5 text-xs font-semibold text-[#0B2545] hover:bg-[#F2E6CA]">
-              <Camera className="h-3.5 w-3.5 text-[#85662D]" />
+            <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] px-3 py-1.5 text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]">
+              <Camera className="h-3.5 w-3.5 text-[#8C6A22]" weight="duotone" />
               <span>{uploadingPhoto ? 'Uploading...' : 'Change Photo (max 3 MB)'}</span>
               <input
                 type="file"
@@ -139,39 +140,39 @@ export function StudentProfilePage() {
           </div>
         </div>
 
-        <h2 className="mb-3 pb-1 text-sm font-semibold text-[#0B2545]">
+        <h2 className="font-heading mb-3 pb-1 text-sm font-semibold text-[#0A2240]">
           Academic Information (Read-Only)
         </h2>
         <dl className="grid gap-3 text-xs sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-            <dt className="text-slate-500">Full Name</dt>
-            <dd className="mt-0.5 font-semibold text-[#0B2545]">
+          <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+            <dt className="text-[#64748B]">Full Name</dt>
+            <dd className="mt-0.5 font-semibold text-[#0A2240]">
               {profile?.firstName} {profile?.lastName}
             </dd>
           </div>
-          <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-            <dt className="text-slate-500">Roll Number</dt>
-            <dd className="mt-0.5 font-mono font-semibold text-[#0B2545]">
+          <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+            <dt className="text-[#64748B]">Roll Number</dt>
+            <dd className="font-tabular mt-0.5 font-semibold text-[#0A2240]">
               {profile?.rollNumber}
             </dd>
           </div>
-          <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-            <dt className="text-slate-500">Student Code</dt>
-            <dd className="mt-0.5 font-mono text-[#0B2545]">{profile?.studentCode}</dd>
+          <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+            <dt className="text-[#64748B]">Student Code</dt>
+            <dd className="font-tabular mt-0.5 text-[#0A2240]">{profile?.studentCode}</dd>
           </div>
-          <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-            <dt className="text-slate-500">Class &amp; Section</dt>
-            <dd className="mt-0.5 font-semibold text-[#0B2545]">
+          <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+            <dt className="text-[#64748B]">Class &amp; Section</dt>
+            <dd className="mt-0.5 font-semibold text-[#0A2240]">
               {profile?.className} - {profile?.section}
             </dd>
           </div>
-          <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-            <dt className="text-slate-500">Academic Year</dt>
-            <dd className="mt-0.5 text-[#0B2545]">{profile?.academicYear}</dd>
+          <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+            <dt className="text-[#64748B]">Academic Year</dt>
+            <dd className="font-tabular mt-0.5 text-[#0A2240]">{profile?.academicYear}</dd>
           </div>
-          <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-            <dt className="text-slate-500">Guardian</dt>
-            <dd className="mt-0.5 text-[#0B2545]">{profile?.guardianName || '—'}</dd>
+          <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+            <dt className="text-[#64748B]">Guardian</dt>
+            <dd className="mt-0.5 text-[#0A2240]">{profile?.guardianName || '—'}</dd>
           </div>
         </dl>
       </div>
@@ -180,59 +181,59 @@ export function StudentProfilePage() {
         {/* Editable Contact Form */}
         <form
           onSubmit={handleSaveContact}
-          className="space-y-4 rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs"
+          className="prestige-card space-y-4 rounded-xl p-5"
         >
-          <h2 className="border-b border-slate-100 pb-2 text-sm font-semibold text-[#0B2545]">
+          <h2 className="font-heading border-b border-[#F1F3F6] pb-2 text-sm font-semibold text-[#0A2240]">
             Update Contact Info
           </h2>
 
           {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
               {error}
             </div>
           )}
           {success && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+            <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
               {success}
             </div>
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Student Phone</label>
+            <label className="mb-1 block text-xs font-medium text-[#334155]">Student Phone</label>
             <input
               type="text"
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-sm focus:border-[#C89B3C] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-medium text-[#334155]">
               Guardian Phone
             </label>
             <input
               type="text"
               value={form.guardianPhone}
               onChange={(e) => setForm((p) => ({ ...p, guardianPhone: e.target.value }))}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-sm focus:border-[#C89B3C] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Address</label>
+            <label className="mb-1 block text-xs font-medium text-[#334155]">Address</label>
             <textarea
               rows={2}
               value={form.address}
               onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-sm focus:border-[#C89B3C] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+            className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
           >
             {saving ? 'Saving...' : 'Save Contact Details'}
           </button>

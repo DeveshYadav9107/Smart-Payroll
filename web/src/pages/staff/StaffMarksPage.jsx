@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
-  Award,
   BookOpen,
-  CheckCircle2,
-  ClipboardEdit,
+  CheckCircle,
+  ClipboardText,
+  MagnifyingGlass,
   Plus,
-  Search,
   ShieldCheck,
+  Trophy,
   Users,
-} from 'lucide-react';
+  Warning,
+} from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { ModalShell } from '../../components/ModalShell.jsx';
@@ -286,17 +286,17 @@ export function StaffMarksPage() {
           type="button"
           onClick={openCreateModal}
           disabled={assignments.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#123663] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Plus className="h-4 w-4 text-[#DEBF81]" />
+          <Plus className="h-4 w-4 text-[#E8CA7A]" />
           Add Subject / Exam
         </button>
       </div>
 
       {/* Assigned Subjects Banner */}
       {assignments.length === 0 ? (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+        <div className="flex items-start gap-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-xs text-[#B45309]">
+          <Warning className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" weight="fill" />
           <div>
             <p className="font-bold">No Assigned Subjects Found</p>
             <p className="mt-0.5 text-amber-800">
@@ -310,7 +310,7 @@ export function StaffMarksPage() {
         <div className="rounded-xl border border-[#E3C68A]/70 bg-[#FAF6EC] px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B2545]">
-              <ShieldCheck className="h-4 w-4 text-[#85662D]" />
+              <ShieldCheck className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
               Your Assigned Subjects:
             </span>
             {assignments.map((a) => (
@@ -328,7 +328,7 @@ export function StaffMarksPage() {
       {notice && (
         <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <CheckCircle className="h-4 w-4 shrink-0" weight="fill" />
             {notice}
           </span>
           <button
@@ -375,7 +375,7 @@ export function StaffMarksPage() {
             Filter by Exam Name
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+            <MagnifyingGlass className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64748B]" />
             <input
               type="text"
               value={examFilter}
@@ -390,8 +390,8 @@ export function StaffMarksPage() {
       {/* Subject Exams Table */}
       <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
         <div className="flex items-center justify-between border-b border-[#E5E9F2] bg-[#FAF6EC]/70 px-4 py-3">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0B2545]">
-            <BookOpen className="h-4 w-4 text-[#C5A059]" />
+          <div className="font-heading flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0A2240]">
+            <BookOpen className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
             Your Assigned Subject Assessments ({subjects.length})
           </div>
         </div>
@@ -447,7 +447,7 @@ export function StaffMarksPage() {
                         onClick={() => openMarksModal(item)}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#C5A059] bg-[#FAF6EC] px-3 py-1.5 text-xs font-semibold text-[#0B2545] transition hover:bg-[#F2E6CA]"
                       >
-                        <ClipboardEdit className="h-3.5 w-3.5 text-[#85662D]" />
+                        <ClipboardText className="h-3.5 w-3.5 text-[#8C6A22]" />
                         Enter / Edit Marks
                       </button>
                     </td>
@@ -641,7 +641,7 @@ export function StaffMarksPage() {
               Loading class roster and existing marks...
             </div>
           ) : rosterRows.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#E5E9F2] py-8 text-center text-sm text-slate-500">
+            <div className="rounded-lg border border-dashed border-[#E6E8EC] py-8 text-center text-sm text-[#64748B]">
               <Users className="mx-auto mb-2 h-6 w-6 text-slate-400" />
               No active students found in {selectedSchedule?.className} Section{' '}
               {selectedSchedule?.section}.
@@ -738,8 +738,8 @@ export function StaffMarksPage() {
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9F2] pt-3">
-            <div className="flex items-center gap-1.5 text-xs text-slate-500">
-              <Award className="h-4 w-4 text-[#C5A059]" />
+            <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
+              <Trophy className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
               Grades (A+ to F) are automatically calculated and visible on each student&apos;s My
               Marks portal.
             </div>

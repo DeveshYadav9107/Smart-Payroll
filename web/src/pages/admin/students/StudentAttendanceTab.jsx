@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Save } from 'lucide-react';
+import { FloppyDisk } from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 
@@ -116,28 +116,28 @@ export function StudentAttendanceTab() {
           type="button"
           disabled={saving || students.length === 0}
           onClick={handleSave}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
         >
-          <Save className="h-3.5 w-3.5" />
+          <FloppyDisk size={14} weight="regular" />
           <span>{saving ? 'Saving...' : 'Save Attendance'}</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {notice}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FBF6EA] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Roll #</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Student</th>
@@ -163,8 +163,8 @@ export function StudentAttendanceTab() {
                 students.map((s) => {
                   const rowMark = marks[s.id] || { status: 'PRESENT', remarks: '' };
                   return (
-                    <tr key={s.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-2.5 font-mono font-medium text-slate-800">
+                    <tr key={s.id} className="transition-colors hover:bg-[#FAF9F6]">
+                      <td className="px-4 py-2.5 font-tabular font-medium text-[#0A2240]">
                         {s.rollNumber}
                       </td>
                       <td className="px-4 py-2.5 font-semibold text-slate-900">

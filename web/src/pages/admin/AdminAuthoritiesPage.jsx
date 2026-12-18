@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Building2,
+  Buildings,
   Camera,
-  CheckCircle2,
-  Edit2,
-  Mail,
+  CheckCircle,
+  Envelope,
+  PencilSimple,
   Phone,
   Plus,
-  Trash2,
+  Trash,
   UserCheck,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { ModalShell } from '../../components/ModalShell.jsx';
@@ -172,8 +172,8 @@ export function AdminAuthoritiesPage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">School Authorities &amp; Heads</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">School Authorities &amp; Heads</h1>
+          <p className="text-xs text-[#64748B]">
             Configure leadership cards shown in &ldquo;Know Your Authorities &amp; My
             Teachers&rdquo; on Student Portals
           </p>
@@ -182,17 +182,17 @@ export function AdminAuthoritiesPage() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
-          <Plus className="h-4 w-4 text-[#DEBF81]" />
+          <Plus className="h-4 w-4 text-[#E8CA7A]" />
           Add School Authority
         </button>
       </div>
 
       {notice && (
-        <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
+        <div className="flex items-center justify-between rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2.5 text-sm text-[#047857]">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <CheckCircle className="h-4 w-4 shrink-0" weight="fill" />
             {notice}
           </span>
           <button
@@ -206,17 +206,17 @@ export function AdminAuthoritiesPage() {
       )}
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-xl border border-[#E5E9F2] bg-white p-8 text-center text-sm text-slate-500">
+        <div className="prestige-card rounded-xl p-8 text-center text-sm text-[#64748B]">
           Loading school authorities...
         </div>
       ) : authorities.length === 0 ? (
-        <div className="rounded-xl border border-[#E5E9F2] bg-white p-8 text-center text-sm text-slate-500">
+        <div className="prestige-card rounded-xl p-8 text-center text-sm text-[#64748B]">
           <UserCheck className="mx-auto mb-2 h-7 w-7 text-slate-300" />
           No school authorities configured yet.
         </div>
@@ -225,7 +225,7 @@ export function AdminAuthoritiesPage() {
           {authorities.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-[#C5A059]/45 bg-white shadow-xs"
+              className="prestige-card flex flex-col overflow-hidden rounded-xl"
             >
               <div className="relative flex flex-col items-center pt-5 pb-4">
                 <div className="absolute top-3 left-3">
@@ -242,16 +242,16 @@ export function AdminAuthoritiesPage() {
                   <img
                     src={item.photoUrl}
                     alt={item.name}
-                    className="h-24 w-24 rounded-full border-2 border-[#C5A059] object-cover shadow-sm"
+                    className="h-24 w-24 rounded-full border-2 border-[#C89B3C] object-cover shadow-sm"
                   />
                 ) : (
-                  <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#C5A059] bg-[#0B2545] text-xl font-bold text-[#E3C68A] shadow-sm">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#C89B3C] bg-[#0A2240] text-xl font-bold text-[#E8CA7A] shadow-sm">
                     {initialsOf(item.name)}
                   </div>
                 )}
 
-                <label className="mt-2.5 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#C5A059] bg-[#FAF6EC] px-2.5 py-1 text-[11px] font-semibold text-[#0B2545] hover:bg-[#F2E6CA]">
-                  <Camera className="h-3 w-3 text-[#85662D]" />
+                <label className="mt-2.5 inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#E6D5A9] bg-[#FBF6EA] px-2.5 py-1 text-[11px] font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]">
+                  <Camera className="h-3 w-3 text-[#8C6A22]" weight="duotone" />
                   <span>{uploadingId === item.id ? 'Uploading...' : 'Upload Photo'}</span>
                   <input
                     type="file"
@@ -267,51 +267,51 @@ export function AdminAuthoritiesPage() {
                 </label>
               </div>
 
-              <div className="border-y border-[#C5A059]/25 bg-[#FAF6EC] px-3 py-2 text-center text-xs font-bold uppercase tracking-wider text-[#0B2545]">
+              <div className="border-y border-[#E6D5A9] bg-[#FBF6EA] px-3 py-2 text-center text-xs font-bold uppercase tracking-wider text-[#0A2240]">
                 {item.roleBadge}
               </div>
 
               <div className="flex-1 space-y-1.5 p-4 text-xs">
-                <p className="text-sm font-bold text-[#0B2545]">{item.name}</p>
-                <p className="font-medium text-slate-700">{item.designation}</p>
+                <p className="font-heading text-sm font-bold text-[#0A2240]">{item.name}</p>
+                <p className="font-medium text-[#334155]">{item.designation}</p>
                 {item.department && (
-                  <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                    <Building2 className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+                  <p className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
+                    <Buildings className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" weight="duotone" />
                     <span>{item.department}</span>
                   </p>
                 )}
                 {item.email && (
-                  <p className="flex items-center gap-1.5 text-[11px] text-slate-600">
-                    <Mail className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
+                  <p className="flex items-center gap-1.5 text-[11px] text-[#334155]">
+                    <Envelope className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" weight="duotone" />
                     <span className="truncate">{item.email}</span>
                   </p>
                 )}
                 {item.phone && (
-                  <p className="flex items-center gap-1.5 text-[11px] text-slate-600">
-                    <Phone className="h-3.5 w-3.5 shrink-0 text-[#C5A059]" />
-                    <span>{item.phone}</span>
+                  <p className="flex items-center gap-1.5 text-[11px] text-[#334155]">
+                    <Phone className="h-3.5 w-3.5 shrink-0 text-[#C89B3C]" weight="duotone" />
+                    <span className="font-tabular">{item.phone}</span>
                   </p>
                 )}
                 {item.officeHours && (
-                  <p className="text-[11px] text-slate-400">Hours: {item.officeHours}</p>
+                  <p className="text-[11px] text-[#64748B]">Hours: {item.officeHours}</p>
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-[#FAF6EC]/40 px-4 py-2.5">
+              <div className="flex items-center justify-end gap-2 border-t border-[#F1F3F6] bg-[#FAF9F6] px-4 py-2.5">
                 <button
                   type="button"
                   onClick={() => openEdit(item)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E9F2] bg-white px-2.5 py-1 text-xs font-semibold text-[#0B2545] hover:bg-[#FAF6EC]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E6E8EC] bg-white px-2.5 py-1 text-xs font-semibold text-[#0A2240] transition-colors hover:bg-[#FBF6EA]"
                 >
-                  <Edit2 className="h-3 w-3" />
+                  <PencilSimple className="h-3.5 w-3.5" />
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(item)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] bg-white px-2.5 py-1 text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash className="h-3.5 w-3.5" />
                   Delete
                 </button>
               </div>

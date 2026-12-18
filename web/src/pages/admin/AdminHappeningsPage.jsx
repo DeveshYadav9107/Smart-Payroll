@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  CalendarDays,
-  CheckCircle2,
-  Edit2,
-  ExternalLink,
+  ArrowSquareOut,
+  Calendar,
+  CheckCircle,
   Image as ImageIcon,
   Newspaper,
+  PencilSimple,
   Plus,
-  Trash2,
-  Video,
-} from 'lucide-react';
+  Trash,
+  VideoCamera,
+} from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { ModalShell } from '../../components/ModalShell.jsx';
@@ -163,8 +163,8 @@ export function AdminHappeningsPage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">School Happenings &amp; Achievements</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">School Happenings &amp; Achievements</h1>
+          <p className="text-xs text-[#64748B]">
             Publish school milestones, event photos, videos, and campus news to the Student
             Happenings feed
           </p>
@@ -173,17 +173,17 @@ export function AdminHappeningsPage() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
-          <Plus className="h-4 w-4 text-[#DEBF81]" />
+          <Plus className="h-4 w-4 text-[#E8CA7A]" />
           Add Happening
         </button>
       </div>
 
       {notice && (
-        <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
+        <div className="flex items-center justify-between rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2.5 text-sm text-[#047857]">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <CheckCircle className="h-4 w-4 shrink-0" weight="fill" />
             {notice}
           </span>
           <button
@@ -197,17 +197,17 @@ export function AdminHappeningsPage() {
       )}
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-xl border border-[#E5E9F2] bg-white p-8 text-center text-sm text-slate-500">
+        <div className="prestige-card rounded-xl p-8 text-center text-sm text-[#64748B]">
           Loading campus happenings...
         </div>
       ) : happenings.length === 0 ? (
-        <div className="rounded-xl border border-[#E5E9F2] bg-white p-8 text-center text-sm text-slate-500">
+        <div className="prestige-card rounded-xl p-8 text-center text-sm text-[#64748B]">
           <Newspaper className="mx-auto mb-2 h-7 w-7 text-slate-300" />
           No happenings added yet. Click &ldquo;Add Happening&rdquo; to share your first school
           achievement or event.
@@ -217,7 +217,7 @@ export function AdminHappeningsPage() {
           {happenings.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E5E9F2] bg-white shadow-xs"
+              className="prestige-card flex flex-col justify-between overflow-hidden rounded-xl"
             >
               <div>
                 {item.mediaType === 'IMAGE' && item.mediaUrl && (
@@ -239,10 +239,10 @@ export function AdminHappeningsPage() {
                       tone={item.isPublished ? 'success' : 'neutral'}
                     />
                   </div>
-                  <h2 className="mt-2.5 text-sm font-bold text-[#0B2545]">{item.title}</h2>
-                  <p className="mt-1 line-clamp-3 text-xs text-slate-600">{item.description}</p>
-                  <p className="mt-2 inline-flex items-center gap-1 text-[11px] text-slate-400">
-                    <CalendarDays className="h-3.5 w-3.5" />
+                  <h2 className="font-heading mt-2.5 text-sm font-bold text-[#0A2240]">{item.title}</h2>
+                  <p className="mt-1 line-clamp-3 text-xs text-[#334155]">{item.description}</p>
+                  <p className="font-tabular mt-2 inline-flex items-center gap-1 text-[11px] text-[#64748B]">
+                    <Calendar className="h-3.5 w-3.5" />
                     {formatDate(item.eventDate)}
                   </p>
                   {item.externalMediaUrl && (
@@ -250,30 +250,30 @@ export function AdminHappeningsPage() {
                       href={item.externalMediaUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-2 block truncate text-[11px] font-medium text-[#85662D] hover:underline"
+                      className="mt-2 block truncate text-[11px] font-medium text-[#8C6A22] hover:underline"
                     >
-                      <ExternalLink className="mr-1 inline h-3 w-3" />
+                      <ArrowSquareOut className="mr-1 inline h-3.5 w-3.5" />
                       {item.externalMediaUrl}
                     </a>
                   )}
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-[#FAF6EC]/40 px-4 py-2.5">
+              <div className="flex items-center justify-end gap-2 border-t border-[#F1F3F6] bg-[#FAF9F6] px-4 py-2.5">
                 <button
                   type="button"
                   onClick={() => openEdit(item)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E9F2] bg-white px-2.5 py-1 text-xs font-semibold text-[#0B2545] hover:bg-[#FAF6EC]"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E6E8EC] bg-white px-2.5 py-1 text-xs font-semibold text-[#0A2240] transition-colors hover:bg-[#FBF6EA]"
                 >
-                  <Edit2 className="h-3 w-3" />
+                  <PencilSimple className="h-3.5 w-3.5" />
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDelete(item)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] bg-white px-2.5 py-1 text-xs font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash className="h-3.5 w-3.5" />
                   Delete
                 </button>
               </div>
@@ -353,9 +353,9 @@ export function AdminHappeningsPage() {
               <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
                 Upload Image (max 10 MB) or Video (max 25 MB)
               </label>
-              <div className="flex items-center gap-2 rounded-lg border border-dashed border-[#C5A059] bg-[#FAF6EC]/40 p-3">
-                <ImageIcon className="h-4 w-4 shrink-0 text-[#85662D]" />
-                <Video className="h-4 w-4 shrink-0 text-[#85662D]" />
+              <div className="flex items-center gap-2 rounded-lg border border-dashed border-[#C89B3C] bg-[#FBF6EA]/50 p-3">
+                <ImageIcon className="h-4 w-4 shrink-0 text-[#8C6A22]" weight="duotone" />
+                <VideoCamera className="h-4 w-4 shrink-0 text-[#8C6A22]" weight="duotone" />
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"

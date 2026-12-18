@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Award, Pencil, Plus, Trash2 } from 'lucide-react';
+import { PencilSimple, Plus, Trash, Trophy } from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 import { ModalShell } from '../../../components/ModalShell.jsx';
@@ -212,9 +212,9 @@ export function ExamsResultsTab() {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
-          <Plus className="h-4 w-4" />
+          <Plus size={16} weight="bold" />
           <span>Add Exam Schedule</span>
         </button>
       </div>
@@ -276,16 +276,16 @@ export function ExamsResultsTab() {
                         <button
                           type="button"
                           onClick={() => openEnterMarks(ex)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#F2E6CA] bg-[#FAF6EC] px-2.5 py-1 text-[11px] font-medium text-[#0B2545] hover:bg-[#F2E6CA]"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6D5A9] bg-[#FBF6EA] px-2.5 py-1 text-[11px] font-medium text-[#0A2240] transition-colors hover:bg-[#F3E6C8]"
                         >
-                          <Award className="h-3 w-3 text-[#85662D]" /> Enter Marks
+                          <Trophy size={12} weight="duotone" className="text-[#8C6A22]" /> Enter Marks
                         </button>
                         <button
                           type="button"
                           onClick={() => openEdit(ex)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <PencilSimple size={14} weight="regular" />
                         </button>
                         <button
                           type="button"
@@ -293,9 +293,9 @@ export function ExamsResultsTab() {
                             setDeleteError('');
                             setDeleteTarget(ex);
                           }}
-                          className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash size={14} weight="regular" />
                         </button>
                       </div>
                     </td>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { QrCode } from 'lucide-react';
+import { QrCode } from '@phosphor-icons/react';
 import { studentApi } from '../api/studentApi.js';
 import { extractApiError } from '../api/authApi.js';
 import { ModalShell } from './ModalShell.jsx';
@@ -86,10 +86,10 @@ export function StudentPayFeeModal({ isOpen, onClose, feeRecord, onSuccess }) {
     >
       <div className="space-y-4">
         {/* Payment Gateway Info Box */}
-        <div className="rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/60 p-4">
+        <div className="rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] p-4">
           <div className="mb-2 flex items-center gap-2">
-            <QrCode className="h-4 w-4 text-[#85662D]" />
-            <h3 className="text-xs font-semibold text-[#0B2545]">
+            <QrCode className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
+            <h3 className="font-heading text-xs font-semibold text-[#0A2240]">
               Official School Payment Details
             </h3>
           </div>
@@ -222,14 +222,14 @@ export function StudentPayFeeModal({ isOpen, onClose, feeRecord, onSuccess }) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+              className="rounded-lg border border-[#E6E8EC] px-4 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+              className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
             >
               {submitting ? 'Submitting...' : 'Submit Payment for Verification'}
             </button>

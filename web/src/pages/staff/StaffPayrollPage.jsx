@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText } from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -62,8 +62,8 @@ export function StaffPayrollPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Salary &amp; Payslip</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Salary &amp; Payslip</h1>
+          <p className="text-xs text-[#64748B]">
             View generated and paid monthly payslips with printable receipts
           </p>
         </div>
@@ -71,7 +71,7 @@ export function StaffPayrollPage() {
         <select
           value={year}
           onChange={(e) => setYear(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+          className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-2 text-xs text-[#0A2240]"
         >
           <option value="">All Years</option>
           {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
@@ -83,15 +83,15 @@ export function StaffPayrollPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Month / Year</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Payslip #</th>
@@ -122,17 +122,17 @@ export function StaffPayrollPage() {
                     Number(p.taxDeduction || 0) +
                     Number(p.otherDeductions || 0);
                   return (
-                    <tr key={p.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-medium text-slate-900">
+                    <tr key={p.id} className="hover:bg-[#FAF9F6]">
+                      <td className="font-tabular px-4 py-3 font-medium text-[#0A2240]">
                         {MONTHS[(p.month || 1) - 1]} {p.year}
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-700">
+                      <td className="font-tabular px-4 py-3 text-[#334155]">
                         {p.payslipNumber}
                       </td>
-                      <td className="px-4 py-3 text-slate-700">{money(p.grossSalary)}</td>
-                      <td className="px-4 py-3 text-rose-700">{money(deductions)}</td>
-                      <td className="px-4 py-3 font-semibold text-slate-900">
-                        {money(p.netSalary)}
+                      <td className="font-tabular px-4 py-3 text-[#334155]">₹{money(p.grossSalary)}</td>
+                      <td className="font-tabular px-4 py-3 text-[#B91C1C]">₹{money(deductions)}</td>
+                      <td className="font-tabular px-4 py-3 font-semibold text-[#0A2240]">
+                        ₹{money(p.netSalary)}
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge
@@ -144,9 +144,9 @@ export function StaffPayrollPage() {
                         <button
                           type="button"
                           onClick={() => openReceipt(p.id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#E5E9F2] px-2.5 py-1 text-[11px] font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6E8EC] px-2.5 py-1 text-[11px] font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                         >
-                          <FileText className="h-3 w-3" /> View Receipt
+                          <FileText className="h-3.5 w-3.5" /> View Receipt
                         </button>
                       </td>
                     </tr>

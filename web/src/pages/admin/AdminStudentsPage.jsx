@@ -27,22 +27,24 @@ export function AdminStudentsPage() {
   return (
     <section className="space-y-5">
       <div>
-        <h1 className="text-lg font-bold text-[#0B2545]">Students &amp; Academics Hub</h1>
+        <h1 className="text-xl font-bold tracking-tight text-[#0A2240]">
+          Students &amp; Academics Hub
+        </h1>
         <p className="text-xs text-slate-500">
           Manage admissions, daily class attendance, timetables, examinations, fee verification, leaves, and notices
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-1 rounded-xl border border-[#E5E9F2] bg-white p-1.5 shadow-xs">
+      <div className="prestige-card flex flex-wrap gap-1 p-1.5">
         {TABS.map((tab) => (
           <button
             key={tab.key}
             type="button"
             onClick={() => setActiveTab(tab.key)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
               activeTab === tab.key
-                ? 'bg-[#0B2545] text-[#E3C68A]'
-                : 'text-slate-600 hover:bg-[#FAF6EC] hover:text-[#0B2545]'
+                ? 'bg-[#0A2240] text-[#DFB963]'
+                : 'text-slate-600 hover:bg-[#FBF6EA] hover:text-[#0A2240]'
             }`}
           >
             {tab.label}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 import { ModalShell } from '../../../components/ModalShell.jsx';
@@ -142,23 +142,23 @@ export function TimetableTab() {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
-          <Plus className="h-4 w-4" />
+          <Plus size={16} weight="bold" />
           <span>Add Period</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FBF6EA] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Class</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Day</th>
@@ -184,16 +184,16 @@ export function TimetableTab() {
                 </tr>
               ) : (
                 slots.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-medium text-slate-900">
+                  <tr key={s.id} className="transition-colors hover:bg-[#FAF9F6]">
+                    <td className="px-4 py-3 font-medium text-[#0A2240]">
                       {s.className} - {s.section}
                     </td>
                     <td className="px-4 py-3 text-slate-700">{s.dayOfWeek}</td>
-                    <td className="px-4 py-3 text-slate-700">P{s.periodNumber}</td>
-                    <td className="px-4 py-3 text-slate-700">
+                    <td className="px-4 py-3 font-tabular text-slate-700">P{s.periodNumber}</td>
+                    <td className="px-4 py-3 font-tabular text-slate-700">
                       {s.startTime} - {s.endTime}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-slate-900">{s.subject}</td>
+                    <td className="px-4 py-3 font-semibold text-[#0A2240]">{s.subject}</td>
                     <td className="px-4 py-3 text-slate-600">
                       {s.teacherName || '—'} {s.roomNumber ? `• Room ${s.roomNumber}` : ''}
                     </td>
@@ -202,9 +202,9 @@ export function TimetableTab() {
                         <button
                           type="button"
                           onClick={() => openEdit(s)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <PencilSimple size={14} weight="regular" />
                         </button>
                         <button
                           type="button"
@@ -212,9 +212,9 @@ export function TimetableTab() {
                             setDeleteError('');
                             setDeleteTarget(s);
                           }}
-                          className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash size={14} weight="regular" />
                         </button>
                       </div>
                     </td>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download, FileSpreadsheet, Plus, Search, Trash2 } from 'lucide-react';
+import { DownloadSimple, FileText, MagnifyingGlass, Plus, Trash } from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
 import { extractApiError } from '../../../api/authApi.js';
 import { ModalShell } from '../../../components/ModalShell.jsx';
@@ -125,13 +125,13 @@ export function FeeStatementsTab() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+          <MagnifyingGlass size={16} weight="regular" className="pointer-events-none absolute top-2.5 left-3 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search statement # or student..."
-            className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-3 pl-9 text-xs"
+            className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-3 pl-9 text-xs text-[#0A2240]"
           />
         </div>
 
@@ -141,9 +141,9 @@ export function FeeStatementsTab() {
             setFormError('');
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
-          <Plus className="h-4 w-4 text-[#DEBF81]" />
+          <Plus size={16} weight="bold" className="text-[#DFB963]" />
           <span>Generate Official Statement</span>
         </button>
       </div>
@@ -159,10 +159,10 @@ export function FeeStatementsTab() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
-        <div className="flex items-center gap-2 border-b border-[#E5E9F2] bg-[#FAF6EC]/70 px-4 py-2.5 text-xs font-bold text-[#0B2545]">
-          <FileSpreadsheet className="h-4 w-4 text-[#85662D]" />
-          Issued Official Fee Statements ({statements.length})
+      <div className="prestige-card overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-[#E6E8EC] bg-[#FBF6EA]/70 px-4 py-2.5 text-xs font-bold text-[#0A2240]">
+          <FileText size={16} weight="duotone" className="text-[#8C6A22]" />
+          Issued Official Fee Statements (<span className="font-tabular">{statements.length}</span>)
         </div>
 
         <div className="overflow-x-auto">
@@ -231,18 +231,18 @@ export function FeeStatementsTab() {
                           type="button"
                           onClick={() => handleDownload(stmt)}
                           disabled={downloadingId === stmt.id}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#C5A059] bg-[#FAF6EC] px-2.5 py-1 text-[11px] font-semibold text-[#0B2545] hover:bg-[#F2E6CA]"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#C89B3C] bg-[#FBF6EA] px-2.5 py-1 text-[11px] font-semibold text-[#0A2240] transition-colors hover:bg-[#F3E6C8]"
                         >
-                          <Download className="h-3.5 w-3.5 text-[#85662D]" />
+                          <DownloadSimple size={14} weight="regular" className="text-[#8C6A22]" />
                           PDF
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(stmt)}
-                          className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                           title="Delete Statement"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash size={14} weight="regular" />
                         </button>
                       </div>
                     </td>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -120,8 +120,8 @@ export function NumberSeriesPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Number Series</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Number Series</h1>
+          <p className="text-xs text-[#64748B]">
             Configure auto-increment ID sequences for Staff, Payslips, Receipts, and Tickets
           </p>
         </div>
@@ -129,7 +129,7 @@ export function NumberSeriesPage() {
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
           <Plus className="h-4 w-4" />
           <span>Add Series</span>
@@ -137,15 +137,15 @@ export function NumberSeriesPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Module</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Prefix</th>
@@ -172,13 +172,13 @@ export function NumberSeriesPage() {
                 </tr>
               ) : (
                 seriesList.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-semibold text-slate-900">{item.moduleName}</td>
-                    <td className="px-4 py-3 text-slate-700">{item.prefix}</td>
-                    <td className="px-4 py-3 text-slate-700">{item.currentNumber}</td>
-                    <td className="px-4 py-3 text-slate-700">{item.paddingLength}</td>
-                    <td className="px-4 py-3 text-slate-500">{item.suffix || '—'}</td>
-                    <td className="px-4 py-3 font-mono font-semibold text-[#0B2545]">
+                  <tr key={item.id} className="hover:bg-[#FAF9F6]">
+                    <td className="px-4 py-3 font-semibold text-[#0A2240]">{item.moduleName}</td>
+                    <td className="font-tabular px-4 py-3 text-[#334155]">{item.prefix}</td>
+                    <td className="font-tabular px-4 py-3 text-[#334155]">{item.currentNumber}</td>
+                    <td className="font-tabular px-4 py-3 text-[#334155]">{item.paddingLength}</td>
+                    <td className="font-tabular px-4 py-3 text-[#64748B]">{item.suffix || '—'}</td>
+                    <td className="font-tabular px-4 py-3 font-semibold text-[#0A2240]">
                       {item.nextPreview}
                     </td>
                     <td className="px-4 py-3">
@@ -192,10 +192,10 @@ export function NumberSeriesPage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(item)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                           title="Edit Series"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <PencilSimple className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
@@ -203,10 +203,10 @@ export function NumberSeriesPage() {
                             setDeleteError('');
                             setDeleteTarget(item);
                           }}
-                          className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                           title="Delete Series"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </td>

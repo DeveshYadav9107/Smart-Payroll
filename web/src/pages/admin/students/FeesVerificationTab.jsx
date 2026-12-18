@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, ExternalLink, Plus, Trash2, X } from 'lucide-react';
+import { ArrowSquareOut, Check, Plus, Trash, X } from '@phosphor-icons/react';
 import { adminApi } from '../../../api/adminApi.js';
 import { paymentApi } from '../../../api/paymentApi.js';
 import { extractApiError } from '../../../api/authApi.js';
@@ -221,9 +221,9 @@ export function FeesVerificationTab() {
                             href={p.proofImageUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[#85662D] hover:text-[#0B2545] hover:underline"
+                            className="inline-flex items-center gap-1 font-medium text-[#8C6A22] transition-colors hover:text-[#0A2240] hover:underline"
                           >
-                            <ExternalLink className="h-3 w-3" /> View Proof
+                            <ArrowSquareOut size={12} weight="regular" /> View Proof
                           </a>
                         ) : (
                           <span className="text-slate-400">None</span>
@@ -238,16 +238,16 @@ export function FeesVerificationTab() {
                             <button
                               type="button"
                               onClick={() => handleVerifyPayment(p, 'APPROVED')}
-                              className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
+                              className="inline-flex items-center gap-1 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-medium text-[#047857] transition-colors hover:bg-emerald-100"
                             >
-                              <Check className="h-3 w-3" /> Approve
+                              <Check size={12} weight="bold" /> Approve
                             </button>
                             <button
                               type="button"
                               onClick={() => handleVerifyPayment(p, 'REJECTED')}
-                              className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-100"
+                              className="inline-flex items-center gap-1 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] transition-colors hover:bg-rose-100"
                             >
-                              <X className="h-3 w-3" /> Reject
+                              <X size={12} weight="bold" /> Reject
                             </button>
                           </div>
                         ) : (
@@ -273,9 +273,9 @@ export function FeesVerificationTab() {
               setFormError('');
               setAssignOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
           >
-            <Plus className="h-4 w-4" />
+            <Plus size={16} weight="bold" />
             <span>Assign Fee</span>
           </button>
         </div>
@@ -356,10 +356,10 @@ export function FeesVerificationTab() {
                               setDeleteError('');
                               setDeleteTarget(r);
                             }}
-                            className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                            className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                             title="Delete Fee Record"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash size={14} weight="regular" />
                           </button>
                         )}
                       </td>

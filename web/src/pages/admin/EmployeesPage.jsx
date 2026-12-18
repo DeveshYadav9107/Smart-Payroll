@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Camera, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
+import { Camera, MagnifyingGlass, PencilSimple, Plus, Power, Trash } from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { employeeApi } from '../../api/employeeApi.js';
 import { extractApiError } from '../../api/authApi.js';
@@ -296,8 +296,8 @@ export function EmployeesPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Employees</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Employees</h1>
+          <p className="text-xs text-[#64748B]">
             Manage staff profiles, departments, bank details, and salary structures
           </p>
         </div>
@@ -305,7 +305,7 @@ export function EmployeesPage() {
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
           <Plus className="h-4 w-4" />
           <span>Add Employee</span>
@@ -315,16 +315,16 @@ export function EmployeesPage() {
       {/* Filters */}
       <form
         onSubmit={handleFilterSubmit}
-        className="grid gap-2.5 rounded-xl border border-[#E5E9F2] bg-white p-3.5 shadow-xs sm:grid-cols-2 lg:grid-cols-5"
+        className="prestige-card grid gap-2.5 rounded-xl p-3.5 sm:grid-cols-2 lg:grid-cols-5"
       >
         <div className="relative lg:col-span-2">
-          <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#85662D]" />
+          <MagnifyingGlass className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#8C6A22]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, staff ID, email, phone..."
-            className="w-full rounded-lg border border-slate-300 py-2 pr-3 pl-9 text-xs focus:border-[#C5A059] focus:outline-none"
+            className="w-full rounded-lg border border-[#E6E8EC] py-2 pr-3 pl-9 text-xs focus:border-[#C89B3C] focus:outline-none"
           />
         </div>
 
@@ -465,15 +465,15 @@ export function EmployeesPage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(emp)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                           title="View / Edit Employee"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <PencilSimple className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleToggleStatus(emp)}
-                          className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                           title={emp.isActive ? 'Deactivate' : 'Activate'}
                         >
                           <Power className="h-3.5 w-3.5" />
@@ -484,10 +484,10 @@ export function EmployeesPage() {
                             setDeleteError('');
                             setDeleteTarget(emp);
                           }}
-                          className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                          className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                           title="Delete Employee"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </td>
@@ -561,7 +561,7 @@ export function EmployeesPage() {
               </p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C5A059] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0B2545] hover:bg-[#FAF6EC]">
-                  <Camera className="h-3.5 w-3.5 text-[#85662D]" />
+                  <Camera className="h-3.5 w-3.5 text-[#8C6A22]" weight="duotone" />
                   <span>{photoFile ? photoFile.name : 'Choose Photo'}</span>
                   <input
                     type="file"

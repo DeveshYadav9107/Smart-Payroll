@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Camera } from 'lucide-react';
+import { Camera } from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -112,36 +112,36 @@ export function StaffProfilePage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-lg font-bold text-[#0B2545]">Personal Information</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="font-heading text-lg font-bold text-[#0A2240]">Personal Information</h1>
+        <p className="text-xs text-[#64748B]">
           Update your contact details and review your employment & salary structure
         </p>
       </div>
 
       {/* Circular Photo Banner */}
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#E5E9F2] bg-white p-4 shadow-xs">
+      <div className="prestige-card flex flex-wrap items-center gap-4 rounded-xl p-4">
         {profile?.photoUrl ? (
           <img
             src={profile.photoUrl}
             alt={`${profile.firstName} ${profile.lastName}`}
-            className="h-16 w-16 rounded-full border-2 border-[#C5A059] object-cover"
+            className="h-16 w-16 rounded-full border-2 border-[#C89B3C] object-cover"
           />
         ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#C5A059] bg-[#0B2545] text-base font-bold text-[#E3C68A]">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#C89B3C] bg-[#0A2240] text-base font-bold text-[#E8CA7A]">
             {(profile?.firstName || 'S').charAt(0).toUpperCase()}
             {(profile?.lastName || '').charAt(0).toUpperCase()}
           </div>
         )}
         <div>
-          <h2 className="text-sm font-bold text-[#0B2545]">
+          <h2 className="font-heading text-sm font-bold text-[#0A2240]">
             {profile?.firstName} {profile?.lastName}
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#64748B]">
             {profile?.designation || profile?.employeeRole} • {profile?.department?.name || 'Staff'} •{' '}
-            <span className="font-mono">{profile?.staffId}</span>
+            <span className="font-tabular">{profile?.staffId}</span>
           </p>
-          <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C5A059] bg-[#FAF6EC] px-3 py-1 text-xs font-semibold text-[#0B2545] hover:bg-[#F2E6CA]">
-            <Camera className="h-3.5 w-3.5 text-[#85662D]" />
+          <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] px-3 py-1 text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]">
+            <Camera className="h-3.5 w-3.5 text-[#8C6A22]" weight="duotone" />
             <span>{uploadingPhoto ? 'Uploading...' : 'Change Photo (max 3 MB)'}</span>
             <input
               type="file"
@@ -241,7 +241,7 @@ export function StaffProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+              className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
             >
               {saving ? 'Saving...' : 'Save Personal Info'}
             </button>
@@ -249,68 +249,68 @@ export function StaffProfilePage() {
         </form>
 
         {/* Read-only Job, Bank & Salary Summary */}
-        <div className="space-y-4 rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
-          <h2 className="border-b border-slate-100 pb-2 text-sm font-semibold text-[#0B2545]">
+        <div className="prestige-card space-y-4 rounded-xl p-5">
+          <h2 className="font-heading border-b border-[#F1F3F6] pb-2 text-sm font-semibold text-[#0A2240]">
             Job, Bank &amp; Salary Structure (Read-Only)
           </h2>
 
           <dl className="grid gap-3 text-xs sm:grid-cols-2">
-            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-              <dt className="text-slate-500">Full Name</dt>
-              <dd className="mt-0.5 font-semibold text-[#0B2545]">
+            <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+              <dt className="text-[#64748B]">Full Name</dt>
+              <dd className="mt-0.5 font-semibold text-[#0A2240]">
                 {profile?.firstName} {profile?.lastName}
               </dd>
             </div>
-            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-              <dt className="text-slate-500">Staff ID</dt>
-              <dd className="mt-0.5 font-mono font-semibold text-[#0B2545]">
+            <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+              <dt className="text-[#64748B]">Staff ID</dt>
+              <dd className="font-tabular mt-0.5 font-semibold text-[#0A2240]">
                 {profile?.staffId}
               </dd>
             </div>
-            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-              <dt className="text-slate-500">Department</dt>
-              <dd className="mt-0.5 font-medium text-[#0B2545]">
+            <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+              <dt className="text-[#64748B]">Department</dt>
+              <dd className="mt-0.5 font-medium text-[#0A2240]">
                 {profile?.department?.name || '—'}
               </dd>
             </div>
-            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-              <dt className="text-slate-500">Role / Designation</dt>
-              <dd className="mt-0.5 font-medium text-[#0B2545]">
+            <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+              <dt className="text-[#64748B]">Role / Designation</dt>
+              <dd className="mt-0.5 font-medium text-[#0A2240]">
                 {profile?.employeeRole} {profile?.designation ? `(${profile.designation})` : ''}
               </dd>
             </div>
-            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-              <dt className="text-slate-500">Bank &amp; Account</dt>
-              <dd className="mt-0.5 font-medium text-[#0B2545]">
+            <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+              <dt className="text-[#64748B]">Bank &amp; Account</dt>
+              <dd className="font-tabular mt-0.5 font-medium text-[#0A2240]">
                 {profile?.bankName || '—'} {profile?.bankAccountNo ? `• ${profile.bankAccountNo}` : ''}
               </dd>
             </div>
-            <div className="rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
-              <dt className="text-slate-500">IFSC / PAN</dt>
-              <dd className="mt-0.5 font-mono font-medium text-[#0B2545]">
+            <div className="rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] p-3">
+              <dt className="text-[#64748B]">IFSC / PAN</dt>
+              <dd className="font-tabular mt-0.5 font-medium text-[#0A2240]">
                 {[profile?.ifscCode, profile?.panNumber].filter(Boolean).join(' / ') || '—'}
               </dd>
             </div>
           </dl>
 
-          <div className="rounded-lg border border-[#E5E9F2] p-3 text-xs">
-            <p className="mb-2 font-semibold text-[#0B2545]">Monthly Salary Breakdown</p>
+          <div className="rounded-lg border border-[#E6E8EC] p-3 text-xs">
+            <p className="font-heading mb-2 font-semibold text-[#0A2240]">Monthly Salary Breakdown</p>
             <div className="grid grid-cols-2 gap-y-1">
-              <span className="text-slate-500">Base Salary</span>
-              <span className="text-right font-medium">{formatMoney(profile?.baseSalary)}</span>
-              <span className="text-slate-500">HRA</span>
-              <span className="text-right font-medium">{formatMoney(profile?.hra)}</span>
-              <span className="text-slate-500">Allowances</span>
-              <span className="text-right font-medium">{formatMoney(profile?.allowances)}</span>
-              <span className="text-slate-500">PF / Tax Deductions</span>
-              <span className="text-right font-medium text-rose-700">
-                -{formatMoney((profile?.pfDeduction || 0) + (profile?.taxDeduction || 0))}
+              <span className="text-[#64748B]">Base Salary</span>
+              <span className="font-tabular text-right font-medium">₹{formatMoney(profile?.baseSalary)}</span>
+              <span className="text-[#64748B]">HRA</span>
+              <span className="font-tabular text-right font-medium">₹{formatMoney(profile?.hra)}</span>
+              <span className="text-[#64748B]">Allowances</span>
+              <span className="font-tabular text-right font-medium">₹{formatMoney(profile?.allowances)}</span>
+              <span className="text-[#64748B]">PF / Tax Deductions</span>
+              <span className="font-tabular text-right font-medium text-[#B91C1C]">
+                -₹{formatMoney((profile?.pfDeduction || 0) + (profile?.taxDeduction || 0))}
               </span>
-              <span className="border-t border-slate-100 pt-1 font-semibold text-[#0B2545]">
+              <span className="border-t border-[#F1F3F6] pt-1 font-semibold text-[#0A2240]">
                 Estimated Net
               </span>
-              <span className="border-t border-slate-100 pt-1 text-right font-bold text-[#0B2545]">
-                {formatMoney(profile?.netSalary)}
+              <span className="font-tabular border-t border-[#F1F3F6] pt-1 text-right font-bold text-[#0A2240]">
+                ₹{formatMoney(profile?.netSalary)}
               </span>
             </div>
           </div>

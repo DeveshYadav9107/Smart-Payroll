@@ -1,36 +1,37 @@
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Award,
+  ArrowRight,
   Bell,
   BookOpen,
   Bus,
-  CalendarDays,
+  Calendar,
   Camera,
-  CheckCircle2,
-  ChevronRight,
-  ClipboardCheck,
+  CaretRight,
+  CheckCircle,
+  ClipboardText,
   Clock,
   Eye,
-  EyeOff,
-  FileSpreadsheet,
+  EyeSlash,
   FileText,
   GraduationCap,
-  HelpCircle,
-  KeyRound,
-  LayoutGrid,
-  LogOut,
-  Menu,
+  Key,
+  List,
+  MagnifyingGlass,
   Newspaper,
+  Question,
   Receipt,
-  Search,
+  SignOut,
+  SquaresFour,
+  Trophy,
   User,
   UserCheck,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { authApi, extractApiError } from '../api/authApi.js';
 import { studentApi } from '../api/studentApi.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useSmoothScroll } from '../context/SmoothScrollContext.jsx';
 import { ModalShell } from '../components/ModalShell.jsx';
 
 const PAGE_TITLES = [
@@ -53,27 +54,27 @@ const PAGE_TITLES = [
 ];
 
 const DRAWER_MENU_ITEMS = [
-  { to: '/student/change-password', label: 'Change Password', icon: KeyRound },
+  { to: '/student/change-password', label: 'Change Password', icon: Key },
   { to: '/student/notifications', label: 'Announce', icon: Bell },
-  { to: '/student/marks', label: 'View Marks', icon: ClipboardCheck },
-  { to: '/student/attendance', label: 'Attendance', icon: CalendarDays },
+  { to: '/student/marks', label: 'View Marks', icon: ClipboardText },
+  { to: '/student/attendance', label: 'Attendance', icon: Calendar },
   { to: '/student/results', label: 'Results', icon: GraduationCap },
   { to: '/student/exams', label: 'Exams (Datesheet)', icon: BookOpen },
   { to: '/student/fees', label: 'Fee Details & Pay', icon: Receipt },
-  { to: '/student/fee-statements', label: 'Fee Statement', icon: FileSpreadsheet },
+  { to: '/student/fee-statements', label: 'Fee Statement', icon: FileText },
   { to: '/student/transport', label: 'Facilities & Transport', icon: Bus },
-  { to: '/student/scholarships', label: 'Scholarships', icon: Award },
-  { to: '/student/timetable', label: 'Time Table', icon: CalendarDays },
+  { to: '/student/scholarships', label: 'Scholarships', icon: Trophy },
+  { to: '/student/timetable', label: 'Time Table', icon: Calendar },
   { to: '/student/leaves', label: 'Leave Application', icon: FileText },
-  { to: '/student/support', label: 'Help & Support', icon: HelpCircle },
+  { to: '/student/support', label: 'Help & Support', icon: Question },
   { to: '/student/profile', label: 'My Profile', icon: User },
 ];
 
 const DESKTOP_SECTIONS = [
-  { id: 'sec-top', label: 'Overview & Quick Links', icon: LayoutGrid },
+  { id: 'sec-top', label: 'Overview & Quick Links', icon: SquaresFour },
   { id: 'sec-feed', label: 'Happenings & Announce', icon: Newspaper },
-  { id: 'sec-academics', label: 'Marks & Attendance', icon: ClipboardCheck },
-  { id: 'sec-finance', label: 'Fee & Statements', icon: FileSpreadsheet },
+  { id: 'sec-academics', label: 'Marks & Attendance', icon: ClipboardText },
+  { id: 'sec-finance', label: 'Fee & Statements', icon: FileText },
   { id: 'sec-exams', label: 'Exams & Results', icon: BookOpen },
   { id: 'sec-facilities', label: 'Transport & Scholarships', icon: Bus },
   { id: 'sec-services', label: 'Timetable, Leaves & Help', icon: Clock },
@@ -88,11 +89,13 @@ function getInitials(user) {
 
 export function StudentPortalLayout() {
   const { user, logout, refreshProfile } = useAuth();
+  const { scrollToSection } = useSmoothScroll();
   const location = useLocation();
   const navigate = useNavigate();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [menuSearch, setMenuSearch] = useState('');
+  const [desktopFilterQuery, setDesktopFilterQuery] = useState('');
   const [announcementsCount, setAnnouncementsCount] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState('sec-top');
 
@@ -111,6 +114,17 @@ export function StudentPortalLayout() {
   const [pwSaving, setPwSaving] = useState(false);
   const [pwMsg, setPwMsg] = useState('');
   const [pwErr, setPwErr] = useState('');
+
+  const formattedToday = useMemo(
+    () =>
+      new Date().toLocaleDateString('en-IN', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }),
+    []
+  );
 
   useEffect(() => {
     let active = true;
@@ -163,7 +177,7 @@ export function StudentPortalLayout() {
         }
       },
       {
-        rootMargin: '-18% 0px -65% 0px',
+        rootMargin: '-20% 0px -65% 0px',
         threshold: [0.05, 0.25],
       }
     );
@@ -190,11 +204,11 @@ export function StudentPortalLayout() {
     if (location.pathname !== '/student') {
       navigate('/student');
       setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 150);
+        scrollToSection(sectionId, -84);
+      }, 160);
       return;
     }
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollToSection(sectionId, -84);
   };
 
   const openProfileModal = async () => {
@@ -282,9 +296,9 @@ export function StudentPortalLayout() {
   const initials = getInitials(user);
 
   return (
-    <div className="flex min-h-screen bg-[#F7F8FB] text-[#0B2545]">
-      {/* Desktop Sticky Left Navy Sidebar (lg and above) */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col border-r border-[#081B33] bg-gradient-to-b from-[#081B33] to-[#0B2545] text-white">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#0A2240]">
+      {/* Fixed Desktop Left Deep Navy Sidebar (window remains clean single Lenis scroll root) */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col border-r border-[#081A33] bg-[#081A33] text-white">
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-4">
           <img
             src="/rms-logo.png"
@@ -292,42 +306,45 @@ export function StudentPortalLayout() {
             className="h-10 w-10 shrink-0 rounded-lg bg-white/95 object-contain p-1 shadow-xs"
           />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold tracking-tight text-white">
+            <p className="font-heading truncate text-xs font-bold tracking-[0.06em] uppercase text-[#E8CA7A]">
               RMS World School
             </p>
-            <p className="truncate text-[11px] font-medium text-[#E3C68A]">Student Portal</p>
+            <p className="truncate text-[11px] font-medium text-slate-300">Student Portal</p>
           </div>
         </div>
 
-        {/* Desktop Student Mini Profile */}
+        {/* Desktop Student Identity Strip */}
         <div className="shrink-0 border-b border-white/10 bg-white/5 px-4 py-3">
           <div className="flex items-center gap-3">
             {photoUrl ? (
               <img
                 src={photoUrl}
                 alt={user?.name}
-                className="h-10 w-10 shrink-0 rounded-full border-2 border-[#C5A059] object-cover"
+                className="h-10 w-10 shrink-0 rounded-full border-2 border-[#C89B3C] object-cover"
               />
             ) : (
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#C5A059] bg-[#C5A059]/20 text-xs font-bold text-[#E3C68A]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#C89B3C] bg-[#C89B3C]/20 text-xs font-bold text-[#E8CA7A]">
                 {initials}
               </div>
             )}
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-white">{user?.name}</p>
-              <p className="truncate text-[11px] text-[#E3C68A]">
+              <p className="truncate text-xs font-semibold text-white">{user?.name}</p>
+              <p className="truncate text-[11px] text-[#E8CA7A]">
                 Class {user?.className} — Section {user?.section}
               </p>
-              <p className="truncate font-mono text-[10px] text-slate-300">
-                {user?.userId || user?.rollNumber}
+              <p className="font-tabular truncate text-[10px] text-slate-300">
+                Roll: {user?.userId || user?.rollNumber}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Smooth-Scroll Section Anchors */}
-        <nav className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3">
-          <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        {/* Smooth-Scroll Section Anchors (Scroll-Spy synced) */}
+        <nav
+          data-lenis-prevent
+          className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2.5 py-3"
+        >
+          <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             Portal Sections
           </p>
           {DESKTOP_SECTIONS.map(({ id, label, icon: Icon }) => {
@@ -337,28 +354,31 @@ export function StudentPortalLayout() {
                 key={id}
                 type="button"
                 onClick={() => handleDesktopSectionClick(id)}
-                className={`flex w-full items-center gap-2.5 rounded-r-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
+                className={`flex w-full items-center gap-2.5 rounded-r-lg border-l-2 px-3 py-2 text-left text-xs font-medium transition-colors ${
                   isActive
-                    ? 'border-l-4 border-[#C5A059] bg-[#C5A059]/20 text-[#E3C68A]'
-                    : 'border-l-4 border-transparent text-[#CBD5E1] hover:bg-white/10 hover:text-white'
+                    ? 'border-[#C89B3C] bg-[#C89B3C]/15 text-[#E8CA7A]'
+                    : 'border-transparent text-[#CBD5E1] hover:bg-white/8 hover:text-white'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon
+                  className="h-4 w-4 shrink-0"
+                  weight={isActive ? 'duotone' : 'regular'}
+                />
                 <span className="truncate">{label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Bottom Utility Actions (Profile Modal, Change Password Modal, Logout) */}
+        {/* Bottom Utility Actions */}
         <div className="shrink-0 space-y-1.5 border-t border-white/10 p-3">
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={openProfileModal}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-[11px] font-medium text-[#CBD5E1] transition hover:bg-white/15 hover:text-white"
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-[11px] font-medium text-[#CBD5E1] transition-colors hover:bg-white/12 hover:text-white"
             >
-              <User className="h-3.5 w-3.5 text-[#E3C68A]" />
+              <User className="h-3.5 w-3.5 text-[#E8CA7A]" />
               <span>Profile</span>
             </button>
             <button
@@ -369,9 +389,9 @@ export function StudentPortalLayout() {
                 setPwErr('');
                 setPwModalOpen(true);
               }}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-[11px] font-medium text-[#CBD5E1] transition hover:bg-white/15 hover:text-white"
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2 py-2 text-[11px] font-medium text-[#CBD5E1] transition-colors hover:bg-white/12 hover:text-white"
             >
-              <KeyRound className="h-3.5 w-3.5 text-[#E3C68A]" />
+              <Key className="h-3.5 w-3.5 text-[#E8CA7A]" />
               <span>Password</span>
             </button>
           </div>
@@ -379,9 +399,9 @@ export function StudentPortalLayout() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#C5A059]/40 bg-[#C5A059]/15 px-3 py-2 text-xs font-semibold text-[#E3C68A] transition hover:bg-[#C5A059]/25"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#C89B3C]/40 bg-[#C89B3C]/15 px-3 py-2 text-xs font-semibold text-[#E8CA7A] transition-colors hover:bg-[#C89B3C]/25"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <SignOut className="h-3.5 w-3.5" />
             <span>Sign Out</span>
           </button>
         </div>
@@ -391,23 +411,18 @@ export function StudentPortalLayout() {
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#081B33]/60 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#081A33]/60 backdrop-blur-[1px]"
             onClick={() => setDrawerOpen(false)}
           />
           <aside className="relative z-10 flex h-full w-[82%] max-w-xs flex-col bg-white shadow-2xl">
-            <div
-              className="relative px-4 pt-6 pb-5 text-center"
-              style={{
-                background: 'linear-gradient(135deg, #C5A059 0%, #DEBF81 100%)',
-              }}
-            >
+            <div className="relative border-b border-[#E6D5A9] bg-[#FBF6EA] px-4 pt-6 pb-5 text-center">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="absolute top-3 right-3 rounded-full bg-white/30 p-1.5 text-[#0B2545] hover:bg-white/50"
+                className="absolute top-3 right-3 rounded-full border border-[#E6D5A9] bg-white p-1.5 text-[#0A2240] transition-colors hover:bg-[#FAF9F6]"
                 aria-label="Close Menu"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" weight="bold" />
               </button>
 
               {photoUrl ? (
@@ -417,36 +432,39 @@ export function StudentPortalLayout() {
                   className="mx-auto h-20 w-20 rounded-full border-4 border-white object-cover shadow-md"
                 />
               ) : (
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-[#0B2545] text-xl font-bold text-[#E3C68A] shadow-md">
+                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-[#0A2240] text-xl font-bold text-[#E8CA7A] shadow-md">
                   {initials}
                 </div>
               )}
 
-              <h2 className="mt-2.5 text-sm font-bold text-[#0B2545]">{user?.name}</h2>
-              <p className="font-mono text-xs font-semibold text-[#0B2545]/85">
+              <h2 className="font-heading mt-2.5 text-sm font-bold text-[#0A2240]">{user?.name}</h2>
+              <p className="font-tabular text-xs font-semibold text-[#8C6A22]">
                 {user?.userId || user?.rollNumber}
               </p>
-              <p className="mt-0.5 text-xs font-semibold text-[#0B2545]">
+              <p className="mt-0.5 text-xs font-medium text-[#334155]">
                 Class {user?.className} — Section {user?.section}
               </p>
             </div>
 
-            <div className="border-b border-[#E5E9F2] px-3 py-2.5">
+            <div className="border-b border-[#E6E8EC] px-3 py-2.5">
               <div className="relative">
-                <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
+                <MagnifyingGlass className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#64748B]" />
                 <input
                   type="text"
                   value={menuSearch}
                   onChange={(e) => setMenuSearch(e.target.value)}
                   placeholder="Search menu..."
-                  className="w-full rounded-xl bg-slate-100 py-2 pr-3 pl-9 text-xs text-[#0B2545] placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-[#C5A059]/40 focus:outline-none"
+                  className="w-full rounded-xl border border-[#E6E8EC] bg-[#FAF9F6] py-2 pr-3 pl-9 text-xs text-[#0A2240] placeholder:text-[#64748B] focus:border-[#C89B3C] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
-            <nav className="flex-1 divide-y divide-slate-100 overflow-y-auto px-2 py-1">
+            <nav
+              data-lenis-prevent
+              className="custom-scrollbar flex-1 divide-y divide-[#F1F3F6] overflow-y-auto px-2 py-1"
+            >
               {filteredDrawerItems.length === 0 ? (
-                <p className="py-6 text-center text-xs text-slate-400">
+                <p className="py-6 text-center text-xs text-[#64748B]">
                   No matching features found.
                 </p>
               ) : (
@@ -456,63 +474,80 @@ export function StudentPortalLayout() {
                     to={to}
                     onClick={() => setDrawerOpen(false)}
                     className={({ isActive }) =>
-                      `flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold transition ${
+                      `flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors ${
                         isActive
-                          ? 'bg-[#FAF6EC] text-[#0B2545]'
-                          : 'text-[#334155] hover:bg-slate-50'
+                          ? 'bg-[#FBF6EA] text-[#0A2240]'
+                          : 'text-[#334155] hover:bg-[#FAF9F6]'
                       }`
                     }
                   >
                     <span className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FAF6EC] text-[#85662D]">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] text-[#8C6A22]">
                         <Icon className="h-4 w-4" />
                       </span>
                       {label}
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <CaretRight className="h-4 w-4 text-[#64748B]" />
                   </NavLink>
                 ))
               )}
             </nav>
 
-            <div className="border-t border-[#E5E9F2] p-3">
+            <div className="border-t border-[#E6E8EC] p-3">
               <button
                 type="button"
                 onClick={handleLogout}
-                style={{
-                  background: 'linear-gradient(90deg, #C5A059 0%, #E3C68A 100%)',
-                }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold tracking-wide text-[#0B2545] shadow-md transition hover:brightness-105"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0A2240] py-2.5 text-xs font-bold tracking-wide text-white transition-colors hover:bg-[#13345E]"
               >
-                <span>LOGOUT</span>
-                <span aria-hidden="true">→</span>
+                <span>Sign Out</span>
+                <ArrowRight className="h-4 w-4 text-[#E8CA7A]" weight="bold" />
               </button>
             </div>
           </aside>
         </div>
       )}
 
-      {/* Main Content Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E9F2] bg-white px-4 lg:h-16 lg:px-6">
+      {/* Main Content Column (shifted right for fixed desktop sidebar) */}
+      <div className="flex min-h-screen min-w-0 flex-col lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[#E6E8EC] bg-white/90 px-4 backdrop-blur-md lg:px-6">
           <div className="flex items-center gap-3 lg:hidden">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="rounded-lg p-1.5 text-[#0B2545] hover:bg-[#FAF6EC]"
+              className="rounded-lg border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:bg-[#FBF6EA]"
               aria-label="Open Menu"
             >
-              <Menu className="h-5 w-5 text-[#85662D]" />
+              <List className="h-5 w-5 text-[#8C6A22]" />
             </button>
           </div>
 
-          <div className="text-center lg:text-left">
-            <h1 className="text-sm font-bold text-[#0B2545] lg:text-base">
-              {location.pathname === '/student' ? 'Student ERP Portal' : currentPageTitle}
+          <div className="min-w-0 text-center lg:text-left">
+            <h1 className="font-heading truncate text-sm font-bold text-[#0A2240] lg:text-base">
+              {location.pathname === '/student' ? 'Dashboard' : currentPageTitle}
             </h1>
+            <p className="hidden truncate text-[11px] text-[#64748B] lg:block">
+              RMS Portal / Student Dashboard{user?.academicYear ? ` • ${user.academicYear}` : ''}
+            </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            {location.pathname === '/student' && (
+              <div className="relative hidden md:block">
+                <MagnifyingGlass className="pointer-events-none absolute top-2.5 left-2.5 h-3.5 w-3.5 text-[#64748B]" />
+                <input
+                  type="text"
+                  value={desktopFilterQuery}
+                  onChange={(e) => setDesktopFilterQuery(e.target.value)}
+                  placeholder="Filter notices & links..."
+                  className="w-48 rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] py-1.5 pr-3 pl-8 text-xs text-[#0A2240] placeholder:text-[#64748B] transition-colors focus:border-[#C89B3C] focus:bg-white focus:outline-none lg:w-56"
+                />
+              </div>
+            )}
+
+            <span className="font-tabular hidden items-center rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] px-2.5 py-1.5 text-[11px] font-medium text-[#64748B] xl:inline-flex">
+              {formattedToday}
+            </span>
+
             <button
               type="button"
               onClick={() => {
@@ -522,12 +557,12 @@ export function StudentPortalLayout() {
                   navigate('/student/notifications');
                 }
               }}
-              className="relative rounded-lg border border-[#E5E9F2] bg-[#FAF6EC]/60 p-2 text-[#0B2545] hover:border-[#C5A059]"
+              className="relative rounded-lg border border-[#E6E8EC] bg-white p-2 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
               aria-label="Announcements"
             >
-              <Bell className="h-4 w-4 text-[#85662D]" />
+              <Bell className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
               {announcementsCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C5A059] px-1 text-[10px] font-bold text-[#0B2545]">
+                <span className="font-tabular absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C89B3C] px-1 text-[10px] font-bold text-[#0A2240]">
                   {announcementsCount > 99 ? '99+' : announcementsCount}
                 </span>
               )}
@@ -536,12 +571,12 @@ export function StudentPortalLayout() {
             <button
               type="button"
               onClick={openProfileModal}
-              className="hidden items-center gap-2 rounded-lg border border-[#E5E9F2] px-2.5 py-1.5 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC] lg:inline-flex"
+              className="hidden items-center gap-2 rounded-lg border border-[#E6E8EC] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA] lg:inline-flex"
             >
               {photoUrl ? (
                 <img src={photoUrl} alt={user?.name} className="h-6 w-6 rounded-full object-cover" />
               ) : (
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0B2545] text-[10px] font-bold text-[#E3C68A]">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0A2240] text-[10px] font-bold text-[#E8CA7A]">
                   {initials}
                 </span>
               )}
@@ -550,40 +585,48 @@ export function StudentPortalLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 pb-24 sm:p-6 lg:pb-8">
-          <Outlet />
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 pb-24 sm:p-6 lg:pb-10">
+          <Outlet context={{ searchQuery: desktopFilterQuery, setSearchQuery: setDesktopFilterQuery }} />
         </main>
       </div>
 
       {/* Fixed Mobile Bottom Nav (Strictly 2 Tabs on < lg) */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-2 border-t border-[#E5E9F2] bg-white shadow-lg lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid h-16 grid-cols-2 border-t border-[#E6E8EC] bg-white shadow-lg lg:hidden">
         <NavLink
           to="/student"
           end
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
+            `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
               isActive
-                ? 'border-t-2 border-[#C5A059] bg-[#FAF6EC]/70 text-[#0B2545]'
-                : 'text-slate-500'
+                ? 'border-t-2 border-[#C89B3C] bg-[#FBF6EA] text-[#0A2240]'
+                : 'text-[#64748B]'
             }`
           }
         >
-          <LayoutGrid className="h-5 w-5" />
-          <span>Dashboard</span>
+          {({ isActive }) => (
+            <>
+              <SquaresFour className="h-5 w-5" weight={isActive ? 'duotone' : 'regular'} />
+              <span>Dashboard</span>
+            </>
+          )}
         </NavLink>
 
         <NavLink
           to="/student/happenings"
           className={({ isActive }) =>
-            `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
+            `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
               isActive
-                ? 'border-t-2 border-[#C5A059] bg-[#FAF6EC]/70 text-[#0B2545]'
-                : 'text-slate-500'
+                ? 'border-t-2 border-[#C89B3C] bg-[#FBF6EA] text-[#0A2240]'
+                : 'text-[#64748B]'
             }`
           }
         >
-          <Newspaper className="h-5 w-5" />
-          <span>Happenings</span>
+          {({ isActive }) => (
+            <>
+              <Newspaper className="h-5 w-5" weight={isActive ? 'duotone' : 'regular'} />
+              <span>Happenings</span>
+            </>
+          )}
         </NavLink>
       </nav>
 
@@ -597,38 +640,39 @@ export function StudentPortalLayout() {
       >
         <div className="space-y-4">
           {profileErr && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
               {profileErr}
             </div>
           )}
           {profileMsg && (
-            <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <div className="flex items-center gap-2 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
+              <CheckCircle className="h-4 w-4 shrink-0" weight="fill" />
               <span>{profileMsg}</span>
             </div>
           )}
 
-          <div className="flex items-center gap-4 rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/60 p-3.5">
+          <div className="flex items-center gap-4 rounded-xl border border-[#E6D5A9] bg-[#FBF6EA] p-3.5">
             {profileData?.photoUrl || photoUrl ? (
               <img
                 src={profileData?.photoUrl || photoUrl}
                 alt={user?.name}
-                className="h-16 w-16 rounded-full border-2 border-[#C5A059] object-cover"
+                className="h-16 w-16 rounded-full border-2 border-[#C89B3C] object-cover"
               />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#C5A059] bg-[#0B2545] text-base font-bold text-[#E3C68A]">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#C89B3C] bg-[#0A2240] text-base font-bold text-[#E8CA7A]">
                 {initials}
               </div>
             )}
             <div className="text-xs">
-              <p className="font-bold text-[#0B2545]">
+              <p className="font-heading font-bold text-[#0A2240]">
                 {profileData ? `${profileData.firstName} ${profileData.lastName}` : user?.name}
               </p>
-              <p className="text-slate-600">
-                Class {user?.className} — Section {user?.section} • Roll #{user?.rollNumber}
+              <p className="text-[#334155]">
+                Class {user?.className} — Section {user?.section} •{' '}
+                <span className="font-tabular">Roll #{user?.rollNumber}</span>
               </p>
-              <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C5A059] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0B2545] hover:bg-[#FAF6EC]">
-                <Camera className="h-3.5 w-3.5 text-[#85662D]" />
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C89B3C] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0A2240] transition-colors hover:bg-[#FAF9F6]">
+                <Camera className="h-3.5 w-3.5 text-[#8C6A22]" />
                 <span>{profilePhotoUploading ? 'Uploading...' : 'Upload Photo (max 3 MB)'}</span>
                 <input
                   type="file"
@@ -643,18 +687,18 @@ export function StudentPortalLayout() {
 
           <form onSubmit={handleSaveProfileModal} className="space-y-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
+              <label className="mb-1 block text-xs font-semibold text-[#0A2240]">
                 Student Phone
               </label>
               <input
                 type="text"
                 value={profileForm.phone}
                 onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
-                className="w-full rounded-lg border border-[#E5E9F2] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-sm focus:border-[#C89B3C] focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0B2545]">
+              <label className="mb-1 block text-xs font-semibold text-[#0A2240]">
                 Guardian Phone
               </label>
               <input
@@ -663,30 +707,30 @@ export function StudentPortalLayout() {
                 onChange={(e) =>
                   setProfileForm((p) => ({ ...p, guardianPhone: e.target.value }))
                 }
-                className="w-full rounded-lg border border-[#E5E9F2] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-sm focus:border-[#C89B3C] focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#0B2545]">Address</label>
+              <label className="mb-1 block text-xs font-semibold text-[#0A2240]">Address</label>
               <textarea
                 rows={2}
                 value={profileForm.address}
                 onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
-                className="w-full rounded-lg border border-[#E5E9F2] px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-[#E6E8EC] px-3 py-2 text-sm focus:border-[#C89B3C] focus:outline-none"
               />
             </div>
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex justify-end gap-2 border-t border-[#F1F3F6] pt-3">
               <button
                 type="button"
                 onClick={() => setProfileModalOpen(false)}
-                className="rounded-lg border border-[#E5E9F2] px-4 py-2 text-xs font-semibold text-slate-600"
+                className="rounded-lg border border-[#E6E8EC] px-4 py-2 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#FAF9F6]"
               >
                 Close
               </button>
               <button
                 type="submit"
                 disabled={profileSaving}
-                className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-50"
+                className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-50"
               >
                 {profileSaving ? 'Saving...' : 'Save Contact'}
               </button>
@@ -705,12 +749,12 @@ export function StudentPortalLayout() {
       >
         <form onSubmit={handleChangePasswordSubmit} className="space-y-3.5">
           {pwErr && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
               {pwErr}
             </div>
           )}
           {pwMsg && (
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+            <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
               {pwMsg}
             </div>
           )}
@@ -721,38 +765,38 @@ export function StudentPortalLayout() {
             { key: 'confirmPassword', showKey: 'confirm', label: 'Confirm New Password *' },
           ].map((f) => (
             <div key={f.key}>
-              <label className="mb-1 block text-xs font-semibold text-[#0B2545]">{f.label}</label>
+              <label className="mb-1 block text-xs font-semibold text-[#0A2240]">{f.label}</label>
               <div className="relative">
                 <input
                   type={pwShow[f.showKey] ? 'text' : 'password'}
                   required
                   value={pwForm[f.key]}
                   onChange={(e) => setPwForm((p) => ({ ...p, [f.key]: e.target.value }))}
-                  className="w-full rounded-lg border border-[#E5E9F2] py-2 pr-9 pl-3 text-sm"
+                  className="w-full rounded-lg border border-[#E6E8EC] py-2 pr-9 pl-3 text-sm focus:border-[#C89B3C] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setPwShow((p) => ({ ...p, [f.showKey]: !p[f.showKey] }))}
-                  className="absolute top-2.5 right-2.5 text-slate-400"
+                  className="absolute top-2.5 right-2.5 text-[#64748B] hover:text-[#0A2240]"
                 >
-                  {pwShow[f.showKey] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {pwShow[f.showKey] ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
           ))}
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+          <div className="flex justify-end gap-2 border-t border-[#F1F3F6] pt-3">
             <button
               type="button"
               onClick={() => setPwModalOpen(false)}
-              className="rounded-lg border border-[#E5E9F2] px-4 py-2 text-xs font-semibold text-slate-600"
+              className="rounded-lg border border-[#E6E8EC] px-4 py-2 text-xs font-semibold text-[#334155] transition-colors hover:bg-[#FAF9F6]"
             >
               Close
             </button>
             <button
               type="submit"
               disabled={pwSaving}
-              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-50"
+              className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-50"
             >
               {pwSaving ? 'Updating...' : 'Update Password'}
             </button>

@@ -88,20 +88,20 @@ export function StudentLeavesTab() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {notice}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FBF6EA] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Student</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Class</th>
@@ -126,19 +126,19 @@ export function StudentLeavesTab() {
                 </tr>
               ) : (
                 leaves.map((l) => (
-                  <tr key={l.id} className="hover:bg-slate-50">
+                  <tr key={l.id} className="transition-colors hover:bg-[#FAF9F6]">
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold text-[#0A2240]">
                         {l.student?.firstName} {l.student?.lastName}
                       </p>
-                      <p className="font-mono text-[11px] text-slate-500">
+                      <p className="font-tabular text-[11px] text-slate-500">
                         {l.student?.rollNumber}
                       </p>
                     </td>
                     <td className="px-4 py-3 text-slate-700">
                       {l.student?.className}-{l.student?.section}
                     </td>
-                    <td className="px-4 py-3 text-slate-700">
+                    <td className="px-4 py-3 font-tabular text-slate-700">
                       {formatDate(l.fromDate)} — {formatDate(l.toDate)}
                     </td>
                     <td className="px-4 py-3 text-slate-600">{l.reason}</td>
@@ -155,7 +155,7 @@ export function StudentLeavesTab() {
                               setReviewError('');
                               setReviewModal({ item: l, decision: 'APPROVED' });
                             }}
-                            className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700"
+                            className="rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-medium text-[#047857] transition-colors hover:bg-emerald-100"
                           >
                             Approve
                           </button>
@@ -166,7 +166,7 @@ export function StudentLeavesTab() {
                               setReviewError('');
                               setReviewModal({ item: l, decision: 'REJECTED' });
                             }}
-                            className="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-700"
+                            className="rounded-md border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] transition-colors hover:bg-rose-100"
                           >
                             Reject
                           </button>
@@ -209,7 +209,7 @@ export function StudentLeavesTab() {
             <button
               type="button"
               onClick={() => setReviewModal(null)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
             >
               Cancel
             </button>

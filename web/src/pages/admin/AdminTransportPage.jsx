@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Bus,
-  ChevronDown,
-  ChevronUp,
-  Edit2,
+  CaretDown,
+  CaretUp,
+  MagnifyingGlass,
   MapPin,
+  PencilSimple,
   Plus,
-  Search,
-  Trash2,
+  Trash,
   Users,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { ModalShell } from '../../components/ModalShell.jsx';
@@ -327,9 +327,9 @@ export function AdminTransportPage() {
             <button
               type="button"
               onClick={openCreateRoute}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#123663]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
             >
-              <Plus className="h-4 w-4 text-[#DEBF81]" />
+              <Plus className="h-4 w-4 text-[#E8CA7A]" />
               Add Route
             </button>
           )}
@@ -337,7 +337,7 @@ export function AdminTransportPage() {
       </div>
 
       {notice && (
-        <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
+        <div className="flex items-center justify-between rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2.5 text-sm text-[#047857]">
           <span>{notice}</span>
           <button
             type="button"
@@ -350,18 +350,18 @@ export function AdminTransportPage() {
       )}
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-sm text-[#B91C1C]">
           {error}
         </div>
       )}
 
       {activeTab === 'routes' ? (
         loadingRoutes ? (
-          <div className="rounded-xl border border-[#E5E9F2] bg-white p-8 text-center text-sm text-slate-500">
+          <div className="prestige-card rounded-xl p-8 text-center text-sm text-[#64748B]">
             Loading transport routes...
           </div>
         ) : routes.length === 0 ? (
-          <div className="rounded-xl border border-[#E5E9F2] bg-white p-8 text-center text-sm text-slate-500">
+          <div className="prestige-card rounded-xl p-8 text-center text-sm text-[#64748B]">
             No transport routes configured yet. Click &ldquo;Add Route&rdquo; to create one.
           </div>
         ) : (
@@ -373,19 +373,19 @@ export function AdminTransportPage() {
               return (
                 <div
                   key={route.id}
-                  className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs"
+                  className="prestige-card overflow-hidden rounded-xl"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E9F2] bg-[#FAF6EC]/70 px-4 py-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E8EC] bg-[#FAF9F6] px-4 py-3.5">
                     <div className="flex items-start gap-3">
-                      <div className="rounded-lg bg-[#0B2545] p-2 text-[#E3C68A]">
-                        <Bus className="h-5 w-5" />
+                      <div className="rounded-lg bg-[#0A2240] p-2 text-[#E8CA7A]">
+                        <Bus className="h-5 w-5" weight="duotone" />
                       </div>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#85662D]">
+                          <span className="font-tabular text-xs font-bold text-[#8C6A22]">
                             {route.routeCode}
                           </span>
-                          <h2 className="text-sm font-bold text-[#0B2545]">
+                          <h2 className="font-heading text-sm font-bold text-[#0A2240]">
                             {route.routeName}
                           </h2>
                           <StatusBadge label={route.campusName} tone="gold" />
@@ -394,11 +394,11 @@ export function AdminTransportPage() {
                             tone={route.isActive ? 'success' : 'neutral'}
                           />
                         </div>
-                        <p className="mt-0.5 text-xs text-slate-600">
-                          Bus: <span className="font-medium">{route.vehicleNumber || '-'}</span> •
-                          Driver: <span className="font-medium">{route.driverName || '-'}</span>{' '}
-                          {route.driverPhone ? `(${route.driverPhone})` : ''} • Capacity:{' '}
-                          <span className="font-semibold text-[#0B2545]">
+                        <p className="mt-0.5 text-xs text-[#64748B]">
+                          Bus: <span className="font-tabular font-medium text-[#334155]">{route.vehicleNumber || '-'}</span> •
+                          Driver: <span className="font-medium text-[#334155]">{route.driverName || '-'}</span>{' '}
+                          <span className="font-tabular">{route.driverPhone ? `(${route.driverPhone})` : ''}</span> • Capacity:{' '}
+                          <span className="font-tabular font-semibold text-[#0A2240]">
                             {route.activeStudentsCount ?? 0} / {route.capacity}
                           </span>
                         </p>
@@ -409,37 +409,37 @@ export function AdminTransportPage() {
                       <button
                         type="button"
                         onClick={() => openAddStop(route)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#C5A059] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0B2545] hover:bg-[#FAF6EC]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#E6D5A9] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                       >
-                        <Plus className="h-3.5 w-3.5 text-[#85662D]" />
+                        <Plus className="h-3.5 w-3.5 text-[#8C6A22]" />
                         Add Stop
                       </button>
                       <button
                         type="button"
                         onClick={() => openEditRoute(route)}
-                        className="rounded-lg border border-[#E5E9F2] bg-white p-1.5 text-[#0B2545] hover:bg-[#FAF6EC]"
+                        className="rounded-lg border border-[#E6E8EC] bg-white p-1.5 text-[#0A2240] transition-colors hover:bg-[#FBF6EA]"
                         title="Edit Route"
                       >
-                        <Edit2 className="h-3.5 w-3.5" />
+                        <PencilSimple className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteRoute(route)}
-                        className="rounded-lg border border-rose-200 bg-white p-1.5 text-rose-600 hover:bg-rose-50"
+                        className="rounded-lg border border-[#FECACA] bg-white p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                         title="Delete Route"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => toggleExpand(route.id)}
-                        className="rounded-lg border border-[#E5E9F2] bg-white p-1.5 text-slate-500 hover:bg-slate-50"
+                        className="rounded-lg border border-[#E6E8EC] bg-white p-1.5 text-[#64748B] transition-colors hover:bg-[#FAF9F6]"
                         title="Toggle Stops"
                       >
                         {isOpen ? (
-                          <ChevronUp className="h-4 w-4" />
+                          <CaretUp className="h-4 w-4" weight="bold" />
                         ) : (
-                          <ChevronDown className="h-4 w-4" />
+                          <CaretDown className="h-4 w-4" weight="bold" />
                         )}
                       </button>
                     </div>
@@ -467,28 +467,28 @@ export function AdminTransportPage() {
                           </thead>
                           <tbody className="divide-y divide-[#E5E9F2]">
                             {stops.map((stop) => (
-                              <tr key={stop.id} className="hover:bg-[#FAF6EC]/30">
-                                <td className="px-4 py-2.5 text-xs font-semibold text-slate-500">
+                              <tr key={stop.id} className="hover:bg-[#FAF9F6]">
+                                <td className="font-tabular px-4 py-2.5 text-xs font-semibold text-[#64748B]">
                                   {stop.sequenceOrder}
                                 </td>
-                                <td className="px-4 py-2.5 font-medium text-[#0B2545]">
+                                <td className="px-4 py-2.5 font-medium text-[#0A2240]">
                                   <span className="inline-flex items-center gap-1.5">
-                                    <MapPin className="h-3.5 w-3.5 text-[#C5A059]" />
+                                    <MapPin className="h-3.5 w-3.5 text-[#C89B3C]" weight="duotone" />
                                     {stop.stopName}
                                   </span>
                                 </td>
-                                <td className="px-4 py-2.5 text-xs text-slate-600">
+                                <td className="font-tabular px-4 py-2.5 text-xs text-[#334155]">
                                   {stop.pickupTime}
                                 </td>
-                                <td className="px-4 py-2.5 text-xs text-slate-600">
+                                <td className="font-tabular px-4 py-2.5 text-xs text-[#334155]">
                                   {stop.dropTime}
                                 </td>
-                                <td className="px-4 py-2.5 text-xs text-slate-500">
+                                <td className="font-tabular px-4 py-2.5 text-xs text-[#64748B]">
                                   {stop.distanceKm !== null && stop.distanceKm !== undefined
                                     ? `${stop.distanceKm} km`
                                     : '-'}
                                 </td>
-                                <td className="px-4 py-2.5 font-semibold text-[#0B2545]">
+                                <td className="font-tabular px-4 py-2.5 font-semibold text-[#0A2240]">
                                   {formatInr(stop.monthlyFee)}/mo
                                 </td>
                                 <td className="px-4 py-2.5">
@@ -502,18 +502,18 @@ export function AdminTransportPage() {
                                     <button
                                       type="button"
                                       onClick={() => openEditStop(route, stop)}
-                                      className="rounded border border-[#E5E9F2] p-1 text-[#0B2545] hover:bg-[#FAF6EC]"
+                                      className="rounded border border-[#E6E8EC] p-1 text-[#0A2240] transition-colors hover:bg-[#FBF6EA]"
                                       title="Edit Stop"
                                     >
-                                      <Edit2 className="h-3.5 w-3.5" />
+                                      <PencilSimple className="h-3.5 w-3.5" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteStop(stop)}
-                                      className="rounded border border-rose-200 p-1 text-rose-600 hover:bg-rose-50"
+                                      className="rounded border border-[#FECACA] p-1 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                                       title="Delete Stop"
                                     >
-                                      <Trash2 className="h-3.5 w-3.5" />
+                                      <Trash className="h-3.5 w-3.5" />
                                     </button>
                                   </div>
                                 </td>
@@ -571,21 +571,21 @@ export function AdminTransportPage() {
                 Search Student
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <MagnifyingGlass className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#64748B]" />
                 <input
                   type="text"
                   value={allocSearch}
                   onChange={(e) => setAllocSearch(e.target.value)}
                   placeholder="Name, student code, or roll no..."
-                  className="w-full rounded-lg border border-[#E5E9F2] py-2 pl-9 pr-3 text-sm focus:border-[#C5A059] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E6E8EC] py-2 pl-9 pr-3 text-sm focus:border-[#C89B3C] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
-            <div className="flex items-center gap-2 border-b border-[#E5E9F2] bg-[#FAF6EC]/70 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#0B2545]">
-              <Users className="h-4 w-4 text-[#C5A059]" />
+          <div className="prestige-card overflow-hidden rounded-xl">
+            <div className="flex items-center gap-2 border-b border-[#E6E8EC] bg-[#FAF9F6] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#0A2240]">
+              <Users className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
               Opted Students ({allocations.length})
             </div>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash } from '@phosphor-icons/react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -93,8 +93,8 @@ export function StaffLeavesPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Leave Management</h1>
-          <p className="text-xs text-slate-500">Apply for leave and track approval status</p>
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Leave Management</h1>
+          <p className="text-xs text-[#64748B]">Apply for leave and track approval status</p>
         </div>
 
         <button
@@ -103,7 +103,7 @@ export function StaffLeavesPage() {
             setFormError('');
             setModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
           <Plus className="h-4 w-4" />
           <span>Apply Leave</span>
@@ -112,32 +112,32 @@ export function StaffLeavesPage() {
 
       {/* Summary Badges */}
       <div className="flex flex-wrap gap-3">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-800">
-          Pending: <strong>{summary.PENDING}</strong>
+        <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2 text-xs text-[#B45309]">
+          Pending: <strong className="font-tabular">{summary.PENDING}</strong>
         </div>
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs text-emerald-800">
-          Approved: <strong>{summary.APPROVED}</strong>
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-2 text-xs text-[#047857]">
+          Approved: <strong className="font-tabular">{summary.APPROVED}</strong>
         </div>
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800">
-          Rejected: <strong>{summary.REJECTED}</strong>
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2 text-xs text-[#B91C1C]">
+          Rejected: <strong className="font-tabular">{summary.REJECTED}</strong>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {notice}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+      <div className="prestige-card overflow-hidden rounded-xl">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-            <thead className="bg-[#FAF6EC] text-[#0B2545]">
+          <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[#0A2240]">
               <tr>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Type</th>
                 <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">From</th>
@@ -164,24 +164,24 @@ export function StaffLeavesPage() {
                 </tr>
               ) : (
                 leaves.map((l) => (
-                  <tr key={l.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-semibold text-slate-900">{l.leaveType}</td>
-                    <td className="px-4 py-3 text-slate-700">{formatDate(l.fromDate)}</td>
-                    <td className="px-4 py-3 text-slate-700">{formatDate(l.toDate)}</td>
-                    <td className="px-4 py-3 text-slate-700">{l.totalDays}</td>
-                    <td className="px-4 py-3 text-slate-600">{l.reason}</td>
+                  <tr key={l.id} className="hover:bg-[#FAF9F6]">
+                    <td className="px-4 py-3 font-semibold text-[#0A2240]">{l.leaveType}</td>
+                    <td className="font-tabular px-4 py-3 text-[#334155]">{formatDate(l.fromDate)}</td>
+                    <td className="font-tabular px-4 py-3 text-[#334155]">{formatDate(l.toDate)}</td>
+                    <td className="font-tabular px-4 py-3 text-[#334155]">{l.totalDays}</td>
+                    <td className="px-4 py-3 text-[#334155]">{l.reason}</td>
                     <td className="px-4 py-3">
                       <StatusBadge label={l.status} tone={statusTone(l.status)} />
                     </td>
-                    <td className="px-4 py-3 text-slate-500">{l.adminRemarks || '—'}</td>
+                    <td className="px-4 py-3 text-[#64748B]">{l.adminRemarks || '—'}</td>
                     <td className="px-4 py-3 text-right">
                       {l.status === 'PENDING' ? (
                         <button
                           type="button"
                           onClick={() => handleCancel(l.id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-rose-200 px-2.5 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-50"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#FECACA] px-2.5 py-1 text-[11px] font-medium text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                         >
-                          <Trash2 className="h-3 w-3" /> Cancel
+                          <Trash className="h-3.5 w-3.5" /> Cancel
                         </button>
                       ) : (
                         <span className="text-slate-400">—</span>
@@ -261,14 +261,14 @@ export function StaffLeavesPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+              className="rounded-lg border border-[#E6E8EC] px-4 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#0B2545] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123663] disabled:opacity-60"
+              className="rounded-lg bg-[#0A2240] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E] disabled:opacity-60"
             >
               {saving ? 'Submitting...' : 'Submit Leave'}
             </button>

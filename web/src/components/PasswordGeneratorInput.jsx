@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Eye, EyeSlash, Sparkle } from '@phosphor-icons/react';
 import { generateStrongPassword } from '../utils/passwordGenerator.js';
 
 export function PasswordGeneratorInput({
@@ -27,13 +27,13 @@ export function PasswordGeneratorInput({
         <button
           type="button"
           onClick={handleAutoGenerate}
-          className="inline-flex items-center gap-1 rounded-md border border-[#C5A059]/50 bg-[#FAF6EC] px-2 py-0.5 text-[11px] font-semibold text-[#85662D] transition hover:bg-[#F2E6CA] hover:text-[#0B2545]"
+          className="inline-flex items-center gap-1 rounded-md border border-[#E6D5A9] bg-[#FBF6EA] px-2 py-0.5 text-[11px] font-semibold text-[#8C6A22] transition-colors hover:bg-[#F3E5C2] hover:text-[#0A2240]"
         >
-          <Sparkles className="h-3 w-3" />
+          <Sparkle className="h-3 w-3" weight="duotone" />
           <span>Auto-Generate</span>
         </button>
       </div>
-      <div className="flex items-center rounded-lg border border-slate-300 bg-white pr-2 focus-within:border-[#C5A059]">
+      <div className="flex items-center rounded-lg border border-[#E6E8EC] bg-white pr-2 focus-within:border-[#C89B3C]">
         <input
           type={visible ? 'text' : 'password'}
           required={required}
@@ -41,15 +41,15 @@ export function PasswordGeneratorInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full rounded-lg bg-transparent px-3 py-1.5 text-sm text-[#0B2545] focus:outline-none"
+          className="w-full rounded-lg bg-transparent px-3 py-1.5 text-sm text-[#0A2240] focus:outline-none"
         />
         <button
           type="button"
           onClick={() => setVisible((prev) => !prev)}
-          className="rounded p-1 text-slate-400 hover:text-[#0B2545]"
+          className="rounded p-1 text-[#64748B] transition-colors hover:text-[#0A2240]"
           aria-label={visible ? 'Hide password' : 'Show password'}
         >
-          {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          {visible ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
     </div>

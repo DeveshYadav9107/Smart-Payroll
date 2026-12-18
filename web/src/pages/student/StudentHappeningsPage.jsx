@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, ExternalLink, Newspaper, PlayCircle } from 'lucide-react';
+import { ArrowSquareOut, Calendar, Newspaper, PlayCircle } from '@phosphor-icons/react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -73,8 +73,8 @@ export function StudentHappeningsPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Campus Happenings</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Campus Happenings</h1>
+          <p className="text-xs text-[#64748B]">
             School achievements, annual events, sports milestones, and campus stories
           </p>
         </div>
@@ -82,7 +82,7 @@ export function StudentHappeningsPage() {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-lg border border-[#E5E9F2] bg-white px-3 py-2 text-xs font-medium text-[#0B2545] focus:border-[#C5A059] focus:outline-none"
+          className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-2 text-xs font-medium text-[#0A2240] focus:border-[#C89B3C] focus:outline-none"
         >
           <option value="">All Categories</option>
           <option value="ACHIEVEMENT">Achievement</option>
@@ -115,7 +115,7 @@ export function StudentHappeningsPage() {
             return (
               <article
                 key={item.id}
-                className="overflow-hidden rounded-2xl border border-[#E5E9F2] bg-white shadow-xs"
+                className="prestige-card overflow-hidden rounded-xl"
               >
                 {item.mediaType === 'IMAGE' && item.mediaUrl && (
                   <img
@@ -147,14 +147,14 @@ export function StudentHappeningsPage() {
                 <div className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <StatusBadge label={item.category} tone={categoryTone(item.category)} />
-                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                      <CalendarDays className="h-3.5 w-3.5 text-[#C5A059]" />
+                    <span className="font-tabular inline-flex items-center gap-1 text-[11px] text-[#64748B]">
+                      <Calendar className="h-3.5 w-3.5 text-[#C89B3C]" />
                       {formatEventDate(item.eventDate)}
                     </span>
                   </div>
 
-                  <h2 className="mt-3 text-base font-bold text-[#0B2545]">{item.title}</h2>
-                  <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-600">
+                  <h2 className="font-heading mt-3 text-base font-bold text-[#0A2240]">{item.title}</h2>
+                  <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-[#334155]">
                     {item.description}
                   </p>
 
@@ -163,11 +163,11 @@ export function StudentHappeningsPage() {
                       href={item.externalMediaUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#C5A059] bg-[#FAF6EC] px-3 py-1.5 text-xs font-semibold text-[#0B2545] hover:bg-[#F2E6CA]"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] px-3 py-1.5 text-xs font-semibold text-[#0A2240] transition-colors hover:border-[#C89B3C]"
                     >
-                      <PlayCircle className="h-3.5 w-3.5 text-[#85662D]" />
+                      <PlayCircle className="h-3.5 w-3.5 text-[#8C6A22]" weight="duotone" />
                       Watch / View Media
-                      <ExternalLink className="h-3 w-3" />
+                      <ArrowSquareOut className="h-3 w-3" />
                     </a>
                   )}
                 </div>

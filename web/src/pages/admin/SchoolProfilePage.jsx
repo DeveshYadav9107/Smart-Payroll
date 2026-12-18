@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Building2, Upload } from 'lucide-react';
+import { Buildings, UploadSimple } from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { extractApiError } from '../../api/authApi.js';
 
@@ -132,32 +132,32 @@ export function SchoolProfilePage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-lg font-bold text-[#0B2545]">School Profile</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="font-heading text-lg font-bold text-[#0A2240]">School Profile</h1>
+        <p className="text-xs text-[#64748B]">
           Configure institution details and cloud-hosted school logo
         </p>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
       {success && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+        <div className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#047857]">
           {success}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Logo Card */}
-        <div className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-xs">
-          <h2 className="text-sm font-semibold text-[#0B2545]">Institution Logo</h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+        <div className="prestige-card rounded-xl p-5">
+          <h2 className="font-heading text-sm font-semibold text-[#0A2240]">Institution Logo</h2>
+          <p className="mt-0.5 text-xs text-[#64748B]">
             PNG, JPEG, or WEBP up to 2 MB (stored in S3/R2 cloud storage)
           </p>
 
-          <div className="mt-4 flex h-40 items-center justify-center rounded-lg border border-dashed border-[#C5A059]/50 bg-[#FAF6EC]/40 p-3">
+          <div className="mt-4 flex h-40 items-center justify-center rounded-lg border border-dashed border-[#E6D5A9] bg-[#FAF9F6] p-3">
             {logoUrl ? (
               <img
                 src={logoUrl}
@@ -165,19 +165,19 @@ export function SchoolProfilePage() {
                 className="max-h-32 max-w-full rounded object-contain"
               />
             ) : (
-              <div className="text-center text-slate-400">
-                <Building2 className="mx-auto mb-1.5 h-8 w-8 text-[#85662D]" />
+              <div className="text-center text-[#64748B]">
+                <Buildings className="mx-auto mb-1.5 h-8 w-8 text-[#8C6A22]" weight="duotone" />
                 <p className="text-xs">No logo uploaded yet</p>
               </div>
             )}
           </div>
 
           <label
-            className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#E5E9F2] bg-white px-4 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC] ${
+            className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#E6E8EC] bg-white px-4 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA] ${
               !profileId || uploadingLogo ? 'pointer-events-none opacity-60' : ''
             }`}
           >
-            <Upload className="h-3.5 w-3.5 text-[#85662D]" />
+            <UploadSimple className="h-3.5 w-3.5 text-[#8C6A22]" />
             <span>{uploadingLogo ? 'Uploading...' : 'Upload / Replace Logo'}</span>
             <input
               type="file"

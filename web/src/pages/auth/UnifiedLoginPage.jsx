@@ -2,18 +2,18 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Building2,
+  Buildings,
   Eye,
-  EyeOff,
-  Loader2,
+  EyeSlash,
   Lock,
-  Mail,
+  Envelope,
   MapPin,
   Phone,
   ShieldCheck,
+  SpinnerGap,
   User,
   X,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { extractApiError } from '../../api/authApi.js';
 import { HOME_ROUTE_BY_ROLE, useAuth } from '../../context/AuthContext.jsx';
 
@@ -147,9 +147,9 @@ export function UnifiedLoginPage() {
 
               <form onSubmit={handleSubmit} className="space-y-3.5">
                 {/* User ID Input */}
-                <div className="flex items-center rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 transition focus-within:border-[#C5A059] focus-within:ring-2 focus-within:ring-[#C5A059]/20">
-                  <span className="mr-3 border-r border-[#E5E9F2] pr-3 text-[#C5A059]">
-                    <User className="h-4 w-4" />
+                <div className="flex items-center rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 transition-colors focus-within:border-[#C89B3C] focus-within:ring-2 focus-within:ring-[#C89B3C]/20">
+                  <span className="mr-3 border-r border-[#E6E8EC] pr-3 text-[#C89B3C]">
+                    <User className="h-4 w-4" weight="duotone" />
                   </span>
                   <input
                     type="text"
@@ -164,9 +164,9 @@ export function UnifiedLoginPage() {
                 </div>
 
                 {/* Password Input */}
-                <div className="flex items-center rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 transition focus-within:border-[#C5A059] focus-within:ring-2 focus-within:ring-[#C5A059]/20">
-                  <span className="mr-3 border-r border-[#E5E9F2] pr-3 text-[#C5A059]">
-                    <Lock className="h-4 w-4" />
+                <div className="flex items-center rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 transition-colors focus-within:border-[#C89B3C] focus-within:ring-2 focus-within:ring-[#C89B3C]/20">
+                  <span className="mr-3 border-r border-[#E6E8EC] pr-3 text-[#C89B3C]">
+                    <Lock className="h-4 w-4" weight="duotone" />
                   </span>
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -184,7 +184,7 @@ export function UnifiedLoginPage() {
                     className="ml-2 text-[#64748B] hover:text-[#0B2545]"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
 
@@ -199,13 +199,13 @@ export function UnifiedLoginPage() {
                 >
                   {submitting ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <SpinnerGap className="h-4 w-4 animate-spin" />
                       <span>Signing In...</span>
                     </>
                   ) : (
                     <>
                       <span>Sign In</span>
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-4 w-4" weight="bold" />
                     </>
                   )}
                 </button>
@@ -266,12 +266,18 @@ export function UnifiedLoginPage() {
 
       {/* Forgot Password Administration Modal */}
       {forgotOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#081B33]/60 px-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[#E5E9F2] bg-white p-5 shadow-xl">
+        <div
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#081A33]/60 px-4"
+        >
+          <div
+            data-lenis-prevent
+            className="custom-scrollbar max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#E6E8EC] bg-white p-5 shadow-xl"
+          >
             <div className="mb-3 flex items-center justify-between border-b border-[#E5E9F2] pb-2.5">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#C5A059]" />
-                <h2 className="text-sm font-bold text-[#0B2545]">Password Assistance</h2>
+                <ShieldCheck className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
+                <h2 className="font-heading text-sm font-bold text-[#0A2240]">Password Assistance</h2>
               </div>
               <button
                 type="button"
@@ -290,17 +296,17 @@ export function UnifiedLoginPage() {
             <div className="mt-3.5 space-y-2 text-xs">
               <a
                 href="tel:+919728035202"
-                className="flex items-center gap-2.5 rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/70 px-3 py-2.5 hover:border-[#C5A059]"
+                className="flex items-center gap-2.5 rounded-xl border border-[#E6E8EC] bg-[#FBF6EA]/70 px-3 py-2.5 transition-colors hover:border-[#C89B3C]"
               >
-                <Phone className="h-4 w-4 text-[#C5A059]" />
-                <span className="font-semibold text-[#0B2545]">+91 9728035202</span>
+                <Phone className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
+                <span className="font-tabular font-semibold text-[#0A2240]">+91 9728035202</span>
               </a>
               <a
                 href="mailto:admissions@rmsworldschool.edu.in"
-                className="flex items-center gap-2.5 rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/70 px-3 py-2.5 hover:border-[#C5A059]"
+                className="flex items-center gap-2.5 rounded-xl border border-[#E6E8EC] bg-[#FBF6EA]/70 px-3 py-2.5 transition-colors hover:border-[#C89B3C]"
               >
-                <Mail className="h-4 w-4 text-[#C5A059]" />
-                <span className="font-semibold text-[#0B2545]">
+                <Envelope className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
+                <span className="font-semibold text-[#0A2240]">
                   admissions@rmsworldschool.edu.in
                 </span>
               </a>
@@ -321,13 +327,19 @@ export function UnifiedLoginPage() {
 
       {/* School Info Modal */}
       {schoolInfoOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#081B33]/60 px-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[#E5E9F2] bg-white p-5 shadow-xl">
+        <div
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#081A33]/60 px-4"
+        >
+          <div
+            data-lenis-prevent
+            className="custom-scrollbar max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#E6E8EC] bg-white p-5 shadow-xl"
+          >
             <div className="mb-3 flex items-center justify-between border-b border-[#E5E9F2] pb-2.5">
               <div className="flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-[#C5A059]" />
+                <Buildings className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
                 <div>
-                  <h2 className="text-sm font-bold text-[#0B2545]">RMS Group of Institutions</h2>
+                  <h2 className="font-heading text-sm font-bold text-[#0A2240]">RMS Group of Institutions</h2>
                   <p className="text-[11px] text-[#64748B]">CBSE Affiliated • Aff. No. 530672</p>
                 </div>
               </div>

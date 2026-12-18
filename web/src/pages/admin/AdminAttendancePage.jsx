@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarCheck2, Play, Plus } from 'lucide-react';
+import { CalendarCheck, Play, Plus } from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { employeeApi } from '../../api/employeeApi.js';
 import { extractApiError } from '../../api/authApi.js';
@@ -218,10 +218,10 @@ export function AdminAttendancePage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">
             Attendance &amp; Leave Approvals
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#64748B]">
             Monitor staff attendance logs, run reconciliation, and review corrections &amp; leaves
           </p>
         </div>
@@ -231,9 +231,9 @@ export function AdminAttendancePage() {
             type="button"
             disabled={runningJob}
             onClick={handleRunScheduler}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E9F2] bg-white px-3.5 py-2 text-xs font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E8EC] bg-white px-3.5 py-2 text-xs font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA] disabled:opacity-60"
           >
-            <Play className="h-3.5 w-3.5 text-[#85662D]" />
+            <Play className="h-3.5 w-3.5 text-[#8C6A22]" weight="fill" />
             <span>{runningJob ? 'Running...' : 'Run Daily Auto-Attendance'}</span>
           </button>
 
@@ -243,7 +243,7 @@ export function AdminAttendancePage() {
               setMarkError('');
               setMarkOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
           >
             <Plus className="h-4 w-4" />
             <span>Mark Attendance</span>
@@ -699,10 +699,10 @@ export function AdminAttendancePage() {
             </div>
           )}
 
-          <div className="flex items-center gap-2 text-xs text-slate-600">
-            <CalendarCheck2 className="h-4 w-4 text-[#85662D]" />
+          <div className="flex items-center gap-2 text-xs text-[#64748B]">
+            <CalendarCheck className="h-4 w-4 text-[#8C6A22]" weight="duotone" />
             <span>
-              Decision: <strong className="text-[#0B2545]">{reviewStatus}</strong>
+              Decision: <strong className="text-[#0A2240]">{reviewStatus}</strong>
             </span>
           </div>
 

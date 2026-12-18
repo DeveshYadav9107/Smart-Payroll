@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, FileText, Pencil, Play, Plus, Trash2 } from 'lucide-react';
+import { CheckCircle, FileText, PencilSimple, Play, Plus, Trash } from '@phosphor-icons/react';
 import { adminApi } from '../../api/adminApi.js';
 import { employeeApi } from '../../api/employeeApi.js';
 import { payrollApi } from '../../api/payrollApi.js';
@@ -214,8 +214,8 @@ export function AdminPayrollPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Payroll Management</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Payroll Management</h1>
+          <p className="text-xs text-[#64748B]">
             Generate monthly payroll from attendance, adjust deductions, and publish payslips
           </p>
         </div>
@@ -226,7 +226,7 @@ export function AdminPayrollPage() {
             setGenError('');
             setGenOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B2545] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#123663]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2240] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#13345E]"
         >
           <Plus className="h-4 w-4" />
           <span>Generate Payroll</span>
@@ -353,13 +353,13 @@ export function AdminPayrollPage() {
                           {row.employee?.staffId} • {row.employee?.department?.name || '—'}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="font-tabular px-4 py-3 text-[#334155]">
                         {row.presentDays} / {row.workingDays}
                       </td>
-                      <td className="px-4 py-3 text-slate-700">{money(row.grossSalary)}</td>
-                      <td className="px-4 py-3 text-rose-700">{money(deductions)}</td>
-                      <td className="px-4 py-3 font-semibold text-slate-900">
-                        {money(row.netSalary)}
+                      <td className="font-tabular px-4 py-3 text-[#334155]">₹{money(row.grossSalary)}</td>
+                      <td className="font-tabular px-4 py-3 text-[#B91C1C]">₹{money(deductions)}</td>
+                      <td className="font-tabular px-4 py-3 font-semibold text-[#0A2240]">
+                        ₹{money(row.netSalary)}
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge label={row.status} tone={statusTone(row.status)} />
@@ -369,7 +369,7 @@ export function AdminPayrollPage() {
                           <button
                             type="button"
                             onClick={() => openReceipt(row)}
-                            className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                            className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                             title="View Receipt"
                           >
                             <FileText className="h-3.5 w-3.5" />
@@ -380,28 +380,28 @@ export function AdminPayrollPage() {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(row)}
-                                className="rounded-md border border-[#E5E9F2] p-1.5 text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                                className="rounded-md border border-[#E6E8EC] p-1.5 text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                                 title="Edit Deductions"
                               >
-                                <Pencil className="h-3.5 w-3.5" />
+                                <PencilSimple className="h-3.5 w-3.5" />
                               </button>
 
                               {row.status === 'DRAFT' && (
                                 <button
                                   type="button"
                                   onClick={() => handleStatusChange(row, 'GENERATED')}
-                                  className="inline-flex items-center gap-1 rounded-md border border-[#F2E6CA] bg-[#FAF6EC] px-2 py-1 text-[11px] font-medium text-[#0B2545] hover:bg-[#F2E6CA]"
+                                  className="inline-flex items-center gap-1 rounded-md border border-[#E6D5A9] bg-[#FBF6EA] px-2 py-1 text-[11px] font-medium text-[#0A2240] hover:bg-[#F3E5C2]"
                                 >
-                                  <Play className="h-3 w-3 text-[#85662D]" /> Generate
+                                  <Play className="h-3 w-3 text-[#8C6A22]" weight="fill" /> Generate
                                 </button>
                               )}
 
                               <button
                                 type="button"
                                 onClick={() => handleStatusChange(row, 'PAID')}
-                                className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
+                                className="inline-flex items-center gap-1 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-1 text-[11px] font-medium text-[#047857] hover:bg-[#D1FAE5]"
                               >
-                                <CheckCircle2 className="h-3 w-3" /> Mark Paid
+                                <CheckCircle className="h-3 w-3" weight="fill" /> Mark Paid
                               </button>
 
                               <button
@@ -410,10 +410,10 @@ export function AdminPayrollPage() {
                                   setDeleteError('');
                                   setDeleteTarget(row);
                                 }}
-                                className="rounded-md border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                                className="rounded-md border border-[#FECACA] p-1.5 text-[#B91C1C] transition-colors hover:bg-[#FEF2F2]"
                                 title="Delete Payroll"
                               >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Trash className="h-3.5 w-3.5" />
                               </button>
                             </>
                           )}

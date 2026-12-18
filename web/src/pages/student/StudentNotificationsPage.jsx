@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bell, Pin } from 'lucide-react';
+import { Bell, PushPin } from '@phosphor-icons/react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -44,8 +44,8 @@ export function StudentNotificationsPage() {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">Announce &amp; Notices</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">Announce &amp; Notices</h1>
+          <p className="text-xs text-[#64748B]">
             Official school broadcasts and subject-level announcements from your teachers
           </p>
         </div>
@@ -53,7 +53,7 @@ export function StudentNotificationsPage() {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-lg border border-[#E5E9F2] bg-white px-3 py-2 text-xs font-medium text-[#0B2545]"
+          className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-2 text-xs font-medium text-[#0A2240] focus:border-[#C89B3C] focus:outline-none"
         >
           <option value="">All Categories</option>
           <option value="GENERAL">General</option>
@@ -84,17 +84,17 @@ export function StudentNotificationsPage() {
           filtered.map((n) => (
             <div
               key={n.id}
-              className="rounded-2xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-5 shadow-xs"
+              className="prestige-card rounded-xl border-l-4 border-l-[#C89B3C] p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF6EC] text-[#85662D]">
-                    <Bell className="h-3.5 w-3.5" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E6D5A9] bg-[#FBF6EA] text-[#8C6A22]">
+                    <Bell className="h-3.5 w-3.5" weight="duotone" />
                   </span>
-                  <h2 className="text-sm font-bold text-[#0B2545]">{n.title}</h2>
+                  <h2 className="font-heading text-sm font-bold text-[#0A2240]">{n.title}</h2>
                   {n.isPinned && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0B2545] px-2 py-0.5 text-[10px] font-bold text-[#E3C68A]">
-                      <Pin className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#0A2240] px-2 py-0.5 text-[10px] font-bold text-[#E8CA7A]">
+                      <PushPin className="h-3 w-3" weight="fill" />
                       PINNED
                     </span>
                   )}
@@ -125,16 +125,16 @@ export function StudentNotificationsPage() {
                 {n.message}
               </p>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F3F6] pt-2.5 text-[11px] text-[#64748B]">
                 <span>
                   Posted by:{' '}
-                  <span className="font-semibold text-[#0B2545]">
+                  <span className="font-semibold text-[#0A2240]">
                     {n.postedByRole === 'STAFF'
                       ? `${n.postedByName || 'Teacher'}${n.targetSubject ? ` (${n.targetSubject})` : ''}`
                       : n.postedByName || 'School Administration'}
                   </span>
                 </span>
-                <span>{new Date(n.createdAt).toLocaleString()}</span>
+                <span className="font-tabular">{new Date(n.createdAt).toLocaleString()}</span>
               </div>
             </div>
           ))

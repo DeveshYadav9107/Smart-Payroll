@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Award, BookOpen } from 'lucide-react';
+import { BookOpen, Trophy } from '@phosphor-icons/react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -54,20 +54,20 @@ export function StudentMarksPage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-bold text-[#0B2545]">My Marks</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="font-heading text-lg font-bold text-[#0A2240]">My Marks</h1>
+          <p className="text-xs text-[#64748B]">
             Subject-wise grades and teacher evaluation marks across assessments
           </p>
         </div>
 
-        <div className="flex gap-1 rounded-xl border border-[#E5E9F2] bg-white p-1 shadow-xs">
+        <div className="flex gap-1 rounded-xl border border-[#E6E8EC] bg-white p-1 shadow-xs">
           <button
             type="button"
             onClick={() => setViewMode('subject')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               viewMode === 'subject'
-                ? 'bg-[#0B2545] text-[#E3C68A]'
-                : 'text-slate-600 hover:bg-[#FAF6EC] hover:text-[#0B2545]'
+                ? 'bg-[#0A2240] text-[#E8CA7A]'
+                : 'text-[#334155] hover:bg-[#FBF6EA] hover:text-[#0A2240]'
             }`}
           >
             Subject-Wise Summary
@@ -75,10 +75,10 @@ export function StudentMarksPage() {
           <button
             type="button"
             onClick={() => setViewMode('all')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               viewMode === 'all'
-                ? 'bg-[#0B2545] text-[#E3C68A]'
-                : 'text-slate-600 hover:bg-[#FAF6EC] hover:text-[#0B2545]'
+                ? 'bg-[#0A2240] text-[#E8CA7A]'
+                : 'text-[#334155] hover:bg-[#FBF6EA] hover:text-[#0A2240]'
             }`}
           >
             All Exam Marks
@@ -87,40 +87,40 @@ export function StudentMarksPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
           {error}
         </div>
       )}
 
       {/* Overall KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs">
-          <p className="text-xs text-slate-500">Overall Percentage</p>
-          <p className="mt-2 text-2xl font-bold text-[#85662D]">
+        <div className="prestige-card rounded-xl border-l-4 border-l-[#C89B3C] p-4">
+          <p className="text-xs text-[#64748B]">Overall Percentage</p>
+          <p className="font-tabular mt-2 text-2xl font-bold text-[#8C6A22]">
             {loading ? '—' : `${summary.overallPercentage ?? 0}%`}
           </p>
         </div>
-        <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#0B2545] bg-white p-4 shadow-xs">
+        <div className="prestige-card rounded-xl border-l-4 border-l-[#0A2240] p-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-500">Overall Grade</p>
-            <Award className="h-4 w-4 text-[#C5A059]" />
+            <p className="text-xs text-[#64748B]">Overall Grade</p>
+            <Trophy className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#0B2545]">
+          <p className="font-heading mt-2 text-2xl font-bold text-[#0A2240]">
             {loading ? '—' : summary.overallGrade || '—'}
           </p>
         </div>
-        <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#0B2545] bg-white p-4 shadow-xs">
-          <p className="text-xs text-slate-500">Marks Obtained / Max</p>
-          <p className="mt-2 text-2xl font-bold text-[#0B2545]">
+        <div className="prestige-card rounded-xl border-l-4 border-l-[#0A2240] p-4">
+          <p className="text-xs text-[#64748B]">Marks Obtained / Max</p>
+          <p className="font-tabular mt-2 text-2xl font-bold text-[#0A2240]">
             {loading ? '—' : `${summary.totalObtained ?? 0} / ${summary.totalMax ?? 0}`}
           </p>
         </div>
-        <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs">
+        <div className="prestige-card rounded-xl border-l-4 border-l-[#C89B3C] p-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-500">Subjects Evaluated</p>
-            <BookOpen className="h-4 w-4 text-[#C5A059]" />
+            <p className="text-xs text-[#64748B]">Subjects Evaluated</p>
+            <BookOpen className="h-4 w-4 text-[#C89B3C]" weight="duotone" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#0B2545]">
+          <p className="font-tabular mt-2 text-2xl font-bold text-[#0A2240]">
             {loading ? '—' : summary.totalSubjects ?? 0}
           </p>
         </div>
@@ -130,31 +130,31 @@ export function StudentMarksPage() {
       {viewMode === 'subject' && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {loading ? (
-            <div className="col-span-full rounded-xl border border-[#E5E9F2] bg-white p-6 text-center text-xs text-slate-500">
+            <div className="prestige-card col-span-full rounded-xl p-6 text-center text-xs text-[#64748B]">
               Loading subject marks...
             </div>
           ) : (data.bySubject || []).length === 0 ? (
-            <div className="col-span-full rounded-xl border border-[#E5E9F2] bg-white p-6 text-center text-xs text-slate-500">
+            <div className="prestige-card col-span-full rounded-xl p-6 text-center text-xs text-[#64748B]">
               No subject marks have been entered yet.
             </div>
           ) : (
             (data.bySubject || []).map((sub) => (
               <div
                 key={sub.subject}
-                className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-5 shadow-xs"
+                className="prestige-card rounded-xl border-l-4 border-l-[#C89B3C] p-5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-bold text-[#0B2545]">{sub.subject}</h2>
+                  <h2 className="font-heading text-sm font-bold text-[#0A2240]">{sub.subject}</h2>
                   <StatusBadge
                     label={`Grade ${sub.latestGrade}`}
                     tone={sub.latestGrade === 'F' ? 'danger' : 'gold'}
                   />
                 </div>
                 <div className="mt-3 flex items-baseline justify-between">
-                  <span className="text-2xl font-bold text-[#0B2545]">
+                  <span className="font-tabular text-2xl font-bold text-[#0A2240]">
                     {sub.averagePercentage}%
                   </span>
-                  <span className="text-xs text-slate-500">
+                  <span className="font-tabular text-xs text-[#64748B]">
                     {sub.totalObtained} / {sub.totalMax} ({sub.assessmentsCount} test
                     {sub.assessmentsCount === 1 ? '' : 's'})
                   </span>
@@ -172,7 +172,7 @@ export function StudentMarksPage() {
             <select
               value={examFilter}
               onChange={(e) => setExamFilter(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="rounded-lg border border-[#E6E8EC] bg-white px-3 py-2 text-xs text-[#0A2240]"
             >
               <option value="">All Assessments</option>
               {examNames.map((name) => (
@@ -183,10 +183,10 @@ export function StudentMarksPage() {
             </select>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+          <div className="prestige-card overflow-hidden rounded-xl">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-[#FAF6EC] text-[#0B2545]">
+              <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+                <thead className="bg-[#FAF9F6] text-[#0A2240]">
                   <tr>
                     <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Exam</th>
                     <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Subject</th>
@@ -212,16 +212,16 @@ export function StudentMarksPage() {
                     </tr>
                   ) : (
                     filteredMarks.map((m) => (
-                      <tr key={m.id} className="hover:bg-slate-50">
-                        <td className="px-4 py-3 font-semibold text-[#0B2545]">{m.examName}</td>
-                        <td className="px-4 py-3 font-medium text-slate-800">{m.subject}</td>
-                        <td className="px-4 py-3 text-slate-600">
+                      <tr key={m.id} className="hover:bg-[#FAF9F6]">
+                        <td className="px-4 py-3 font-semibold text-[#0A2240]">{m.examName}</td>
+                        <td className="px-4 py-3 font-medium text-[#334155]">{m.subject}</td>
+                        <td className="font-tabular px-4 py-3 text-[#64748B]">
                           {new Date(m.examDate).toLocaleDateString(undefined, { timeZone: 'UTC' })}
                         </td>
-                        <td className="px-4 py-3 font-bold text-[#0B2545]">
+                        <td className="font-tabular px-4 py-3 font-bold text-[#0A2240]">
                           {m.marksObtained} / {m.maxMarks}
                         </td>
-                        <td className="px-4 py-3 font-medium text-slate-700">{m.percentage}%</td>
+                        <td className="font-tabular px-4 py-3 font-medium text-[#334155]">{m.percentage}%</td>
                         <td className="px-4 py-3">
                           <StatusBadge
                             label={m.grade}

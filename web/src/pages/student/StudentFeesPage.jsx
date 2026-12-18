@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CreditCard, FileText } from 'lucide-react';
+import { CreditCard, FileText } from '@phosphor-icons/react';
 import { studentApi } from '../../api/studentApi.js';
 import { extractApiError } from '../../api/authApi.js';
 import { StatusBadge } from '../../components/StatusBadge.jsx';
@@ -86,8 +86,8 @@ export function StudentFeesPage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-lg font-bold text-[#0B2545]">Fee Management</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="font-heading text-lg font-bold text-[#0A2240]">Fee Management</h1>
+        <p className="text-xs text-[#64748B]">
           View assigned fee records, pay via UPI/Bank/QR, and download payment receipts
         </p>
       </div>
@@ -105,27 +105,27 @@ export function StudentFeesPage() {
 
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#0B2545] bg-white p-4 shadow-xs">
-          <p className="text-xs text-slate-500">Original Fees</p>
-          <p className="mt-2 text-2xl font-bold text-[#0B2545]">
+        <div className="prestige-card rounded-xl border-l-4 border-l-[#0A2240] p-4">
+          <p className="text-xs text-[#64748B]">Original Fees</p>
+          <p className="font-tabular mt-2 text-2xl font-bold text-[#0A2240]">
             ₹{money(summary.totalOriginalFees ?? summary.totalFees)}
           </p>
         </div>
-        <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-emerald-600 bg-white p-4 shadow-xs">
-          <p className="text-xs text-slate-500">Scholarship Deducted</p>
-          <p className="mt-2 text-2xl font-bold text-emerald-700">
+        <div className="prestige-card rounded-xl border-l-4 border-l-[#047857] p-4">
+          <p className="text-xs text-[#64748B]">Scholarship Deducted</p>
+          <p className="font-tabular mt-2 text-2xl font-bold text-[#047857]">
             - ₹{money(summary.totalScholarshipDiscount)}
           </p>
         </div>
-        <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-emerald-500 bg-white p-4 shadow-xs">
-          <p className="text-xs text-slate-500">Total Paid (Verified)</p>
-          <p className="mt-2 text-2xl font-bold text-emerald-700">
+        <div className="prestige-card rounded-xl border-l-4 border-l-[#047857] p-4">
+          <p className="text-xs text-[#64748B]">Total Paid (Verified)</p>
+          <p className="font-tabular mt-2 text-2xl font-bold text-[#047857]">
             ₹{money(summary.totalPaid)}
           </p>
         </div>
-        <div className="rounded-xl border border-[#E5E9F2] border-l-4 border-l-[#C5A059] bg-white p-4 shadow-xs">
-          <p className="text-xs text-slate-500">Remaining Payable</p>
-          <p className="mt-2 text-2xl font-bold text-[#85662D]">
+        <div className="prestige-card rounded-xl border-l-4 border-l-[#C89B3C] p-4">
+          <p className="text-xs text-[#64748B]">Remaining Payable</p>
+          <p className="font-tabular mt-2 text-2xl font-bold text-[#8C6A22]">
             ₹{money(summary.totalPending)}
           </p>
         </div>
@@ -133,11 +133,11 @@ export function StudentFeesPage() {
 
       {/* Fee Records Table */}
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold text-[#0B2545]">Fee Records</h2>
-        <div className="overflow-hidden rounded-xl border border-[#E5E9F2] bg-white shadow-xs">
+        <h2 className="font-heading text-sm font-semibold text-[#0A2240]">Fee Records</h2>
+        <div className="prestige-card overflow-hidden rounded-xl">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead className="bg-[#FAF6EC] text-[#0B2545]">
+            <table className="min-w-full divide-y divide-[#E6E8EC] text-left text-xs">
+              <thead className="bg-[#FAF9F6] text-[#0A2240]">
                 <tr>
                   <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Fee Title</th>
                   <th className="px-4 py-3 text-[11px] font-bold uppercase tracking-wider">Due Date</th>
@@ -178,28 +178,28 @@ export function StudentFeesPage() {
                       <td className="px-4 py-3 text-slate-700">
                         {new Date(r.dueDate).toLocaleDateString(undefined, { timeZone: 'UTC' })}
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-700">
+                      <td className="font-tabular px-4 py-3 font-medium text-[#334155]">
                         ₹{money(r.originalAmount ?? r.totalAmount)}
                       </td>
                       <td className="px-4 py-3">
                         {Number(r.scholarshipDiscount || 0) > 0 ? (
                           <div>
-                            <span className="font-semibold text-emerald-700">
+                            <span className="font-tabular font-semibold text-[#047857]">
                               - ₹{money(r.scholarshipDiscount)}
                             </span>
                             {r.scholarshipLabel && (
-                              <p className="text-[10px] text-emerald-700/80">{r.scholarshipLabel}</p>
+                              <p className="text-[10px] text-[#047857]/80">{r.scholarshipLabel}</p>
                             )}
                           </div>
                         ) : (
                           <span className="text-slate-400">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-[#0B2545]">
+                      <td className="font-tabular px-4 py-3 font-semibold text-[#0A2240]">
                         ₹{money(r.totalAmount)}
                       </td>
-                      <td className="px-4 py-3 text-emerald-700">₹{money(r.paidAmount)}</td>
-                      <td className="px-4 py-3 font-semibold text-[#0B2545]">
+                      <td className="font-tabular px-4 py-3 text-[#047857]">₹{money(r.paidAmount)}</td>
+                      <td className="font-tabular px-4 py-3 font-semibold text-[#0A2240]">
                         ₹{money(r.pendingAmount)}
                       </td>
                       <td className="px-4 py-3">
@@ -210,9 +210,9 @@ export function StudentFeesPage() {
                           <button
                             type="button"
                             onClick={() => setPayTarget(r)}
-                            className="inline-flex items-center gap-1 rounded-md bg-[#0B2545] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#123663]"
+                            className="inline-flex items-center gap-1 rounded-md bg-[#0A2240] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#13345E]"
                           >
-                            <CreditCard className="h-3 w-3 text-[#E3C68A]" /> Pay Fee
+                            <CreditCard className="h-3.5 w-3.5 text-[#E8CA7A]" /> Pay Fee
                           </button>
                         ) : (
                           <span className="text-slate-400">Settled</span>
@@ -253,14 +253,14 @@ export function StudentFeesPage() {
                 ) : (
                   payments.map((p) => (
                     <tr key={p.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-mono font-medium text-slate-800">
+                      <td className="font-tabular px-4 py-3 font-medium text-[#0A2240]">
                         {p.receiptNumber}
                       </td>
-                      <td className="px-4 py-3 text-slate-800">{p.feeRecord?.feeTitle}</td>
-                      <td className="px-4 py-3 font-semibold text-slate-900">
-                        {money(p.amount)}
+                      <td className="px-4 py-3 text-[#334155]">{p.feeRecord?.feeTitle}</td>
+                      <td className="font-tabular px-4 py-3 font-semibold text-[#0A2240]">
+                        ₹{money(p.amount)}
                       </td>
-                      <td className="px-4 py-3 text-slate-600">
+                      <td className="px-4 py-3 text-[#64748B]">
                         {p.paymentMethod} {p.transactionRef ? `• ${p.transactionRef}` : ''}
                       </td>
                       <td className="px-4 py-3">
@@ -270,9 +270,9 @@ export function StudentFeesPage() {
                         <button
                           type="button"
                           onClick={() => openReceipt(p.id)}
-                          className="inline-flex items-center gap-1 rounded-md border border-[#E5E9F2] px-2.5 py-1 text-[11px] font-medium text-[#0B2545] hover:border-[#C5A059] hover:bg-[#FAF6EC]"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E6E8EC] px-2.5 py-1 text-[11px] font-medium text-[#0A2240] transition-colors hover:border-[#C89B3C] hover:bg-[#FBF6EA]"
                         >
-                          <FileText className="h-3 w-3" /> View Receipt
+                          <FileText className="h-3.5 w-3.5" /> View Receipt
                         </button>
                       </td>
                     </tr>

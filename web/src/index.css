@@ -1,64 +1,137 @@
 @import "tailwindcss";
 
-:root {
-  --rms-navy: #0B2545;
-  --rms-navy-light: #123663;
-  --rms-navy-dark: #081B33;
-  --rms-gold: #C5A059;
-  --rms-gold-light: #E3C68A;
-  --rms-gold-rim: #DEBF81;
-  --rms-gold-dark: #85662D;
-  --rms-gold-soft: #F2E6CA;
-  --rms-cream: #FAF6EC;
-  --rms-canvas: #F7F8FB;
-  --rms-surface: #FFFFFF;
-  --rms-border: #E5E9F2;
-  --rms-text: #0B2545;
-  --rms-body: #334155;
-  --rms-muted: #64748B;
+@theme {
+  --font-heading: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-rms-canvas: #FAF9F6;
+  --color-rms-surface: #FFFFFF;
+  --color-rms-border: #E6E8EC;
+  --color-rms-navy: #0A2240;
+  --color-rms-navy-deep: #081A33;
+  --color-rms-navy-hover: #13345E;
+  --color-rms-gold: #C89B3C;
+  --color-rms-gold-light: #E8CA7A;
+  --color-rms-gold-dark: #8C6A22;
+  --color-rms-cream: #FBF6EA;
 }
 
-@theme {
-  --color-rms-navy: #0B2545;
-  --color-rms-navy-light: #123663;
-  --color-rms-navy-dark: #081B33;
-  --color-rms-gold: #C5A059;
-  --color-rms-gold-light: #E3C68A;
-  --color-rms-gold-rim: #DEBF81;
-  --color-rms-gold-dark: #85662D;
-  --color-rms-gold-soft: #F2E6CA;
-  --color-rms-cream: #FAF6EC;
-  --color-rms-canvas: #F7F8FB;
-  --color-rms-border: #E5E9F2;
+:root {
+  --rms-canvas: #FAF9F6;
+  --rms-surface: #FFFFFF;
+  --rms-border: #E6E8EC;
+  --rms-shadow: 0 1px 2px rgba(10, 34, 64, 0.04);
+
+  --rms-navy: #0A2240;
+  --rms-navy-light: #13345E;
+  --rms-navy-dark: #081A33;
+
+  --rms-gold: #C89B3C;
+  --rms-gold-light: #E8CA7A;
+  --rms-gold-rim: #E6D5A9;
+  --rms-gold-dark: #8C6A22;
+  --rms-gold-soft: rgba(200, 155, 60, 0.14);
+  --rms-cream: #FBF6EA;
+
+  --rms-text: #0A2240;
+  --rms-body: #334155;
+  --rms-muted: #64748B;
+
+  --rms-success-bg: #ECFDF5;
+  --rms-success-text: #047857;
+  --rms-success-border: #A7F3D0;
+
+  --rms-danger-bg: #FEF2F2;
+  --rms-danger-text: #B91C1C;
+  --rms-danger-border: #FECACA;
+
+  --rms-warning-bg: #FFFBEB;
+  --rms-warning-text: #B45309;
+  --rms-warning-border: #FDE68A;
+
+  --rms-info-bg: #EFF6FF;
+  --rms-info-text: #1D4ED8;
+  --rms-info-border: #BFDBFE;
 }
 
 @layer base {
+  html,
   body {
+    overflow-x: clip;
     background-color: var(--rms-canvas);
     color: var(--rms-text);
-    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
     color: var(--rms-navy);
   }
+
+  :focus-visible {
+    outline: 2px solid var(--rms-gold);
+    outline-offset: 2px;
+  }
+}
+
+.font-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.prestige-card {
+  background-color: var(--rms-surface);
+  border: 1px solid var(--rms-border);
+  box-shadow: var(--rms-shadow);
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #FAF6EC;
-  border-radius: 9999px;
+  background: transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #D7BA7D;
+  background-color: rgba(100, 116, 139, 0.32);
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #C5A059;
+  background-color: rgba(100, 116, 139, 0.55);
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.32) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
