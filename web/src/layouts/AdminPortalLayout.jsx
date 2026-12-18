@@ -21,6 +21,7 @@ import {
 } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { adminApi } from '../api/adminApi.js';
+import { useSidebarToggle } from '../hooks/useSidebarToggle.js';
 
 const ADMIN_NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: SquaresFour, end: true },
@@ -53,8 +54,15 @@ export function AdminPortalLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const {
+    isDesktop,
+    isSidebarOpen,
+    setIsSidebarOpen,
+    toggleSidebar,
+    closeSidebarOnMobile,
+    resizeScroll,
+  } = useSidebarToggle();
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [pendingMenuOpen, setPendingMenuOpen] = useState(false);
   const [summaryMeta, setSummaryMeta] = useState({
@@ -97,10 +105,10 @@ export function AdminPortalLayout() {
   }, [loadHeaderSummary, location.pathname]);
 
   useEffect(() => {
-    setDrawerOpen(false);
     setProfileMenuOpen(false);
     setPendingMenuOpen(false);
-  }, [location.pathname, location.search]);
+    closeSidebarOnMobile();
+  }, [location.pathname, location.search, closeSidebarOnMobile]);
 
   useEffect(() => {
     if (!profileMenuOpen && !pendingMenuOpen) return undefined;
@@ -149,66 +157,12 @@ export function AdminPortalLayout() {
   );
 
   const handleLogout = async () => {
-    setDrawerOpen(false);
     setProfileMenuOpen(false);
+    setPendingMenuOpen(false);
+    setIsSidebarOpen(false);
     await logout();
     navigate('/', { replace: true });
   };
-
-  const renderSidebarLinks = (onClickItem, variant = 'desktop') =>
-    ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon, end, badgeKey }) => {
-      const badgeCount = badgeKey ? summaryMeta.pendingSummary?.[badgeKey] || 0 : 0;
-      return (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          onClick={onClickItem}
-          className={({ isActive }) =>
-            variant === 'desktop'
-              ? `flex items-center justify-between gap-2 rounded-r-lg border-l-2 px-3 py-2 text-xs font-medium transition-colors ${
-                  isActive
-                    ? 'border-[#C89B3C] bg-[#C89B3C]/15 text-[#E8CA7A]'
-                    : 'border-transparent text-[#CBD5E1] hover:bg-white/8 hover:text-white'
-                }`
-              : `flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
-                  isActive
-                    ? 'border border-[#E6D5A9] bg-[#FBF6EA] font-semibold text-[#0A2240]'
-                    : 'text-[#334155] hover:bg-[#FAF9F6] hover:text-[#0A2240]'
-                }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <span className="flex min-w-0 items-center gap-2.5">
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${
-                    variant === 'mobile'
-                      ? isActive
-                        ? 'text-[#8C6A22]'
-                        : 'text-[#64748B]'
-                      : ''
-                  }`}
-                  weight={isActive ? 'duotone' : 'regular'}
-                />
-                <span className="truncate">{label}</span>
-              </span>
-              {badgeCount > 0 && (
-                <span
-                  className={`font-tabular shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                    variant === 'desktop'
-                      ? 'bg-[#C89B3C] text-[#0A2240]'
-                      : 'bg-[#0A2240] text-[#E8CA7A]'
-                  }`}
-                >
-                  {badgeCount}
-                </span>
-              )}
-            </>
-          )}
-        </NavLink>
-      );
-    });
 
   const pendingQueueItems = [
     {
@@ -240,53 +194,119 @@ export function AdminPortalLayout() {
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#0A2240]">
-      {/* Fixed Left Navy Sidebar — Desktop (>= lg) */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-64 lg:flex-col border-r border-[#081A33] bg-[#081A33] text-white">
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-4">
-          <img
-            src="/rms-logo.png"
-            alt="RMS World School"
-            className="h-10 w-10 shrink-0 rounded-lg bg-white/95 object-contain p-1 shadow-xs"
-          />
-          <div className="min-w-0">
-            <p className="font-heading truncate text-xs font-bold tracking-[0.05em] uppercase text-[#E8CA7A]">
-              RMS World School
-            </p>
-            <p className="truncate text-[11px] font-medium text-slate-300">
-              Admin Command Center
-            </p>
+      {/* Mobile / Tablet Translucent Backdrop when Unified Sidebar is Open */}
+      {!isDesktop && isSidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-[#0A2240]/40 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Unified Collapsible Deep Navy Sidebar across ALL viewports */}
+      <aside
+        aria-label="Admin navigation"
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-[#081A33] bg-[#081A33] text-white transition-transform duration-300 ease-in-out ${
+          isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <img
+              src="/rms-logo.png"
+              alt="RMS World School"
+              className="h-10 w-10 shrink-0 rounded-lg bg-white/95 object-contain p-1 shadow-xs"
+            />
+            <div className="min-w-0">
+              <p className="font-heading truncate text-xs font-bold tracking-[0.05em] uppercase text-[#E8CA7A]">
+                RMS World School
+              </p>
+              <p className="truncate text-[11px] font-medium text-slate-300">
+                Admin Command Center
+              </p>
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Close sidebar"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white lg:hidden"
+          >
+            <X className="h-4 w-4" weight="bold" />
+          </button>
         </div>
 
         <nav
           data-lenis-prevent
           className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2.5 py-3.5"
         >
-          {renderSidebarLinks(undefined, 'desktop')}
+          {ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon, end, badgeKey }) => {
+            const badgeCount = badgeKey ? summaryMeta.pendingSummary?.[badgeKey] || 0 : 0;
+            return (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                onClick={closeSidebarOnMobile}
+                className={({ isActive }) =>
+                  `flex items-center justify-between gap-2 rounded-r-lg border-l-2 px-3 py-2 text-xs font-medium transition-colors ${
+                    isActive
+                      ? 'border-[#C89B3C] bg-[#C89B3C]/15 text-[#E8CA7A]'
+                      : 'border-transparent text-[#CBD5E1] hover:bg-white/8 hover:text-white'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon
+                        className="h-4 w-4 shrink-0"
+                        weight={isActive ? 'duotone' : 'regular'}
+                      />
+                      <span className="truncate">{label}</span>
+                    </span>
+                    {badgeCount > 0 && (
+                      <span className="font-tabular shrink-0 rounded-full bg-[#C89B3C] px-1.5 py-0.5 text-[10px] font-bold text-[#0A2240]">
+                        {badgeCount}
+                      </span>
+                    )}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div className="shrink-0 border-t border-white/10 px-4 py-3 text-[11px] text-slate-400">
           <p className="truncate font-medium text-slate-200">{user?.name || 'Administrator'}</p>
           <p className="font-tabular truncate text-[10px] text-[#E8CA7A]">
-            {summaryMeta.academicYear
-              ? `Session ${summaryMeta.academicYear}`
-              : 'Institution ERP'}
+            {summaryMeta.academicYear ? `Session ${summaryMeta.academicYear}` : 'Institution ERP'}
           </p>
         </div>
       </aside>
 
-      {/* Main Column — Window remains single Lenis scroll root */}
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      {/* Main Content Wrapper — expands to 100% viewport width when sidebar collapses */}
+      <div
+        onTransitionEnd={(e) => {
+          if (e.target === e.currentTarget) resizeScroll?.();
+        }}
+        className={`flex min-h-screen min-w-0 flex-col overflow-x-clip transition-[padding] duration-300 ease-in-out ${
+          isSidebarOpen ? 'lg:pl-64' : 'lg:pl-0'
+        }`}
+      >
         {/* Sticky Top Header Bar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[#E6E8EC] bg-white/90 px-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[#E6E8EC] bg-white/95 px-4 backdrop-blur-md sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              onClick={() => setDrawerOpen(true)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E6E8EC] bg-[#FAF9F6] text-[#0A2240] lg:hidden"
-              aria-label="Open navigation"
+              onClick={toggleSidebar}
+              aria-label="Toggle sidebar"
+              aria-expanded={isSidebarOpen}
+              title={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#0A2240] transition-colors hover:bg-slate-100"
             >
-              <List className="h-5 w-5" />
+              <List className="h-5 w-5" weight="regular" />
             </button>
 
             <div className="min-w-0">
@@ -442,84 +462,8 @@ export function AdminPortalLayout() {
           </div>
         </header>
 
-        {/* Mobile Drawer Sidebar (< lg) */}
-        {drawerOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div
-              className="fixed inset-0 bg-[#081A33]/65 backdrop-blur-xs"
-              onClick={() => setDrawerOpen(false)}
-            />
-            <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-white text-[#0A2240] shadow-2xl">
-              <div className="border-b border-[#E6D5A9] bg-gradient-to-b from-[#DFB963]/35 to-[#FBF6EA] px-4 py-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src="/rms-logo.png"
-                      alt="RMS World School"
-                      className="h-11 w-11 rounded-lg border border-[#E6D5A9] bg-white object-contain p-1"
-                    />
-                    <div className="min-w-0">
-                      <p className="font-heading truncate text-sm font-bold text-[#0A2240]">
-                        {user?.name || 'Administrator'}
-                      </p>
-                      <p className="font-tabular truncate text-[11px] font-semibold text-[#8C6A22]">
-                        {user?.email || user?.userId}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setDrawerOpen(false)}
-                    className="rounded-lg p-1 text-[#0A2240] hover:bg-white/60"
-                    aria-label="Close navigation"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-
-              <nav
-                data-lenis-prevent
-                className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-2.5 py-3"
-              >
-                {renderSidebarLinks(() => setDrawerOpen(false), 'mobile')}
-
-                <div className="my-2 border-t border-[#E6E8EC] pt-2">
-                  <NavLink
-                    to="/admin/settings"
-                    onClick={() => setDrawerOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#FAF9F6]"
-                  >
-                    <GearSix className="h-4 w-4 text-[#64748B]" />
-                    <span>School Settings</span>
-                  </NavLink>
-                  <NavLink
-                    to="/admin/change-password"
-                    onClick={() => setDrawerOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#FAF9F6]"
-                  >
-                    <LockKey className="h-4 w-4 text-[#64748B]" />
-                    <span>Change Password</span>
-                  </NavLink>
-                </div>
-              </nav>
-
-              <div className="border-t border-[#E6E8EC] p-3">
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#B91C1C]"
-                >
-                  <SignOut className="h-4 w-4" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
-            </aside>
-          </div>
-        )}
-
         {/* Main View */}
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:py-6">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 pb-16 sm:px-6 lg:py-6">
           <Outlet context={{ refreshHeaderSummary: loadHeaderSummary }} />
         </main>
       </div>

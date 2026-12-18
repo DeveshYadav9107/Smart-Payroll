@@ -161,8 +161,9 @@ function attendanceRowStyle(status) {
 export function StudentSinglePagePortal() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { scrollToSection, resizeScroll } = useSmoothScroll();
+  const { scrollToSection: rawScrollToSection, resizeScroll } = useSmoothScroll();
   const outletCtx = useOutletContext() || {};
+  const trackedScrollToSection = outletCtx.scrollToSection || rawScrollToSection;
   const searchQuery = (outletCtx.searchQuery || '').trim().toLowerCase();
   const directoryScrollRef = useRef(null);
 
@@ -365,7 +366,7 @@ export function StudentSinglePagePortal() {
   const activeSlide = spotlightSlides[spotlightIndex % spotlightSlides.length] || spotlightSlides[0];
 
   const scrollToBlock = (id) => {
-    scrollToSection(id, -88);
+    trackedScrollToSection(id, -88);
   };
 
   const openContactTicketModal = ({ subject = '', category = 'ACADEMIC' } = {}) => {
@@ -654,7 +655,7 @@ export function StudentSinglePagePortal() {
     selectedModalStops.find((s) => s.id === optInForm.stopId) || selectedModalStops[0];
 
   return (
-    <div className="space-y-8 pb-8">
+    <div className="space-y-8 pb-24">
       {/* SECTION 1: Top Welcome, Deadline Strip & Quick Links Pill Bar */}
       <section id="sec-top" className="scroll-mt-24 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -762,9 +763,9 @@ export function StudentSinglePagePortal() {
       </section>
 
       {/* SECTION 2: Featured Spotlight, Happenings & Announcements */}
-      <section id="sec-feed" className="scroll-mt-24 grid grid-cols-12 gap-5">
+      <section id="sec-feed" className="scroll-mt-24 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
         {/* Col 1: Featured Campus & Achievements Spotlight */}
-        <div className="col-span-5 flex h-[380px] flex-col overflow-hidden rounded-xl border border-[#E6E8EC] bg-[#081A33] text-white shadow-[0_1px_2px_rgba(10,34,64,0.04)]">
+        <div className="flex h-[340px] flex-col overflow-hidden rounded-xl border border-[#E6E8EC] bg-[#081A33] text-white shadow-[0_1px_2px_rgba(10,34,64,0.04)] md:col-span-2 lg:col-span-5 lg:h-[380px]">
           <div className="relative flex-1 overflow-hidden">
             {activeSlide?.mediaType === 'VIDEO' && activeSlide?.mediaUrl ? (
               <video
@@ -833,7 +834,7 @@ export function StudentSinglePagePortal() {
         </div>
 
         {/* Col 2: Happenings Block */}
-        <div className="col-span-4">
+        <div className="lg:col-span-4">
           <DashboardBlock
             title="Happenings"
             icon={Newspaper}
@@ -873,7 +874,7 @@ export function StudentSinglePagePortal() {
         </div>
 
         {/* Col 3: Announcements Block */}
-        <div className="col-span-3">
+        <div className="lg:col-span-3">
           <DashboardBlock
             title="Announcements"
             icon={Bell}
@@ -913,9 +914,9 @@ export function StudentSinglePagePortal() {
       </section>
 
       {/* SECTION 3: Core 4-Card Row (Marks, Fee Tile, Attendance, Exams & Results) */}
-      <section id="sec-academics" className="scroll-mt-24 grid grid-cols-12 gap-5">
+      <section id="sec-academics" className="scroll-mt-24 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
         {/* Card 1: My Subjects & Marks */}
-        <div className="col-span-4">
+        <div className="lg:col-span-4">
           <DashboardBlock
             title="My Subjects & Marks"
             icon={ClipboardText}
@@ -985,7 +986,7 @@ export function StudentSinglePagePortal() {
         </div>
 
         {/* Card 2: Fee Summary Tile */}
-        <div className="col-span-2">
+        <div className="lg:col-span-2">
           <DashboardBlock
             title="Fee"
             icon={CurrencyInr}
@@ -1034,7 +1035,7 @@ export function StudentSinglePagePortal() {
         </div>
 
         {/* Card 3: Attendance */}
-        <div className="col-span-3">
+        <div className="lg:col-span-3">
           <DashboardBlock
             title="Attendance"
             icon={Calendar}
@@ -1098,7 +1099,7 @@ export function StudentSinglePagePortal() {
         </div>
 
         {/* Card 4: Exams & Yearly Results */}
-        <div id="sec-exams" className="col-span-3 scroll-mt-24">
+        <div id="sec-exams" className="scroll-mt-24 lg:col-span-3">
           <DashboardBlock
             title="Exams & Results"
             icon={BookOpen}
@@ -1215,9 +1216,9 @@ export function StudentSinglePagePortal() {
       </section>
 
       {/* SECTION 4: Fee Records & Statements, Facilities & Transport, Scholarships */}
-      <section className="grid grid-cols-12 gap-5">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Fee Records & Statements */}
-        <div id="sec-finance" className="col-span-4 scroll-mt-24">
+        <div id="sec-finance" className="scroll-mt-24 lg:col-span-4">
           <DashboardBlock
             title="Fee Records & Statements"
             icon={FileText}
@@ -1389,7 +1390,7 @@ export function StudentSinglePagePortal() {
         </div>
 
         {/* Facilities & Transport + Scholarships */}
-        <div id="sec-facilities" className="col-span-8 grid grid-cols-2 gap-5 scroll-mt-24">
+        <div id="sec-facilities" className="scroll-mt-24 grid grid-cols-1 gap-5 md:grid-cols-2 lg:col-span-8">
           {/* Facilities & Transport */}
           <div>
             <DashboardBlock
@@ -1604,9 +1605,9 @@ export function StudentSinglePagePortal() {
       </section>
 
       {/* SECTION 5: Timetable, Leaves & Helpdesk Row */}
-      <section id="sec-services" className="scroll-mt-24 grid grid-cols-12 gap-5">
+      <section id="sec-services" className="scroll-mt-24 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
         {/* Class Time Table */}
-        <div className="col-span-4">
+        <div className="lg:col-span-4">
           <DashboardBlock
             title="Class Time Table"
             icon={Clock}
@@ -1680,7 +1681,7 @@ export function StudentSinglePagePortal() {
         </div>
 
         {/* Leave Applications */}
-        <div className="col-span-4">
+        <div className="lg:col-span-4">
           <DashboardBlock
             title="Leave Applications"
             icon={FileText}
@@ -1757,7 +1758,7 @@ export function StudentSinglePagePortal() {
         </div>
 
         {/* Help & Support */}
-        <div className="col-span-4">
+        <div className="md:col-span-2 lg:col-span-4">
           <DashboardBlock
             title="Help & Support"
             icon={Question}
@@ -1850,8 +1851,8 @@ export function StudentSinglePagePortal() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex rounded-xl border border-[#E6E8EC] bg-white p-1 text-xs font-semibold shadow-2xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap rounded-xl border border-[#E6E8EC] bg-white p-1 text-xs font-semibold shadow-2xs">
               {[
                 { key: 'ALL', label: 'All' },
                 {
@@ -1909,8 +1910,7 @@ export function StudentSinglePagePortal() {
         ) : (
           <div
             ref={directoryScrollRef}
-            data-lenis-prevent
-            className="custom-scrollbar flex gap-5 overflow-x-auto pb-3 scroll-smooth"
+            className="custom-scrollbar flex gap-5 overflow-x-auto overflow-y-hidden touch-pan-x pb-3 scroll-smooth"
           >
             {directoryCards.map((card) => (
               <div

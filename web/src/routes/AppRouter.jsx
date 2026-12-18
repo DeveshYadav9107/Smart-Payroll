@@ -16,7 +16,7 @@ import { AdminFeesWorkspacePage } from '../pages/admin/workspaces/AdminFeesWorks
 import { AdminFacilitiesWorkspacePage } from '../pages/admin/workspaces/AdminFacilitiesWorkspacePage.jsx';
 import { AdminFeedWorkspacePage } from '../pages/admin/workspaces/AdminFeedWorkspacePage.jsx';
 import { AdminSettingsWorkspacePage } from '../pages/admin/workspaces/AdminSettingsWorkspacePage.jsx';
-import { StaffHomePage } from '../pages/staff/StaffHomePage.jsx';
+import { StaffSinglePagePortal } from '../pages/staff/StaffSinglePagePortal.jsx';
 import { StaffProfilePage } from '../pages/staff/StaffProfilePage.jsx';
 import { StaffHappeningsPage } from '../pages/staff/StaffHappeningsPage.jsx';
 import { StaffTimetablePage } from '../pages/staff/StaffTimetablePage.jsx';
@@ -27,7 +27,7 @@ import { StaffDocumentsPage } from '../pages/staff/StaffDocumentsPage.jsx';
 import { StaffSupportPage } from '../pages/staff/StaffSupportPage.jsx';
 import { StaffMarksPage } from '../pages/staff/StaffMarksPage.jsx';
 import { StaffAnnouncementsPage } from '../pages/staff/StaffAnnouncementsPage.jsx';
-import { StudentHomePage } from '../pages/student/StudentHomePage.jsx';
+import { StudentSinglePagePortal } from '../pages/student/StudentSinglePagePortal.jsx';
 import { StudentProfilePage } from '../pages/student/StudentProfilePage.jsx';
 import { StudentAttendancePage } from '../pages/student/StudentAttendancePage.jsx';
 import { StudentFeesPage } from '../pages/student/StudentFeesPage.jsx';
@@ -55,7 +55,7 @@ export function AppRouter() {
       <Route path="/staff/register" element={<Navigate to="/" replace />} />
       <Route path="/staff/verify-otp" element={<Navigate to="/" replace />} />
 
-      {/* Admin Portal (Strict ADMIN RBAC, Modern Prestige Shell) */}
+      {/* Admin Portal (Strict ADMIN RBAC, Collapsible Modern Prestige Shell) */}
       <Route element={<ProtectedRoute allowedRole="ADMIN" />}>
         <Route path="/admin" element={<AdminPortalLayout />}>
           <Route index element={<AdminDashboardPage />} />
@@ -90,10 +90,10 @@ export function AppRouter() {
         </Route>
       </Route>
 
-      {/* Staff Portal (Strict STAFF RBAC) */}
+      {/* Staff Portal (Strict STAFF RBAC, Unified Responsive Single-Page Portal) */}
       <Route element={<ProtectedRoute allowedRole="STAFF" />}>
         <Route path="/staff" element={<StaffPortalLayout />}>
-          <Route index element={<StaffHomePage />} />
+          <Route index element={<StaffSinglePagePortal />} />
           <Route path="profile" element={<StaffProfilePage />} />
           <Route path="happenings" element={<StaffHappeningsPage />} />
           <Route path="timetable" element={<StaffTimetablePage />} />
@@ -110,10 +110,10 @@ export function AppRouter() {
         </Route>
       </Route>
 
-      {/* Student Portal (Strict STUDENT RBAC, Dual Mobile/Desktop Responsive Shell) */}
+      {/* Student Portal (Strict STUDENT RBAC, Unified Responsive Single-Page Portal) */}
       <Route element={<ProtectedRoute allowedRole="STUDENT" />}>
         <Route path="/student" element={<StudentPortalLayout />}>
-          <Route index element={<StudentHomePage />} />
+          <Route index element={<StudentSinglePagePortal />} />
           <Route path="happenings" element={<StudentHappeningsPage />} />
           <Route path="profile" element={<StudentProfilePage />} />
           <Route path="attendance" element={<StudentAttendancePage />} />

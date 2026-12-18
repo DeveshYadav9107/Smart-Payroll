@@ -147,8 +147,9 @@ function statusTone(status) {
 
 export function StaffSinglePagePortal() {
   const { user } = useAuth();
-  const { searchQuery = '' } = useOutletContext() || {};
-  const { scrollToSection, resizeScroll } = useSmoothScroll();
+  const { searchQuery = '', scrollToSection: trackedScrollTo } = useOutletContext() || {};
+  const { scrollToSection: rawScrollTo, resizeScroll } = useSmoothScroll();
+  const scrollToSection = trackedScrollTo || rawScrollTo;
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -957,7 +958,7 @@ export function StaffSinglePagePortal() {
   const weeklyFirstPeriods = eligibleInfo?.weeklyFirstPeriods || [];
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-6 pb-24">
       {/* SECTION 1: Hero Summary & Quick Links */}
       <section id="staff-top" className="scroll-mt-24 space-y-4">
         <div className="prestige-card rounded-xl p-5">
@@ -1084,8 +1085,8 @@ export function StaffSinglePagePortal() {
       </section>
 
       {/* SECTION 2: Campus Happenings & Class Announcements */}
-      <section id="staff-feed" className="scroll-mt-24 grid grid-cols-12 gap-5">
-        <div className="col-span-6">
+      <section id="staff-feed" className="scroll-mt-24 grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-6">
           <DashboardBlock
             title="Campus Happenings"
             icon={Newspaper}
@@ -1226,7 +1227,7 @@ export function StaffSinglePagePortal() {
           </DashboardBlock>
         </div>
 
-        <div className="col-span-6">
+        <div className="lg:col-span-6">
           <DashboardBlock
             title="Class Announcements"
             icon={Megaphone}
@@ -1319,9 +1320,9 @@ export function StaffSinglePagePortal() {
       </section>
 
       {/* SECTION 3: My Timetable & First-Period Class Attendance */}
-      <section className="grid grid-cols-12 gap-5">
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: My Timetable & Class Availability */}
-        <div id="staff-timetable" className="col-span-6 scroll-mt-24">
+        <div id="staff-timetable" className="scroll-mt-24 lg:col-span-6">
           <DashboardBlock
             title="My Timetable & Availability"
             icon={Clock}
@@ -1520,7 +1521,7 @@ export function StaffSinglePagePortal() {
         </div>
 
         {/* Right: First-Period Student Attendance */}
-        <div id="staff-attendance" className="col-span-6 scroll-mt-24">
+        <div id="staff-attendance" className="scroll-mt-24 lg:col-span-6">
           <DashboardBlock
             title="First-Period Class Attendance"
             icon={CheckSquare}
@@ -1672,7 +1673,7 @@ export function StaffSinglePagePortal() {
           title="Student Marks & Subject Assessments"
           icon={ClipboardText}
           badge={filteredSubjects.length}
-          heightClass="h-[460px]"
+          heightClass="min-h-[460px] lg:h-[460px]"
           footer={
             <>
               <span className="text-[11px] text-[#64748B]">
@@ -1720,11 +1721,11 @@ export function StaffSinglePagePortal() {
               No subject assignments found for your account yet. Contact School Administration.
             </div>
           ) : (
-            <div className="grid h-full grid-cols-12 gap-4">
+            <div className="grid grid-cols-1 gap-4 lg:h-full lg:grid-cols-12">
               {/* Left list of subject exams */}
               <div
                 data-lenis-prevent
-                className="custom-scrollbar col-span-4 space-y-2 overflow-y-auto overscroll-contain pr-1"
+                className="custom-scrollbar max-h-[220px] space-y-2 overflow-y-auto overscroll-contain pr-1 lg:col-span-4 lg:max-h-none"
               >
                 {filteredSubjects.length === 0 ? (
                   <p className="py-8 text-center text-xs text-[#64748B]">
@@ -1770,7 +1771,7 @@ export function StaffSinglePagePortal() {
               {/* Right editable student mark sheet */}
               <div
                 data-lenis-prevent
-                className="custom-scrollbar col-span-8 overflow-y-auto overscroll-contain rounded-xl border border-[#E6E8EC] bg-white p-3"
+                className="custom-scrollbar overflow-x-auto overflow-y-auto overscroll-contain rounded-xl border border-[#E6E8EC] bg-white p-3 lg:col-span-8"
               >
                 {!selectedExamId ? (
                   <p className="py-16 text-center text-xs text-[#64748B]">
@@ -1785,7 +1786,7 @@ export function StaffSinglePagePortal() {
                     No active students enrolled in this class &amp; section.
                   </p>
                 ) : (
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[540px] text-left text-xs">
                     <thead className="border-b border-[#E6E8EC] text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">
                       <tr>
                         <th className="py-2 pr-2">Roll / Code</th>
@@ -1862,9 +1863,9 @@ export function StaffSinglePagePortal() {
       </section>
 
       {/* SECTION 5: Salary & Payslips, My Leaves, My Documents */}
-      <section id="staff-hr" className="scroll-mt-24 grid grid-cols-12 gap-5">
+      <section id="staff-hr" className="scroll-mt-24 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
         {/* Salary & Payslips */}
-        <div className="col-span-4">
+        <div className="lg:col-span-4">
           <DashboardBlock
             title="Salary & Payslips"
             icon={Wallet}
@@ -1916,7 +1917,7 @@ export function StaffSinglePagePortal() {
         </div>
 
         {/* My Leaves */}
-        <div className="col-span-4">
+        <div className="lg:col-span-4">
           <DashboardBlock
             title="My Leaves"
             icon={Calendar}
@@ -1981,7 +1982,7 @@ export function StaffSinglePagePortal() {
         </div>
 
         {/* My Documents */}
-        <div className="col-span-4">
+        <div className="md:col-span-2 lg:col-span-4">
           <DashboardBlock
             title="My Documents"
             icon={FileText}
@@ -2047,8 +2048,8 @@ export function StaffSinglePagePortal() {
       </section>
 
       {/* SECTION 6: Help & Support + School Holidays */}
-      <section id="staff-support" className="scroll-mt-24 grid grid-cols-12 gap-5">
-        <div className="col-span-7">
+      <section id="staff-support" className="scroll-mt-24 grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-7">
           <DashboardBlock
             title="Help & Support"
             icon={Question}
@@ -2107,7 +2108,7 @@ export function StaffSinglePagePortal() {
           </DashboardBlock>
         </div>
 
-        <div className="col-span-5">
+        <div className="lg:col-span-5">
           <DashboardBlock
             title="School Holidays Calendar"
             icon={CalendarCheck}
@@ -2205,8 +2206,7 @@ export function StaffSinglePagePortal() {
           ) : (
             <div
               ref={authoritiesRailRef}
-              data-lenis-prevent
-              className="custom-scrollbar flex gap-4 overflow-x-auto overscroll-contain pb-2"
+              className="custom-scrollbar flex gap-4 overflow-x-auto overflow-y-hidden touch-pan-x pb-2 scroll-smooth"
             >
               {authorities.map((auth) => (
                 <div

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 
@@ -28,10 +28,10 @@ export function SmoothScrollProvider({ children }) {
 
     const lenis = new Lenis({
       lerp: 0.085,
-      duration: 1.15,
+      duration: 1.05,
       smoothWheel: true,
       wheelMultiplier: 0.95,
-      touchMultiplier: 1.5,
+      touchMultiplier: 1.4,
       autoResize: true,
     });
 
@@ -60,9 +60,11 @@ export function SmoothScrollProvider({ children }) {
     }
 
     window.addEventListener('resize', scheduleResize, { passive: true });
+    window.addEventListener('load', scheduleResize, { passive: true });
 
     return () => {
       window.removeEventListener('resize', scheduleResize);
+      window.removeEventListener('load', scheduleResize);
       if (resizeObserver) {
         resizeObserver.disconnect();
       }
@@ -87,24 +89,40 @@ export function SmoothScrollProvider({ children }) {
     }
   }, [pathname]);
 
-  const scrollToSection = useCallback((sectionId, customOffset = -88) => {
+  const scrollToSection = useCallback((sectionId, customOffset = -88, options = {}) => {
     if (!sectionId) return;
     const selector = sectionId.startsWith('#') ? sectionId : `#${sectionId}`;
     const target = document.querySelector(selector);
-    if (!target) return;
+    if (!target) {
+      options.onComplete?.();
+      return;
+    }
+
+    const duration = typeof options.duration === 'number' ? options.duration : 0.9;
 
     if (lenisRef.current) {
       lenisRef.current.resize();
+      const targetRectTop = target.getBoundingClientRect().top;
+      const desiredTop = Math.max(0, window.scrollY + targetRectTop + customOffset);
+      if (Math.abs(desiredTop - window.scrollY) < 2) {
+        options.onComplete?.();
+        return;
+      }
+
       lenisRef.current.scrollTo(target, {
         offset: customOffset,
-        duration: 1.15,
+        duration,
         easing: EXPO_OUT_EASING,
+        onComplete: () => {
+          options.onComplete?.();
+        },
       });
       return;
     }
 
     const top = target.getBoundingClientRect().top + window.scrollY + customOffset;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    window.setTimeout(() => options.onComplete?.(), 300);
   }, []);
 
   const scrollToTop = useCallback((immediate = false) => {
@@ -119,15 +137,20 @@ export function SmoothScrollProvider({ children }) {
     lenisRef.current?.resize();
   }, []);
 
+  const contextValue = useMemo(
+    () => ({
+      get lenis() {
+        return lenisRef.current;
+      },
+      scrollToSection,
+      scrollToTop,
+      resizeScroll,
+    }),
+    [scrollToSection, scrollToTop, resizeScroll]
+  );
+
   return (
-    <SmoothScrollContext.Provider
-      value={{
-        lenis: lenisRef.current,
-        scrollToSection,
-        scrollToTop,
-        resizeScroll,
-      }}
-    >
+    <SmoothScrollContext.Provider value={contextValue}>
       {children}
     </SmoothScrollContext.Provider>
   );
