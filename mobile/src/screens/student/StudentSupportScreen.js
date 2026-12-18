@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
@@ -18,7 +18,8 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const CATEGORIES = ['FEES', 'ACADEMICS', 'ATTENDANCE', 'EXAMS', 'PORTAL', 'OTHER'];
 
@@ -79,10 +80,12 @@ export function StudentSupportScreen({ route }) {
     setFormError('');
     setNotice('');
     if (subject.trim().length < 3) {
+      triggerWarning();
       setFormError('Subject must be at least 3 characters.');
       return;
     }
     if (message.trim().length < 5) {
+      triggerWarning();
       setFormError('Message must be at least 5 characters.');
       return;
     }
@@ -94,12 +97,14 @@ export function StudentSupportScreen({ route }) {
         category,
         message: message.trim(),
       });
+      triggerSuccess();
       setModalOpen(false);
       setSubject('');
       setMessage('');
       setNotice('Support ticket raised with Administration.');
       await loadTickets(false);
     } catch (err) {
+      triggerWarning();
       setFormError(extractApiError(err, 'Unable to submit support ticket.'));
     } finally {
       setSaving(false);
@@ -114,6 +119,8 @@ export function StudentSupportScreen({ route }) {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -125,6 +132,7 @@ export function StudentSupportScreen({ route }) {
       <Button
         title="Raise Support Ticket"
         icon="add-circle-outline"
+        iconWeight="duotone"
         variant="navy"
         onPress={() => {
           setSubject('');
@@ -158,7 +166,9 @@ export function StudentSupportScreen({ route }) {
           {tickets.map((t) => (
             <Card key={t.id} accentColor={COLORS.navy} style={styles.card}>
               <View style={styles.rowBetween}>
-                <Text style={[styles.ticketNo, TYPOGRAPHY.tabular]}>{t.ticketNumber}</Text>
+                <Text style={[styles.ticketNo, TYPOGRAPHY.tabularSemi]}>
+                  {t.ticketNumber}
+                </Text>
                 <View style={{ flexDirection: 'row', gap: 6 }}>
                   <StatusBadge label={t.category} tone="gold" />
                   <StatusBadge label={t.status} tone={statusTone(t.status)} />
@@ -189,11 +199,15 @@ export function StudentSupportScreen({ route }) {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setModalOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              overScrollMode="never"
+            >
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Raise Support Ticket</Text>
                 <TouchableOpacity onPress={() => setModalOpen(false)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -210,7 +224,10 @@ export function StudentSupportScreen({ route }) {
                   return (
                     <TouchableOpacity
                       key={cat}
-                      onPress={() => setCategory(cat)}
+                      onPress={() => {
+                        triggerLight();
+                        setCategory(cat);
+                      }}
                       style={[styles.catPill, active ? styles.catPillActive : null]}
                     >
                       <Text style={[styles.catText, active ? styles.catTextActive : null]}>
@@ -269,9 +286,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -282,9 +299,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -300,17 +317,17 @@ const styles = StyleSheet.create({
   },
   ticketNo: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.goldDark,
   },
   subject: {
     marginTop: 8,
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   msg: {
     marginTop: 4,
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.textSecondary,
@@ -324,16 +341,16 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   replyLabel: {
+    fontFamily: FONTS.headingBold,
     fontSize: 10,
-    fontWeight: '800',
     textTransform: 'uppercase',
     color: COLORS.goldDark,
   },
   replyText: {
     marginTop: 3,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
     color: COLORS.navy,
-    fontWeight: '600',
   },
   modalBackdrop: {
     flex: 1,
@@ -355,13 +372,13 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   label: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -384,8 +401,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   catText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   catTextActive: {

@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { staffApi } from '../../api/staffApi';
 import { Button } from '../../components/Button';
@@ -18,8 +18,9 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatDayAndUtcDate, formatUtcDate } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const MONTHS = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -132,14 +133,17 @@ export function StaffAttendanceScreen() {
     setNotice('');
 
     if (!/^\d{4}-\d{2}-\d{2}$/.test(attDate.trim())) {
+      triggerWarning();
       setCorrError('Attendance date must be in YYYY-MM-DD format.');
       return;
     }
     if (!punchInTime.trim() && !punchOutTime.trim()) {
+      triggerWarning();
       setCorrError('Enter at least one time (Punch-In or Punch-Out HH:MM).');
       return;
     }
     if (reason.trim().length < 5) {
+      triggerWarning();
       setCorrError('Reason must be at least 5 characters.');
       return;
     }
@@ -155,6 +159,7 @@ export function StaffAttendanceScreen() {
     const requestedPunchOut = toIsoOrNull(punchOutTime);
 
     if (requestedPunchIn === 'INVALID' || requestedPunchOut === 'INVALID') {
+      triggerWarning();
       setCorrError('Times must be valid 24-hour HH:MM values (e.g. 09:00, 16:30).');
       return;
     }
@@ -167,11 +172,13 @@ export function StaffAttendanceScreen() {
         requestedPunchOut,
         reason: reason.trim(),
       });
+      triggerSuccess();
       setCorrOpen(false);
       setReason('');
       setNotice('Attendance correction request submitted for Admin review.');
       await loadAll(false);
     } catch (err) {
+      triggerWarning();
       setCorrError(extractApiError(err, 'Unable to submit correction request.'));
     } finally {
       setSavingCorr(false);
@@ -186,6 +193,8 @@ export function StaffAttendanceScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -219,7 +228,7 @@ export function StaffAttendanceScreen() {
             In: {formatLocalTime(todayRecord?.punchInTime)} • Out:{' '}
             {formatLocalTime(todayRecord?.punchOutTime)}
           </Text>
-          <Text style={[styles.hoursText, TYPOGRAPHY.tabular]}>
+          <Text style={[styles.hoursText, TYPOGRAPHY.tabularSemi]}>
             {todayRecord?.workHours !== null && todayRecord?.workHours !== undefined
               ? `${todayRecord.workHours} hrs`
               : '0 hrs'}
@@ -230,6 +239,7 @@ export function StaffAttendanceScreen() {
       <Button
         title="Request Attendance Correction"
         icon="create-outline"
+        iconWeight="duotone"
         variant="navy"
         onPress={() => {
           setCorrError('');
@@ -244,13 +254,16 @@ export function StaffAttendanceScreen() {
           return (
             <TouchableOpacity
               key={y}
-              onPress={() => setYear(y)}
+              onPress={() => {
+                triggerLight();
+                setYear(y);
+              }}
               style={[styles.yearPill, active ? styles.yearPillActive : null]}
             >
               <Text
                 style={[
                   styles.yearText,
-                  TYPOGRAPHY.tabular,
+                  TYPOGRAPHY.tabularSemi,
                   active ? styles.yearTextActive : null,
                 ]}
               >
@@ -264,6 +277,7 @@ export function StaffAttendanceScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
         contentContainerStyle={styles.monthRow}
       >
         {MONTHS.map((m, idx) => {
@@ -272,7 +286,10 @@ export function StaffAttendanceScreen() {
           return (
             <TouchableOpacity
               key={m}
-              onPress={() => setMonth(val)}
+              onPress={() => {
+                triggerLight();
+                setMonth(val);
+              }}
               style={[styles.monthPill, active ? styles.monthPillActive : null]}
             >
               <Text style={[styles.monthText, active ? styles.monthTextActive : null]}>
@@ -310,7 +327,7 @@ export function StaffAttendanceScreen() {
                   <Text style={styles.dayText}>{day}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.dateTitle, TYPOGRAPHY.tabular, { color: theme.text }]}>
+                  <Text style={[styles.dateTitle, TYPOGRAPHY.tabularSemi, { color: theme.text }]}>
                     {date}
                   </Text>
                   <Text style={[styles.rowSub, TYPOGRAPHY.tabular, { color: theme.text }]}>
@@ -342,7 +359,7 @@ export function StaffAttendanceScreen() {
           {corrections.map((c) => (
             <Card key={c.id} accentColor={COLORS.navy} style={styles.corrCard}>
               <View style={styles.rowBetween}>
-                <Text style={[styles.corrDate, TYPOGRAPHY.tabular]}>
+                <Text style={[styles.corrDate, TYPOGRAPHY.tabularSemi]}>
                   {formatUtcDate(c.attendanceDate)}
                 </Text>
                 <StatusBadge label={c.status} tone={corrTone(c.status)} />
@@ -370,11 +387,15 @@ export function StaffAttendanceScreen() {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setCorrOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              overScrollMode="never"
+            >
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Request Attendance Correction</Text>
                 <TouchableOpacity onPress={() => setCorrOpen(false)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -454,9 +475,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -466,9 +487,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   todayCard: {
     padding: SPACING.md,
@@ -480,8 +501,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cardTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   todayRow: {
@@ -492,12 +513,10 @@ const styles = StyleSheet.create({
   },
   todayText: {
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   hoursText: {
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.goldDark,
   },
   yearRow: {
@@ -519,7 +538,6 @@ const styles = StyleSheet.create({
   },
   yearText: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   yearTextActive: {
@@ -541,16 +559,16 @@ const styles = StyleSheet.create({
     borderColor: COLORS.gold,
   },
   monthText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   monthTextActive: {
     color: COLORS.navy,
   },
   sectionTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.textMuted,
   },
@@ -575,14 +593,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dayText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 10,
-    fontWeight: '800',
     textTransform: 'uppercase',
     color: COLORS.navy,
   },
   dateTitle: {
     fontSize: 13,
-    fontWeight: '800',
   },
   rowSub: {
     marginTop: 1,
@@ -594,8 +611,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   statusPillText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 10,
-    fontWeight: '800',
     color: COLORS.white,
   },
   corrCard: {
@@ -603,24 +620,23 @@ const styles = StyleSheet.create({
   },
   corrDate: {
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   corrTimes: {
     marginTop: 6,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.goldDark,
   },
   corrReason: {
     marginTop: 4,
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textSecondary,
   },
   corrAdmin: {
     marginTop: 6,
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.navyLight,
   },
   modalBackdrop: {
@@ -643,8 +659,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   twoCol: {

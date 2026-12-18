@@ -13,11 +13,12 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 export function StudentMarksScreen() {
-  const [viewMode, setViewMode] = useState('subject'); // 'subject' | 'exam'
+  const [viewMode, setViewMode] = useState('subject');
   const [examFilter, setExamFilter] = useState('');
   const [data, setData] = useState({
     marks: [],
@@ -70,6 +71,8 @@ export function StudentMarksScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -82,23 +85,23 @@ export function StudentMarksScreen() {
       <View style={styles.kpiGrid}>
         <Card accentColor={COLORS.gold} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Overall %</Text>
-          <Text style={[styles.kpiValue, TYPOGRAPHY.tabular, { color: COLORS.goldDark }]}>
+          <Text style={[styles.kpiValue, TYPOGRAPHY.tabularSemi, { color: COLORS.goldDark }]}>
             {summary.overallPercentage ?? 0}%
           </Text>
         </Card>
         <Card accentColor={COLORS.navy} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Overall Grade</Text>
-          <Text style={styles.kpiValue}>{summary.overallGrade || '—'}</Text>
+          <Text style={styles.kpiValueHeading}>{summary.overallGrade || '—'}</Text>
         </Card>
         <Card accentColor={COLORS.navy} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Total Marks</Text>
-          <Text style={[styles.kpiValue, TYPOGRAPHY.tabular]}>
+          <Text style={[styles.kpiValue, TYPOGRAPHY.tabularSemi]}>
             {summary.totalObtained ?? 0} / {summary.totalMax ?? 0}
           </Text>
         </Card>
         <Card accentColor={COLORS.gold} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Subjects</Text>
-          <Text style={[styles.kpiValue, TYPOGRAPHY.tabular]}>
+          <Text style={[styles.kpiValue, TYPOGRAPHY.tabularSemi]}>
             {summary.totalSubjects ?? 0}
           </Text>
         </Card>
@@ -107,7 +110,10 @@ export function StudentMarksScreen() {
       {/* Switcher */}
       <View style={styles.tabRow}>
         <TouchableOpacity
-          onPress={() => setViewMode('subject')}
+          onPress={() => {
+            triggerLight();
+            setViewMode('subject');
+          }}
           style={[styles.tabBtn, viewMode === 'subject' ? styles.tabBtnActive : null]}
         >
           <Text style={[styles.tabText, viewMode === 'subject' ? styles.tabTextActive : null]}>
@@ -115,7 +121,10 @@ export function StudentMarksScreen() {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => setViewMode('exam')}
+          onPress={() => {
+            triggerLight();
+            setViewMode('exam');
+          }}
           style={[styles.tabBtn, viewMode === 'exam' ? styles.tabBtnActive : null]}
         >
           <Text style={[styles.tabText, viewMode === 'exam' ? styles.tabTextActive : null]}>
@@ -149,7 +158,7 @@ export function StudentMarksScreen() {
                   />
                 </View>
                 <View style={styles.scoreRow}>
-                  <Text style={[styles.pctText, TYPOGRAPHY.tabular]}>
+                  <Text style={[styles.pctText, TYPOGRAPHY.tabularSemi]}>
                     {sub.averagePercentage}%
                   </Text>
                   <Text style={[styles.marksMeta, TYPOGRAPHY.tabular]}>
@@ -167,10 +176,14 @@ export function StudentMarksScreen() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
+              overScrollMode="never"
               contentContainerStyle={styles.examFilterRow}
             >
               <TouchableOpacity
-                onPress={() => setExamFilter('')}
+                onPress={() => {
+                  triggerLight();
+                  setExamFilter('');
+                }}
                 style={[styles.filterPill, !examFilter ? styles.filterPillActive : null]}
               >
                 <Text style={[styles.filterText, !examFilter ? styles.filterTextActive : null]}>
@@ -182,7 +195,10 @@ export function StudentMarksScreen() {
                 return (
                   <TouchableOpacity
                     key={name}
-                    onPress={() => setExamFilter(name)}
+                    onPress={() => {
+                      triggerLight();
+                      setExamFilter(name);
+                    }}
                     style={[styles.filterPill, active ? styles.filterPillActive : null]}
                   >
                     <Text style={[styles.filterText, active ? styles.filterTextActive : null]}>
@@ -218,10 +234,10 @@ export function StudentMarksScreen() {
                   </View>
 
                   <View style={styles.scoreRow}>
-                    <Text style={[styles.marksBold, TYPOGRAPHY.tabular]}>
+                    <Text style={[styles.marksBold, TYPOGRAPHY.tabularSemi]}>
                       {m.marksObtained} / {m.maxMarks}
                     </Text>
-                    <Text style={[styles.pctSmall, TYPOGRAPHY.tabular]}>
+                    <Text style={[styles.pctSmall, TYPOGRAPHY.tabularSemi]}>
                       {m.percentage}%
                     </Text>
                   </View>
@@ -263,14 +279,19 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   kpiLabel: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   kpiValue: {
     marginTop: 4,
     fontSize: 18,
-    fontWeight: '800',
+    color: COLORS.navy,
+  },
+  kpiValueHeading: {
+    marginTop: 4,
+    fontFamily: FONTS.headingExtra,
+    fontSize: 18,
     color: COLORS.navy,
   },
   tabRow: {
@@ -292,8 +313,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.navy,
   },
   tabText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   tabTextActive: {
@@ -316,8 +337,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   filterText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   filterTextActive: {
@@ -332,9 +353,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -349,8 +370,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   itemTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   examSub: {
@@ -366,31 +387,29 @@ const styles = StyleSheet.create({
   },
   pctText: {
     fontSize: 22,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   marksMeta: {
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   marksBold: {
     fontSize: 17,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   pctSmall: {
     fontSize: 14,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
   remarks: {
     marginTop: 8,
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textSecondary,
   },
   teacherName: {
     marginTop: 4,
+    fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.textMuted,
   },

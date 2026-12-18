@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { COLORS, SPACING } from '../theme/theme';
+import { COLORS, FONTS, SPACING } from '../theme/theme';
 
 export function LoadingView({ message = 'Loading...' }) {
   return (
@@ -22,8 +22,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   text: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 13,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
 });

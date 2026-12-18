@@ -7,15 +7,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Bell, PushPin } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 const CATEGORIES = ['ALL', 'GENERAL', 'EXAM', 'MARKS', 'SCHOLARSHIP', 'FEE', 'EVENT'];
 
@@ -65,6 +66,8 @@ export function StudentAnnouncementsScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -76,6 +79,7 @@ export function StudentAnnouncementsScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
         contentContainerStyle={styles.filterRow}
       >
         {CATEGORIES.map((cat) => {
@@ -83,7 +87,10 @@ export function StudentAnnouncementsScreen() {
           return (
             <TouchableOpacity
               key={cat}
-              onPress={() => setCategoryFilter(cat)}
+              onPress={() => {
+                triggerLight();
+                setCategoryFilter(cat);
+              }}
               style={[styles.filterPill, active ? styles.filterPillActive : null]}
             >
               <Text style={[styles.filterText, active ? styles.filterTextActive : null]}>
@@ -118,12 +125,12 @@ export function StudentAnnouncementsScreen() {
               <Card key={n.id} accentColor={COLORS.gold} style={styles.card}>
                 <View style={styles.titleRow}>
                   <View style={styles.bellCircle}>
-                    <Ionicons name="notifications-outline" size={16} color={COLORS.goldDark} />
+                    <Bell size={16} color={COLORS.goldDark} weight="duotone" />
                   </View>
                   <Text style={styles.title}>{n.title}</Text>
                   {n.isPinned ? (
                     <View style={styles.pinBadge}>
-                      <Ionicons name="pin" size={11} color={COLORS.goldLight} />
+                      <PushPin size={11} color={COLORS.goldLight} weight="fill" />
                       <Text style={styles.pinText}>PINNED</Text>
                     </View>
                   ) : null}
@@ -187,8 +194,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   filterText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   filterTextActive: {
@@ -203,9 +210,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   list: {
     gap: 12,
@@ -230,8 +237,8 @@ const styles = StyleSheet.create({
   },
   title: {
     flex: 1,
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   pinBadge: {
@@ -244,8 +251,8 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   pinText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 9,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   badgeWrap: {
@@ -256,6 +263,7 @@ const styles = StyleSheet.create({
   },
   message: {
     marginTop: 10,
+    fontFamily: FONTS.body,
     fontSize: 13,
     lineHeight: 19,
     color: COLORS.textSecondary,
@@ -264,20 +272,19 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 8,
   },
   posterText: {
     flex: 1,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   dateText: {
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
 });

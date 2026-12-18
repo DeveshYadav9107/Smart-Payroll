@@ -7,15 +7,24 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  ArrowRight,
+  CaretRight,
+  Clock,
+  UserCircle,
+  Warning,
+  WarningCircle,
+} from 'phosphor-react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
+import { AppIcon } from '../../components/AppIcon';
 import { Card } from '../../components/Card';
 import { LoadingView } from '../../components/LoadingView';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
   const { user } = useAuth();
@@ -65,31 +74,31 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
       {
         label: 'Announce',
         route: 'StudentAnnouncements',
-        icon: 'megaphone-outline',
+        icon: 'megaphone',
         badge: data ? String(data.announcementsCount ?? 0) : null,
       },
       {
         label: 'Fee Statement',
         route: 'StudentFeeStatements',
-        icon: 'document-text-outline',
+        icon: 'document',
         badge: null,
       },
       {
         label: 'Attendance',
         route: 'StudentAttendance',
-        icon: 'calendar-outline',
+        icon: 'calendar',
         badge: data ? `${Math.round(Number(data.attendancePercentage ?? 0))}%` : null,
       },
       {
         label: 'Marks',
         route: 'StudentMarks',
-        icon: 'clipboard-outline',
+        icon: 'clipboard',
         badge: data ? String(data.marksCount ?? 0) : null,
       },
       {
         label: 'Results',
         route: 'StudentResults',
-        icon: 'school-outline',
+        icon: 'graduation',
         badge:
           data && Number(data.overallResultPercentage || 0) > 0
             ? `${Number(data.overallResultPercentage).toFixed(1)}%`
@@ -98,13 +107,13 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
       {
         label: 'Exams',
         route: 'StudentExams',
-        icon: 'book-outline',
+        icon: 'book',
         badge: data ? String(data.upcomingExamsCount ?? 0) : null,
       },
       {
         label: 'Pay Fees',
         route: 'StudentFees',
-        icon: 'card-outline',
+        icon: 'card',
         badge:
           pendingFee > 0
             ? `₹${Math.round(pendingFee).toLocaleString('en-IN')}`
@@ -113,19 +122,19 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
       {
         label: 'Transport',
         route: 'StudentTransport',
-        icon: 'bus-outline',
+        icon: 'bus',
         badge: null,
       },
       {
         label: 'Scholarships',
         route: 'StudentScholarships',
-        icon: 'trophy-outline',
+        icon: 'trophy',
         badge: null,
       },
       {
         label: 'Teachers',
         route: 'StudentDirectory',
-        icon: 'people-outline',
+        icon: 'users',
         badge: null,
       },
     ],
@@ -142,6 +151,8 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -149,7 +160,6 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
           colors={[COLORS.navy]}
         />
       }
-      showsVerticalScrollIndicator={false}
     >
       {/* Welcome Header Strip */}
       <View style={styles.welcomeRow}>
@@ -161,18 +171,21 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
           </Text>
         </View>
         <TouchableOpacity
-          onPress={() => navigation.navigate('StudentProfile')}
+          onPress={() => {
+            triggerLight();
+            navigation.navigate('StudentProfile');
+          }}
           style={styles.profilePill}
           activeOpacity={0.8}
         >
-          <Ionicons name="person-circle-outline" size={16} color={COLORS.navy} />
+          <UserCircle size={16} color={COLORS.navy} weight="duotone" />
           <Text style={styles.profilePillText}>Profile</Text>
         </TouchableOpacity>
       </View>
 
       {error ? (
         <View style={styles.errorBox}>
-          <Ionicons name="alert-circle-outline" size={16} color={COLORS.dangerText} />
+          <WarningCircle size={16} color={COLORS.dangerText} weight="duotone" />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
@@ -182,16 +195,19 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
         <View style={styles.cardHeaderRow}>
           <View style={styles.cardTitleGroup}>
             <View style={styles.headerIconBadge}>
-              <Ionicons name="time-outline" size={16} color={COLORS.goldDark} />
+              <Clock size={16} color={COLORS.goldDark} weight="duotone" />
             </View>
             <Text style={styles.cardTitle}>Today&apos;s Timetable</Text>
           </View>
           <TouchableOpacity
-            onPress={() => navigation.navigate('StudentTimetable')}
+            onPress={() => {
+              triggerLight();
+              navigation.navigate('StudentTimetable');
+            }}
             style={styles.linkBtn}
           >
             <Text style={styles.linkBtnText}>Full Week</Text>
-            <Ionicons name="arrow-forward" size={12} color={COLORS.goldDark} />
+            <ArrowRight size={12} color={COLORS.goldDark} weight="bold" />
           </TouchableOpacity>
         </View>
 
@@ -212,7 +228,7 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
                     {slot.roomNumber ? ` • Room ${slot.roomNumber}` : ''}
                   </Text>
                 </View>
-                <Text style={[styles.periodTime, TYPOGRAPHY.tabular]}>
+                <Text style={[styles.periodTime, TYPOGRAPHY.tabularSemi]}>
                   {slot.startTime} - {slot.endTime}
                 </Text>
               </View>
@@ -225,19 +241,22 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
       {data?.nearestFeeDueDate && pendingFee > 0 ? (
         <TouchableOpacity
           style={styles.feeAlertStrip}
-          onPress={() => navigation.navigate('StudentFees')}
+          onPress={() => {
+            triggerLight();
+            navigation.navigate('StudentFees');
+          }}
           activeOpacity={0.85}
         >
           <View style={styles.feeAlertLeft}>
-            <Ionicons name="warning" size={18} color={COLORS.dangerText} />
-            <Text style={[styles.feeAlertText, TYPOGRAPHY.tabular]}>
+            <Warning size={18} color={COLORS.dangerText} weight="duotone" />
+            <Text style={[styles.feeAlertText, TYPOGRAPHY.tabularSemi]}>
               Fee Due {formatUtcDate(data.nearestFeeDueDate)} • Balance ₹
               {Math.round(pendingFee).toLocaleString('en-IN')}
             </Text>
           </View>
           <View style={styles.feeAlertRight}>
             <Text style={styles.feeAlertLink}>Pay Now</Text>
-            <Ionicons name="chevron-forward" size={14} color={COLORS.navy} />
+            <CaretRight size={14} color={COLORS.navy} weight="bold" />
           </View>
         </TouchableOpacity>
       ) : null}
@@ -249,19 +268,25 @@ export function StudentDashboardScreen({ navigation, onBadgeUpdate }) {
           <TouchableOpacity
             key={tile.route}
             style={styles.tile}
-            onPress={() => navigation.navigate(tile.route)}
+            onPress={() => {
+              triggerLight();
+              navigation.navigate(tile.route);
+            }}
             activeOpacity={0.82}
           >
             {tile.badge !== null ? (
               <View style={styles.floatingBadge}>
-                <Text style={[styles.floatingBadgeText, TYPOGRAPHY.tabular]} numberOfLines={1}>
+                <Text
+                  style={[styles.floatingBadgeText, TYPOGRAPHY.tabularSemi]}
+                  numberOfLines={1}
+                >
                   {tile.badge}
                 </Text>
               </View>
             ) : null}
 
             <View style={styles.tileIconWrap}>
-              <Ionicons name={tile.icon} size={23} color={COLORS.navy} />
+              <AppIcon name={tile.icon} size={23} color={COLORS.navy} weight="duotone" />
             </View>
 
             <View style={styles.tilePill}>
@@ -293,20 +318,20 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   welcomeTitle: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontFamily: FONTS.headingBold,
+    fontSize: 18,
+    letterSpacing: -0.3,
     color: COLORS.navy,
   },
   welcomeSub: {
     marginTop: 2,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   profilePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.goldBorder,
@@ -315,8 +340,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   profilePillText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   errorBox: {
@@ -332,9 +357,9 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   timetableCard: {
     padding: SPACING.md,
@@ -347,7 +372,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
     paddingBottom: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
   },
   cardTitleGroup: {
     flexDirection: 'row',
@@ -365,8 +390,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   linkBtn: {
@@ -375,8 +400,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   linkBtnText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
   emptyTimetable: {
@@ -389,8 +414,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyTimetableText: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   periodsList: {
@@ -409,18 +434,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   periodTitle: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   periodMeta: {
     marginTop: 2,
+    fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.textMuted,
   },
   periodTime: {
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
   feeAlertStrip: {
@@ -429,7 +454,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: COLORS.cream,
     borderWidth: 1,
-    borderColor: COLORS.gold,
+    borderColor: COLORS.goldBorder,
     borderLeftWidth: 4,
     borderLeftColor: COLORS.dangerText,
     borderRadius: RADIUS.md,
@@ -447,7 +472,6 @@ const styles = StyleSheet.create({
   feeAlertText: {
     flex: 1,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   feeAlertRight: {
@@ -456,14 +480,14 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   feeAlertLink: {
+    fontFamily: FONTS.headingBold,
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.navy,
     textDecorationLine: 'underline',
   },
   sectionLabel: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 1,
     color: COLORS.textMuted,
     marginBottom: SPACING.sm,
@@ -502,7 +526,6 @@ const styles = StyleSheet.create({
   },
   floatingBadgeText: {
     fontSize: 9,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   tileIconWrap: {
@@ -525,8 +548,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tileLabel: {
+    fontFamily: FONTS.headingSemi,
     fontSize: 10,
-    fontWeight: '800',
     color: COLORS.navy,
   },
 });

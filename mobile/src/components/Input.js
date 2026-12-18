@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { COLORS, RADIUS, SPACING } from '../theme/theme';
+import { Eye, EyeSlash } from 'phosphor-react-native';
+import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { AppIcon } from './AppIcon';
 
 export function Input({
   label,
@@ -36,7 +37,12 @@ export function Input({
       >
         {icon ? (
           <View style={styles.leftIconBox}>
-            <Ionicons name={icon} size={18} color={COLORS.gold} />
+            <AppIcon
+              name={icon}
+              size={18}
+              color={focused ? COLORS.gold : COLORS.goldDark}
+              weight={focused ? 'duotone' : 'regular'}
+            />
             <View style={styles.divider} />
           </View>
         ) : null}
@@ -45,7 +51,7 @@ export function Input({
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={COLORS.textSubtle}
           secureTextEntry={secureTextEntry ? hidden : false}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
@@ -68,11 +74,11 @@ export function Input({
             style={styles.eyeBtn}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons
-              name={hidden ? 'eye-outline' : 'eye-off-outline'}
-              size={18}
-              color={COLORS.textMuted}
-            />
+            {hidden ? (
+              <Eye size={18} color={COLORS.textMuted} weight="regular" />
+            ) : (
+              <EyeSlash size={18} color={COLORS.navy} weight="regular" />
+            )}
           </TouchableOpacity>
         ) : null}
       </View>
@@ -86,8 +92,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   label: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -96,13 +102,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: COLORS.borderInput,
     borderRadius: RADIUS.md,
     paddingHorizontal: 12,
-    minHeight: 46,
+    minHeight: 48,
   },
   fieldFocused: {
-    borderColor: COLORS.gold,
+    borderColor: COLORS.navy,
     borderWidth: 1.5,
   },
   fieldDisabled: {
@@ -115,7 +121,7 @@ const styles = StyleSheet.create({
   fieldMultiline: {
     alignItems: 'flex-start',
     paddingVertical: 10,
-    minHeight: 92,
+    minHeight: 94,
   },
   leftIconBox: {
     flexDirection: 'row',
@@ -130,6 +136,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    fontFamily: FONTS.body,
     fontSize: 14,
     color: COLORS.navy,
     paddingVertical: 8,
@@ -142,8 +149,8 @@ const styles = StyleSheet.create({
   },
   errorText: {
     marginTop: 4,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
     color: COLORS.dangerText,
-    fontWeight: '500',
   },
 });

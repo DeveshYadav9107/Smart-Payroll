@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { Ionicons } from '@expo/vector-icons';
+import { CalendarBlank, PlayCircle } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
@@ -17,8 +17,9 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 const CATEGORIES = ['ALL', 'ACHIEVEMENT', 'EVENT', 'SPORTS', 'ACADEMIC', 'NEWS'];
 
@@ -73,6 +74,8 @@ export function StudentHappeningsScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -85,6 +88,7 @@ export function StudentHappeningsScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
         contentContainerStyle={styles.filterRow}
       >
         {CATEGORIES.map((cat) => {
@@ -92,7 +96,10 @@ export function StudentHappeningsScreen() {
           return (
             <TouchableOpacity
               key={cat}
-              onPress={() => setCategory(cat)}
+              onPress={() => {
+                triggerLight();
+                setCategory(cat);
+              }}
               style={[styles.filterPill, active ? styles.filterPillActive : null]}
             >
               <Text style={[styles.filterText, active ? styles.filterTextActive : null]}>
@@ -131,7 +138,7 @@ export function StudentHappeningsScreen() {
                   />
                 ) : item.mediaType === 'VIDEO' ? (
                   <View style={styles.videoPlaceholder}>
-                    <Ionicons name="play-circle-outline" size={40} color={COLORS.goldLight} />
+                    <PlayCircle size={40} color={COLORS.goldLight} weight="duotone" />
                     <Text style={styles.videoHint}>Campus Video Highlight</Text>
                   </View>
                 ) : null}
@@ -140,7 +147,7 @@ export function StudentHappeningsScreen() {
                   <View style={styles.metaRow}>
                     <StatusBadge label={item.category || 'NEWS'} tone={categoryTone(item.category)} />
                     <View style={styles.dateRow}>
-                      <Ionicons name="calendar-outline" size={12} color={COLORS.textMuted} />
+                      <CalendarBlank size={12} color={COLORS.textMuted} weight="regular" />
                       <Text style={[styles.dateText, TYPOGRAPHY.tabular]}>
                         {formatUtcDate(item.eventDate)}
                       </Text>
@@ -195,8 +202,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   filterText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   filterTextActive: {
@@ -211,9 +218,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   list: {
     gap: 14,
@@ -236,8 +243,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   videoHint: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.goldLight,
   },
   body: {
@@ -257,15 +264,15 @@ const styles = StyleSheet.create({
   dateText: {
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
   title: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   description: {
     marginTop: 6,
+    fontFamily: FONTS.body,
     fontSize: 13,
     lineHeight: 19,
     color: COLORS.textSecondary,

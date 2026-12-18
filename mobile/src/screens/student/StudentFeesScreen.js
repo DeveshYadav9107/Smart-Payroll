@@ -13,7 +13,7 @@ import {
 import * as Clipboard from 'expo-clipboard';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { Ionicons } from '@expo/vector-icons';
+import { CheckCircle, Copy, X, XCircle } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
@@ -22,8 +22,9 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatInr, formatUtcDate } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 import { printAndShareHtmlPdf } from '../../utils/pdfHelper';
 
 const PAYMENT_METHODS = ['UPI', 'BANK_TRANSFER', 'NEFT_IMPS', 'CASH_COUNTER', 'CARD'];
@@ -116,7 +117,6 @@ export function StudentFeesScreen() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  // Pay modal state
   const [payTarget, setPayTarget] = useState(null);
   const [paymentConfig, setPaymentConfig] = useState(null);
   const [configLoading, setConfigLoading] = useState(false);
@@ -180,6 +180,7 @@ export function StudentFeesScreen() {
 
   const handleCopy = async (label, value) => {
     if (!value) return;
+    triggerLight();
     await Clipboard.setStringAsync(String(value));
     setCopiedText(`${label} copied`);
     setTimeout(() => setCopiedText(''), 2000);
@@ -239,6 +240,7 @@ export function StudentFeesScreen() {
     setModalError('');
     const numericAmount = Number(amount);
     if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      triggerWarning();
       setModalError('Enter a valid payment amount.');
       return;
     }
@@ -252,10 +254,12 @@ export function StudentFeesScreen() {
         transactionRef: transactionRef.trim(),
         file: proofFile,
       });
+      triggerSuccess();
       setPayTarget(null);
       setNotice('Fee payment submitted and pending admin verification.');
       await loadFees(false);
     } catch (err) {
+      triggerWarning();
       setModalError(extractApiError(err, 'Failed to submit fee payment.'));
     } finally {
       setSubmitting(false);
@@ -276,7 +280,9 @@ export function StudentFeesScreen() {
         html,
         dialogTitle: `Fee Receipt ${receipt.payment.receiptNumber}`,
       });
+      triggerSuccess();
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Unable to generate PDF receipt.'));
     } finally {
       setSharingReceiptId('');
@@ -291,6 +297,8 @@ export function StudentFeesScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -314,25 +322,25 @@ export function StudentFeesScreen() {
       <View style={styles.kpiGrid}>
         <Card accentColor={COLORS.navy} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Total Fees</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular]}>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi]}>
             {formatInr(summary.totalOriginalFees ?? summary.totalFees)}
           </Text>
         </Card>
         <Card accentColor={COLORS.successText} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Scholarship</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular, { color: COLORS.successText }]}>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi, { color: COLORS.successText }]}>
             -{formatInr(summary.totalScholarshipDiscount)}
           </Text>
         </Card>
         <Card accentColor={COLORS.successText} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Paid</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular, { color: COLORS.successText }]}>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi, { color: COLORS.successText }]}>
             {formatInr(summary.totalPaid)}
           </Text>
         </Card>
         <Card accentColor={COLORS.gold} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Net Balance Due</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular, { color: COLORS.goldDark }]}>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi, { color: COLORS.goldDark }]}>
             {formatInr(summary.totalPending)}
           </Text>
         </Card>
@@ -387,13 +395,13 @@ export function StudentFeesScreen() {
                   ) : null}
                   <View style={styles.breakRow}>
                     <Text style={styles.breakLabel}>Net Payable</Text>
-                    <Text style={[styles.breakValBold, TYPOGRAPHY.tabular]}>
+                    <Text style={[styles.breakValBold, TYPOGRAPHY.tabularSemi]}>
                       {formatInr(r.totalAmount)}
                     </Text>
                   </View>
                   <View style={styles.breakRow}>
                     <Text style={styles.breakLabel}>Paid / Remaining Balance</Text>
-                    <Text style={[styles.breakValBold, TYPOGRAPHY.tabular]}>
+                    <Text style={[styles.breakValBold, TYPOGRAPHY.tabularSemi]}>
                       {formatInr(r.paidAmount)} / {formatInr(r.pendingAmount)}
                     </Text>
                   </View>
@@ -403,6 +411,7 @@ export function StudentFeesScreen() {
                   <Button
                     title="Pay Fee"
                     icon="card-outline"
+                    iconWeight="duotone"
                     variant="navy"
                     onPress={() => openPayModal(r)}
                     style={{ marginTop: 10 }}
@@ -430,7 +439,7 @@ export function StudentFeesScreen() {
             <Card key={p.id} style={styles.recordCard}>
               <View style={styles.rowBetween}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.receiptNo, TYPOGRAPHY.tabular]}>
+                  <Text style={[styles.receiptNo, TYPOGRAPHY.tabularSemi]}>
                     {p.receiptNumber}
                   </Text>
                   <Text style={styles.recordTitle}>{p.feeRecord?.feeTitle || 'Fee Payment'}</Text>
@@ -440,7 +449,9 @@ export function StudentFeesScreen() {
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 6 }}>
-                  <Text style={[styles.payAmt, TYPOGRAPHY.tabular]}>{formatInr(p.amount)}</Text>
+                  <Text style={[styles.payAmt, TYPOGRAPHY.tabularSemi]}>
+                    {formatInr(p.amount)}
+                  </Text>
                   <StatusBadge label={p.status} tone={statusTone(p.status)} />
                 </View>
               </View>
@@ -450,6 +461,7 @@ export function StudentFeesScreen() {
                   sharingReceiptId === p.id ? 'Preparing Receipt PDF...' : 'Share / Save Receipt PDF'
                 }
                 icon="share-outline"
+                iconWeight="duotone"
                 variant="outline"
                 loading={sharingReceiptId === p.id}
                 onPress={() => handleShareReceipt(p.id)}
@@ -472,17 +484,18 @@ export function StudentFeesScreen() {
           <Pressable style={styles.modalSheet} onPress={() => {}}>
             <ScrollView
               showsVerticalScrollIndicator={false}
+              overScrollMode="never"
               keyboardShouldPersistTaps="handled"
             >
               <View style={styles.modalHeader}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.modalTitle}>Pay Fee — {payTarget?.feeTitle}</Text>
-                  <Text style={[styles.modalSub, TYPOGRAPHY.tabular]}>
+                  <Text style={[styles.modalSub, TYPOGRAPHY.tabularSemi]}>
                     Remaining Balance: {formatInr(payTarget?.pendingAmount)}
                   </Text>
                 </View>
                 <TouchableOpacity onPress={() => setPayTarget(null)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -509,11 +522,11 @@ export function StudentFeesScreen() {
                       >
                         <View style={{ flex: 1 }}>
                           <Text style={styles.copyLabel}>UPI ID (Tap to Copy)</Text>
-                          <Text style={[styles.copyValue, TYPOGRAPHY.tabular]}>
+                          <Text style={[styles.copyValue, TYPOGRAPHY.tabularSemi]}>
                             {paymentConfig.upiId}
                           </Text>
                         </View>
-                        <Ionicons name="copy-outline" size={18} color={COLORS.navy} />
+                        <Copy size={18} color={COLORS.navy} weight="duotone" />
                       </TouchableOpacity>
                     ) : null}
 
@@ -528,7 +541,7 @@ export function StudentFeesScreen() {
                           <Text style={styles.copyLabel}>
                             {paymentConfig.bankName || 'Bank Account'} (Tap to Copy)
                           </Text>
-                          <Text style={[styles.copyValue, TYPOGRAPHY.tabular]}>
+                          <Text style={[styles.copyValue, TYPOGRAPHY.tabularSemi]}>
                             {paymentConfig.accountNumber || '—'}
                             {paymentConfig.ifscCode ? ` • IFSC: ${paymentConfig.ifscCode}` : ''}
                           </Text>
@@ -536,7 +549,7 @@ export function StudentFeesScreen() {
                             <Text style={styles.copySub}>{paymentConfig.accountHolderName}</Text>
                           ) : null}
                         </View>
-                        <Ionicons name="copy-outline" size={18} color={COLORS.navy} />
+                        <Copy size={18} color={COLORS.navy} weight="duotone" />
                       </TouchableOpacity>
                     ) : null}
 
@@ -574,7 +587,7 @@ export function StudentFeesScreen() {
                 onChangeText={setAmount}
                 placeholder="Enter amount"
                 keyboardType="decimal-pad"
-                inputStyle={TYPOGRAPHY.tabular}
+                inputStyle={TYPOGRAPHY.tabularSemi}
               />
 
               <Text style={styles.methodLabel}>Payment Method *</Text>
@@ -584,7 +597,10 @@ export function StudentFeesScreen() {
                   return (
                     <TouchableOpacity
                       key={m}
-                      onPress={() => setPaymentMethod(m)}
+                      onPress={() => {
+                        triggerLight();
+                        setPaymentMethod(m);
+                      }}
                       style={[styles.methodPill, active ? styles.methodPillActive : null]}
                     >
                       <Text
@@ -627,12 +643,12 @@ export function StudentFeesScreen() {
 
               {proofFile ? (
                 <View style={styles.proofAttached}>
-                  <Ionicons name="checkmark-circle" size={16} color={COLORS.successText} />
+                  <CheckCircle size={16} color={COLORS.successText} weight="duotone" />
                   <Text style={styles.proofFileName} numberOfLines={1}>
                     {proofFile.name}
                   </Text>
                   <TouchableOpacity onPress={() => setProofFile(null)}>
-                    <Ionicons name="close-circle" size={18} color={COLORS.dangerText} />
+                    <XCircle size={18} color={COLORS.dangerText} weight="duotone" />
                   </TouchableOpacity>
                 </View>
               ) : null}
@@ -640,6 +656,7 @@ export function StudentFeesScreen() {
               <Button
                 title={submitting ? 'Submitting Payment...' : 'Submit Fee Payment'}
                 icon="checkmark-done-outline"
+                iconWeight="duotone"
                 variant="gold"
                 loading={submitting}
                 onPress={handleSubmitPayment}
@@ -671,9 +688,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -684,9 +701,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   kpiGrid: {
     flexDirection: 'row',
@@ -700,19 +717,18 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   kpiLabel: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   kpiVal: {
     marginTop: 4,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   sectionTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.textMuted,
     marginBottom: SPACING.sm,
@@ -730,8 +746,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   recordTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   recordMeta: {
@@ -743,7 +759,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     gap: 4,
   },
   breakRow: {
@@ -752,6 +768,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   breakLabel: {
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textSecondary,
     flex: 1,
@@ -759,22 +776,18 @@ const styles = StyleSheet.create({
   breakVal: {
     fontSize: 12,
     color: COLORS.textSecondary,
-    fontWeight: '600',
   },
   breakValBold: {
     fontSize: 12,
     color: COLORS.navy,
-    fontWeight: '800',
   },
   receiptNo: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.goldDark,
     marginBottom: 2,
   },
   payAmt: {
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   modalBackdrop: {
@@ -796,18 +809,17 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   modalSub: {
     marginTop: 2,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
   gatewayBox: {
@@ -819,21 +831,23 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   gatewayTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.navy,
     marginBottom: 6,
   },
   gatewayInfo: {
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textSecondary,
   },
   gatewayWarn: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
     color: COLORS.warningText,
   },
   bold: {
-    fontWeight: '800',
+    fontFamily: FONTS.bodySemi,
     color: COLORS.navy,
   },
   copyBox: {
@@ -847,24 +861,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   copyLabel: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 10,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
   copyValue: {
     marginTop: 2,
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   copySub: {
     marginTop: 2,
+    fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.textMuted,
   },
   copiedNotice: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.successText,
   },
   qrWrap: {
@@ -881,18 +895,19 @@ const styles = StyleSheet.create({
   },
   qrCaption: {
     marginTop: 4,
+    fontFamily: FONTS.bodySemi,
     fontSize: 10,
-    fontWeight: '700',
     color: COLORS.textMuted,
   },
   instructions: {
+    fontFamily: FONTS.body,
     fontSize: 11,
     lineHeight: 16,
     color: COLORS.textSecondary,
   },
   methodLabel: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -915,8 +930,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   methodPillText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   methodPillTextActive: {
@@ -940,8 +955,8 @@ const styles = StyleSheet.create({
   },
   proofFileName: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.successText,
   },
 });

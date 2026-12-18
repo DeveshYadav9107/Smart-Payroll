@@ -1,30 +1,34 @@
 import React, { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { CaretRight } from 'phosphor-react-native';
+import { AppIcon } from '../../components/AppIcon';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { getInitials } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 const MENU_ITEMS = [
-  { route: 'StaffAnnouncements', label: 'Class Announcements', icon: 'megaphone-outline' },
-  { route: 'StaffLeaves', label: 'Leave Management', icon: 'calendar-outline' },
-  { route: 'StaffDocuments', label: 'My Documents', icon: 'folder-open-outline' },
-  { route: 'StaffProfile', label: 'Personal Information', icon: 'person-outline' },
-  { route: 'StaffSupport', label: 'Help & Support', icon: 'chatbox-ellipses-outline' },
-  { route: 'StaffHolidays', label: 'Holidays', icon: 'sunny-outline' },
-  { route: 'StaffChangePassword', label: 'Change Password', icon: 'key-outline' },
-  { route: 'StaffCompliance', label: 'Privacy & Account', icon: 'shield-checkmark-outline' },
+  { route: 'StaffAnnouncements', label: 'Class Announcements', icon: 'megaphone' },
+  { route: 'StaffLeaves', label: 'Leave Management', icon: 'calendar' },
+  { route: 'StaffDocuments', label: 'My Documents', icon: 'folder' },
+  { route: 'StaffProfile', label: 'Personal Information', icon: 'user' },
+  { route: 'StaffSupport', label: 'Help & Support', icon: 'chat' },
+  { route: 'StaffHolidays', label: 'Holidays', icon: 'sun' },
+  { route: 'StaffChangePassword', label: 'Change Password', icon: 'key' },
+  { route: 'StaffCompliance', label: 'Privacy & Account', icon: 'shield' },
 ];
 
 export function StaffMoreScreen({ navigation }) {
   const { user, logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const fullName = user?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Staff';
+  const fullName =
+    user?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Staff';
 
   const handleLogout = async () => {
+    triggerLight();
     setLoggingOut(true);
     try {
       await logout();
@@ -34,7 +38,12 @@ export function StaffMoreScreen({ navigation }) {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
+    >
       <Card accentColor={COLORS.gold} style={styles.profileCard}>
         <View style={styles.profileRow}>
           {user?.photoUrl ? (
@@ -65,14 +74,17 @@ export function StaffMoreScreen({ navigation }) {
               styles.menuRow,
               idx < MENU_ITEMS.length - 1 ? styles.menuBorder : null,
             ]}
-            onPress={() => navigation.navigate(item.route)}
+            onPress={() => {
+              triggerLight();
+              navigation.navigate(item.route);
+            }}
             activeOpacity={0.75}
           >
             <View style={styles.iconBox}>
-              <Ionicons name={item.icon} size={18} color={COLORS.goldDark} />
+              <AppIcon name={item.icon} size={18} color={COLORS.goldDark} weight="duotone" />
             </View>
             <Text style={styles.menuLabel}>{item.label}</Text>
-            <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />
+            <CaretRight size={16} color="#CBD5E1" weight="bold" />
           </TouchableOpacity>
         ))}
       </Card>
@@ -80,6 +92,7 @@ export function StaffMoreScreen({ navigation }) {
       <Button
         title={loggingOut ? 'Signing Out...' : 'Logout'}
         icon="log-out-outline"
+        iconWeight="duotone"
         variant="navy"
         loading={loggingOut}
         onPress={handleLogout}
@@ -124,25 +137,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
+    fontFamily: FONTS.headingExtra,
     fontSize: 17,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   name: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   meta: {
     marginTop: 2,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   dept: {
     marginTop: 2,
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
   menuCard: {
@@ -158,7 +170,7 @@ const styles = StyleSheet.create({
   },
   menuBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
   },
   iconBox: {
     width: 34,
@@ -172,8 +184,8 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
 });

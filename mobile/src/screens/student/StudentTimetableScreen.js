@@ -12,12 +12,13 @@ import { studentApi } from '../../api/studentApi';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { triggerLight } from '../../utils/haptics';
 
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 
 function getDefaultDay() {
-  const idx = new Date().getDay(); // 0=Sun, 1=Mon...6=Sat
+  const idx = new Date().getDay();
   if (idx >= 1 && idx <= 6) return DAYS[idx - 1];
   return 'MONDAY';
 }
@@ -61,6 +62,8 @@ export function StudentTimetableScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -79,6 +82,7 @@ export function StudentTimetableScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
         contentContainerStyle={styles.dayRow}
       >
         {DAYS.map((day) => {
@@ -86,7 +90,10 @@ export function StudentTimetableScreen() {
           return (
             <TouchableOpacity
               key={day}
-              onPress={() => setSelectedDay(day)}
+              onPress={() => {
+                triggerLight();
+                setSelectedDay(day);
+              }}
               style={[styles.dayPill, active ? styles.dayPillActive : null]}
             >
               <Text style={[styles.dayText, active ? styles.dayTextActive : null]}>
@@ -115,7 +122,7 @@ export function StudentTimetableScreen() {
             <Card key={slot.id} accentColor={COLORS.gold} style={styles.slotCard}>
               <View style={styles.slotHeader}>
                 <View style={styles.periodBadge}>
-                  <Text style={[styles.periodBadgeText, TYPOGRAPHY.tabular]}>
+                  <Text style={[styles.periodBadgeText, TYPOGRAPHY.tabularSemi]}>
                     P{slot.periodNumber}
                   </Text>
                 </View>
@@ -126,7 +133,7 @@ export function StudentTimetableScreen() {
                     {slot.roomNumber ? ` • Room ${slot.roomNumber}` : ''}
                   </Text>
                 </View>
-                <Text style={[styles.timeText, TYPOGRAPHY.tabular]}>
+                <Text style={[styles.timeText, TYPOGRAPHY.tabularSemi]}>
                   {slot.startTime} - {slot.endTime}
                 </Text>
               </View>
@@ -148,8 +155,8 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
   },
   classMeta: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textMuted,
     marginBottom: 10,
   },
@@ -170,8 +177,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   dayText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.textSecondary,
   },
   dayTextActive: {
@@ -186,9 +193,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -213,22 +220,21 @@ const styles = StyleSheet.create({
   },
   periodBadgeText: {
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   subject: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   teacher: {
     marginTop: 2,
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textMuted,
   },
   timeText: {
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
 });

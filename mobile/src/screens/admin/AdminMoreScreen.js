@@ -1,18 +1,20 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { CaretRight } from 'phosphor-react-native';
+import { AppIcon } from '../../components/AppIcon';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SPACING } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING } from '../../theme/theme';
 import { getInitials } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 const MENU_ITEMS = [
-  { route: 'AdminSupport', label: 'Support Tickets', icon: 'chatbox-ellipses-outline' },
-  { route: 'AdminTodayAttendance', label: "Today's Staff Attendance", icon: 'people-outline' },
-  { route: 'AdminHolidays', label: 'Holidays', icon: 'sunny-outline' },
-  { route: 'AdminChangePassword', label: 'Change Password', icon: 'key-outline' },
-  { route: 'AdminCompliance', label: 'Privacy & Account', icon: 'shield-checkmark-outline' },
+  { route: 'AdminSupport', label: 'Support Tickets', icon: 'chat' },
+  { route: 'AdminTodayAttendance', label: "Today's Staff Attendance", icon: 'users' },
+  { route: 'AdminHolidays', label: 'Holidays', icon: 'sun' },
+  { route: 'AdminChangePassword', label: 'Change Password', icon: 'key' },
+  { route: 'AdminCompliance', label: 'Privacy & Account', icon: 'shield' },
 ];
 
 export function AdminMoreScreen({ navigation }) {
@@ -20,6 +22,7 @@ export function AdminMoreScreen({ navigation }) {
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
+    triggerLight();
     setLoggingOut(true);
     try {
       await logout();
@@ -29,7 +32,12 @@ export function AdminMoreScreen({ navigation }) {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
+    >
       <Card accentColor={COLORS.navy} style={styles.profileCard}>
         <View style={styles.profileRow}>
           <View style={styles.avatarFallback}>
@@ -51,14 +59,17 @@ export function AdminMoreScreen({ navigation }) {
               styles.menuRow,
               idx < MENU_ITEMS.length - 1 ? styles.menuBorder : null,
             ]}
-            onPress={() => navigation.navigate(item.route)}
+            onPress={() => {
+              triggerLight();
+              navigation.navigate(item.route);
+            }}
             activeOpacity={0.75}
           >
             <View style={styles.iconBox}>
-              <Ionicons name={item.icon} size={18} color={COLORS.goldDark} />
+              <AppIcon name={item.icon} size={18} color={COLORS.goldDark} weight="duotone" />
             </View>
             <Text style={styles.menuLabel}>{item.label}</Text>
-            <Ionicons name="chevron-forward" size={16} color="#CBD5E1" />
+            <CaretRight size={16} color="#CBD5E1" weight="bold" />
           </TouchableOpacity>
         ))}
       </Card>
@@ -66,6 +77,7 @@ export function AdminMoreScreen({ navigation }) {
       <Button
         title={loggingOut ? 'Signing Out...' : 'Logout'}
         icon="log-out-outline"
+        iconWeight="duotone"
         variant="navy"
         loading={loggingOut}
         onPress={handleLogout}
@@ -103,24 +115,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
+    fontFamily: FONTS.headingExtra,
     fontSize: 17,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   name: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   email: {
     marginTop: 2,
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textMuted,
   },
   roleTag: {
     marginTop: 3,
+    fontFamily: FONTS.headingBold,
     fontSize: 10,
-    fontWeight: '800',
     color: COLORS.goldDark,
     letterSpacing: 0.5,
   },
@@ -137,7 +150,7 @@ const styles = StyleSheet.create({
   },
   menuBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
   },
   iconBox: {
     width: 34,
@@ -151,8 +164,8 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
 });

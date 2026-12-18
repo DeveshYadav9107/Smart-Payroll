@@ -11,7 +11,7 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import * as WebBrowser from 'expo-web-browser';
-import { Ionicons } from '@expo/vector-icons';
+import { CheckCircle, XCircle } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { staffApi } from '../../api/staffApi';
 import { Button } from '../../components/Button';
@@ -20,8 +20,9 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const DOC_TYPES = ['ID_PROOF', 'DEGREE', 'EXPERIENCE', 'PAN_CARD', 'BANK_PROOF', 'OTHER'];
 const ALLOWED_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/jpg', 'image/png']);
@@ -76,10 +77,12 @@ export function StaffDocumentsScreen() {
     const asset = res.assets[0];
     const mime = asset.mimeType || 'application/pdf';
     if (!ALLOWED_TYPES.has(mime)) {
+      triggerWarning();
       setError('Unsupported file type. Allowed: PDF, JPG, PNG.');
       return;
     }
     if (asset.size && asset.size > MAX_BYTES) {
+      triggerWarning();
       setError('File size must not exceed 5 MB.');
       return;
     }
@@ -104,6 +107,7 @@ export function StaffDocumentsScreen() {
     if (res.canceled || !res.assets?.[0]) return;
     const asset = res.assets[0];
     if (asset.fileSize && asset.fileSize > MAX_BYTES) {
+      triggerWarning();
       setError('Image size must not exceed 5 MB.');
       return;
     }
@@ -118,10 +122,12 @@ export function StaffDocumentsScreen() {
     setError('');
     setNotice('');
     if (title.trim().length < 2) {
+      triggerWarning();
       setError('Document title must be at least 2 characters.');
       return;
     }
     if (!file) {
+      triggerWarning();
       setError('Please select a PDF, JPG, or PNG file.');
       return;
     }
@@ -133,11 +139,13 @@ export function StaffDocumentsScreen() {
         documentType,
         file,
       });
+      triggerSuccess();
       setTitle('');
       setFile(null);
       setNotice('Document uploaded securely to cloud storage.');
       await loadDocuments(false);
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Document upload failed.'));
     } finally {
       setUploading(false);
@@ -176,9 +184,11 @@ export function StaffDocumentsScreen() {
             setNotice('');
             try {
               await staffApi.deleteDocument(doc.id);
+              triggerSuccess();
               setNotice('Document deleted.');
               await loadDocuments(false);
             } catch (err) {
+              triggerWarning();
               setError(extractApiError(err, 'Failed to delete document.'));
             }
           },
@@ -196,6 +206,8 @@ export function StaffDocumentsScreen() {
       style={styles.screen}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -233,7 +245,10 @@ export function StaffDocumentsScreen() {
             return (
               <TouchableOpacity
                 key={t}
-                onPress={() => setDocumentType(t)}
+                onPress={() => {
+                  triggerLight();
+                  setDocumentType(t);
+                }}
                 style={[styles.chip, active ? styles.chipActive : null]}
               >
                 <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
@@ -263,12 +278,12 @@ export function StaffDocumentsScreen() {
 
         {file ? (
           <View style={styles.attachedBox}>
-            <Ionicons name="checkmark-circle" size={16} color={COLORS.successText} />
+            <CheckCircle size={16} color={COLORS.successText} weight="duotone" />
             <Text style={styles.attachedText} numberOfLines={1}>
               {file.name}
             </Text>
             <TouchableOpacity onPress={() => setFile(null)}>
-              <Ionicons name="close-circle" size={18} color={COLORS.dangerText} />
+              <XCircle size={18} color={COLORS.dangerText} weight="duotone" />
             </TouchableOpacity>
           </View>
         ) : null}
@@ -276,6 +291,7 @@ export function StaffDocumentsScreen() {
         <Button
           title={uploading ? 'Uploading...' : 'Upload to Cloud Storage'}
           icon="cloud-upload-outline"
+          iconWeight="duotone"
           variant="navy"
           loading={uploading}
           onPress={handleUpload}
@@ -348,9 +364,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -360,21 +376,21 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   card: {
     padding: SPACING.md,
   },
   cardTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   label: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -397,8 +413,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   chipText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 10,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   chipTextActive: {
@@ -421,13 +437,13 @@ const styles = StyleSheet.create({
   },
   attachedText: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.successText,
   },
   sectionTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.textMuted,
   },
@@ -444,8 +460,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   docTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   docMeta: {

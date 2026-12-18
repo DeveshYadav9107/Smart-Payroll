@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Trash, Warning, X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { staffApi } from '../../api/staffApi';
 import { Button } from '../../components/Button';
@@ -21,8 +21,9 @@ import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const CATEGORIES = ['GENERAL', 'EXAM', 'MARKS'];
 
@@ -80,14 +81,17 @@ export function StaffAnnouncementsScreen() {
     setNotice('');
     const picked = assignments.find((a) => a.id === assignmentId);
     if (!picked) {
+      triggerWarning();
       setFormError('Select one of your assigned classes & subjects.');
       return;
     }
     if (title.trim().length < 2) {
+      triggerWarning();
       setFormError('Title must be at least 2 characters.');
       return;
     }
     if (message.trim().length < 3) {
+      triggerWarning();
       setFormError('Message must be at least 3 characters.');
       return;
     }
@@ -103,6 +107,7 @@ export function StaffAnnouncementsScreen() {
         category,
         isPinned,
       });
+      triggerSuccess();
       setModalOpen(false);
       setTitle('');
       setMessage('');
@@ -110,6 +115,7 @@ export function StaffAnnouncementsScreen() {
       setNotice(res.message || 'Class/subject announcement posted.');
       await loadData(false);
     } catch (err) {
+      triggerWarning();
       setFormError(extractApiError(err, 'Failed to post announcement.'));
     } finally {
       setSaving(false);
@@ -127,9 +133,11 @@ export function StaffAnnouncementsScreen() {
           setNotice('');
           try {
             await staffApi.deleteAnnouncement(id);
+            triggerSuccess();
             setNotice('Announcement deleted.');
             await loadData(false);
           } catch (err) {
+            triggerWarning();
             setError(extractApiError(err, 'Unable to delete announcement.'));
           }
         },
@@ -145,6 +153,8 @@ export function StaffAnnouncementsScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -155,7 +165,7 @@ export function StaffAnnouncementsScreen() {
     >
       {assignments.length === 0 ? (
         <View style={styles.warnBox}>
-          <Ionicons name="warning-outline" size={16} color={COLORS.warningText} />
+          <Warning size={16} color={COLORS.warningText} weight="duotone" />
           <Text style={styles.warnText}>
             No classes or subjects are assigned to you yet. Announcements are scoped strictly to
             your assigned subjects.
@@ -166,6 +176,7 @@ export function StaffAnnouncementsScreen() {
       <Button
         title="Post Scoped Announcement"
         icon="megaphone-outline"
+        iconWeight="duotone"
         variant="navy"
         disabled={assignments.length === 0}
         onPress={() => {
@@ -216,7 +227,7 @@ export function StaffAnnouncementsScreen() {
                       onPress={() => handleDelete(n.id)}
                       style={styles.deleteIconBtn}
                     >
-                      <Ionicons name="trash-outline" size={16} color={COLORS.dangerText} />
+                      <Trash size={16} color={COLORS.dangerText} weight="duotone" />
                     </TouchableOpacity>
                   ) : null}
                 </View>
@@ -247,11 +258,15 @@ export function StaffAnnouncementsScreen() {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setModalOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              overScrollMode="never"
+            >
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Post Class Announcement</Text>
                 <TouchableOpacity onPress={() => setModalOpen(false)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -268,7 +283,10 @@ export function StaffAnnouncementsScreen() {
                   return (
                     <TouchableOpacity
                       key={a.id}
-                      onPress={() => setAssignmentId(a.id)}
+                      onPress={() => {
+                        triggerLight();
+                        setAssignmentId(a.id);
+                      }}
                       style={[styles.chip, active ? styles.chipActive : null]}
                     >
                       <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
@@ -286,7 +304,10 @@ export function StaffAnnouncementsScreen() {
                   return (
                     <TouchableOpacity
                       key={cat}
-                      onPress={() => setCategory(cat)}
+                      onPress={() => {
+                        triggerLight();
+                        setCategory(cat);
+                      }}
                       style={[styles.chip, active ? styles.chipActive : null]}
                     >
                       <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
@@ -359,10 +380,10 @@ const styles = StyleSheet.create({
   },
   warnText: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     lineHeight: 17,
     color: COLORS.warningText,
-    fontWeight: '600',
   },
   errorBox: {
     backgroundColor: COLORS.dangerBg,
@@ -372,9 +393,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -384,9 +405,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -401,8 +422,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   title: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   badgesRow: {
@@ -420,6 +441,7 @@ const styles = StyleSheet.create({
   },
   msg: {
     marginTop: 10,
+    fontFamily: FONTS.body,
     fontSize: 13,
     lineHeight: 19,
     color: COLORS.textSecondary,
@@ -428,14 +450,14 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   metaText: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
   modalBackdrop: {
     flex: 1,
@@ -457,13 +479,13 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   label: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -485,8 +507,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   chipText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   chipTextActive: {
@@ -499,8 +521,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   switchLbl: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
 });

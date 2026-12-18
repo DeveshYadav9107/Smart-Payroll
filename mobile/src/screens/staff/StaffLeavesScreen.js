@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { staffApi } from '../../api/staffApi';
 import { Button } from '../../components/Button';
@@ -19,8 +19,9 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const LEAVE_TYPES = ['CASUAL', 'SICK', 'EARNED', 'MATERNITY', 'UNPAID', 'OTHER'];
 
@@ -77,10 +78,12 @@ export function StaffLeavesScreen() {
     setFormError('');
     setNotice('');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDate.trim()) || !/^\d{4}-\d{2}-\d{2}$/.test(toDate.trim())) {
+      triggerWarning();
       setFormError('Dates must be in YYYY-MM-DD format.');
       return;
     }
     if (reason.trim().length < 5) {
+      triggerWarning();
       setFormError('Reason must be at least 5 characters.');
       return;
     }
@@ -93,11 +96,13 @@ export function StaffLeavesScreen() {
         toDate: toDate.trim(),
         reason: reason.trim(),
       });
+      triggerSuccess();
       setModalOpen(false);
       setReason('');
       setNotice('Leave application submitted.');
       await loadLeaves(false);
     } catch (err) {
+      triggerWarning();
       setFormError(extractApiError(err, 'Unable to apply leave.'));
     } finally {
       setSaving(false);
@@ -115,9 +120,11 @@ export function StaffLeavesScreen() {
           setNotice('');
           try {
             await staffApi.cancelLeave(id);
+            triggerSuccess();
             setNotice('Pending leave request cancelled.');
             await loadLeaves(false);
           } catch (err) {
+            triggerWarning();
             setError(extractApiError(err, 'Unable to cancel leave.'));
           }
         },
@@ -133,6 +140,8 @@ export function StaffLeavesScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -144,19 +153,19 @@ export function StaffLeavesScreen() {
       {/* Summary Strip */}
       <View style={styles.summaryRow}>
         <View style={[styles.summaryBox, { backgroundColor: COLORS.warningBg, borderColor: COLORS.warningBorder }]}>
-          <Text style={[styles.sumVal, TYPOGRAPHY.tabular, { color: COLORS.warningText }]}>
+          <Text style={[styles.sumVal, TYPOGRAPHY.tabularSemi, { color: COLORS.warningText }]}>
             {summary.PENDING ?? 0}
           </Text>
           <Text style={styles.sumLbl}>Pending</Text>
         </View>
         <View style={[styles.summaryBox, { backgroundColor: COLORS.successBg, borderColor: COLORS.successBorder }]}>
-          <Text style={[styles.sumVal, TYPOGRAPHY.tabular, { color: COLORS.successText }]}>
+          <Text style={[styles.sumVal, TYPOGRAPHY.tabularSemi, { color: COLORS.successText }]}>
             {summary.APPROVED ?? 0}
           </Text>
           <Text style={styles.sumLbl}>Approved</Text>
         </View>
         <View style={[styles.summaryBox, { backgroundColor: COLORS.dangerBg, borderColor: COLORS.dangerBorder }]}>
-          <Text style={[styles.sumVal, TYPOGRAPHY.tabular, { color: COLORS.dangerText }]}>
+          <Text style={[styles.sumVal, TYPOGRAPHY.tabularSemi, { color: COLORS.dangerText }]}>
             {summary.REJECTED ?? 0}
           </Text>
           <Text style={styles.sumLbl}>Rejected</Text>
@@ -166,6 +175,7 @@ export function StaffLeavesScreen() {
       <Button
         title="Apply for Staff Leave"
         icon="add-circle-outline"
+        iconWeight="duotone"
         variant="navy"
         onPress={() => {
           setFormError('');
@@ -201,7 +211,7 @@ export function StaffLeavesScreen() {
               <View style={styles.rowBetween}>
                 <View style={{ flex: 1 }}>
                   <StatusBadge label={l.leaveType} tone="navy" />
-                  <Text style={[styles.dateText, TYPOGRAPHY.tabular]}>
+                  <Text style={[styles.dateText, TYPOGRAPHY.tabularSemi]}>
                     {formatUtcDate(l.fromDate)} — {formatUtcDate(l.toDate)} ({l.totalDays} day(s))
                   </Text>
                 </View>
@@ -238,11 +248,15 @@ export function StaffLeavesScreen() {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setModalOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              overScrollMode="never"
+            >
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Apply Staff Leave</Text>
                 <TouchableOpacity onPress={() => setModalOpen(false)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -259,7 +273,10 @@ export function StaffLeavesScreen() {
                   return (
                     <TouchableOpacity
                       key={type}
-                      onPress={() => setLeaveType(type)}
+                      onPress={() => {
+                        triggerLight();
+                        setLeaveType(type);
+                      }}
                       style={[styles.chip, active ? styles.chipActive : null]}
                     >
                       <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
@@ -331,12 +348,11 @@ const styles = StyleSheet.create({
   },
   sumVal: {
     fontSize: 18,
-    fontWeight: '800',
   },
   sumLbl: {
     marginTop: 2,
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   errorBox: {
@@ -347,9 +363,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -359,9 +375,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -378,19 +394,19 @@ const styles = StyleSheet.create({
   dateText: {
     marginTop: 6,
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   reason: {
     marginTop: 8,
+    fontFamily: FONTS.body,
     fontSize: 13,
     lineHeight: 19,
     color: COLORS.textSecondary,
   },
   remarks: {
     marginTop: 6,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.goldDark,
   },
   modalBackdrop: {
@@ -413,13 +429,13 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   label: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -441,8 +457,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   chipText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   chipTextActive: {

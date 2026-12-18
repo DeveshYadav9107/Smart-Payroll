@@ -8,8 +8,9 @@ import { Card } from '../../components/Card';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { getInitials } from '../../utils/formatters';
+import { triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
 
@@ -87,6 +88,7 @@ export function StudentProfileScreen() {
       if (pickerRes.canceled || !pickerRes.assets?.[0]) return;
       const asset = pickerRes.assets[0];
       if (asset.fileSize && asset.fileSize > MAX_PHOTO_BYTES) {
+        triggerWarning();
         setError('Profile photo must be 3 MB or smaller.');
         return;
       }
@@ -101,8 +103,10 @@ export function StudentProfileScreen() {
         setProfile(res.data.profile);
       }
       await refreshProfile();
+      triggerSuccess();
       setNotice(res.message || 'Profile photo updated.');
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Failed to upload profile photo.'));
     } finally {
       setUploadingPhoto(false);
@@ -122,8 +126,10 @@ export function StudentProfileScreen() {
       if (res.data?.profile) {
         setProfile(res.data.profile);
       }
+      triggerSuccess();
       setNotice(res.message || 'Contact details updated.');
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Unable to update contact details.'));
     } finally {
       setSaving(false);
@@ -141,6 +147,8 @@ export function StudentProfileScreen() {
       style={styles.screen}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -206,7 +214,7 @@ export function StudentProfileScreen() {
           ].map((row) => (
             <View key={row.label} style={styles.readonlyRow}>
               <Text style={styles.roLabel}>{row.label}</Text>
-              <Text style={[styles.roValue, row.tabular ? TYPOGRAPHY.tabular : null]}>
+              <Text style={[styles.roValue, row.tabular ? TYPOGRAPHY.tabularSemi : null]}>
                 {row.value}
               </Text>
             </View>
@@ -247,6 +255,7 @@ export function StudentProfileScreen() {
         <Button
           title={saving ? 'Saving...' : 'Save Contact Information'}
           icon="save-outline"
+          iconWeight="duotone"
           variant="navy"
           loading={saving}
           onPress={handleSaveContact}
@@ -274,9 +283,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -286,9 +295,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   card: {
     padding: SPACING.lg,
@@ -297,7 +306,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
   },
   avatar: {
     width: 84,
@@ -318,20 +327,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
+    fontFamily: FONTS.headingExtra,
     fontSize: 24,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   name: {
     marginTop: 10,
+    fontFamily: FONTS.headingBold,
     fontSize: 17,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   meta: {
     marginTop: 2,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   photoBtns: {
@@ -350,20 +358,20 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   roLabel: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
   roValue: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.navy,
-    fontWeight: '700',
     textAlign: 'right',
     flexShrink: 1,
   },
   sectionHeader: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
     marginBottom: SPACING.md,
   },

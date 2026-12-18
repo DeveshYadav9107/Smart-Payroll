@@ -13,14 +13,26 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  ArrowRight,
+  Envelope,
+  GraduationCap,
+  Info,
+  Phone,
+  Question,
+  ShieldCheck,
+  Warning,
+  WarningCircle,
+  X,
+} from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isApiConfigured } from '../../api/apiClient';
 import { extractApiError } from '../../api/authApi';
 import { Button } from '../../components/Button';
 import { Input } from '../../components/Input';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const RMS_LOGO = require('../../../assets/rms-logo.png');
 
@@ -39,18 +51,23 @@ export function UnifiedLoginScreen() {
   const handleSubmit = async () => {
     setError('');
     if (!apiReady) {
+      triggerWarning();
       setError('EXPO_PUBLIC_API_BASE_URL is blank in mobile/.env.');
       return;
     }
     if (!identifier.trim() || !password) {
+      triggerWarning();
       setError('Please enter both User ID and Password.');
       return;
     }
 
+    triggerLight();
     setLoading(true);
     try {
       await login(identifier.trim(), password);
+      triggerSuccess();
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Invalid User ID or password.'));
     } finally {
       setLoading(false);
@@ -69,6 +86,7 @@ export function UnifiedLoginScreen() {
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        overScrollMode="never"
       >
         {/* Top Metallic-to-Soft Gold Gradient Brand Band */}
         <LinearGradient
@@ -88,7 +106,7 @@ export function UnifiedLoginScreen() {
         <View style={styles.middleBand}>
           {!apiReady ? (
             <View style={styles.warningBox}>
-              <Ionicons name="alert-circle-outline" size={16} color={COLORS.warningText} />
+              <WarningCircle size={17} color={COLORS.warningText} weight="duotone" />
               <Text style={styles.warningText}>
                 Configure EXPO_PUBLIC_API_BASE_URL in mobile/.env before signing in.
               </Text>
@@ -97,7 +115,7 @@ export function UnifiedLoginScreen() {
 
           {error ? (
             <View style={styles.errorBox}>
-              <Ionicons name="warning-outline" size={16} color={COLORS.dangerText} />
+              <Warning size={17} color={COLORS.dangerText} weight="duotone" />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : null}
@@ -107,7 +125,7 @@ export function UnifiedLoginScreen() {
             value={identifier}
             onChangeText={setIdentifier}
             placeholder="User ID (e.g. STU-1001, TCH-1001, or Email)"
-            icon="person-outline"
+            icon="user"
             autoCapitalize="none"
           />
 
@@ -116,7 +134,7 @@ export function UnifiedLoginScreen() {
             value={password}
             onChangeText={setPassword}
             placeholder="Enter your password"
-            icon="lock-closed-outline"
+            icon="lock"
             secureTextEntry
             autoCapitalize="none"
           />
@@ -124,7 +142,7 @@ export function UnifiedLoginScreen() {
           <TouchableOpacity
             onPress={handleSubmit}
             disabled={loading}
-            activeOpacity={0.86}
+            activeOpacity={0.88}
             style={[styles.signInTouch, loading ? styles.btnDisabled : null]}
           >
             <LinearGradient
@@ -136,26 +154,32 @@ export function UnifiedLoginScreen() {
               <Text style={styles.signInText}>
                 {loading ? 'Signing In...' : 'Sign In'}
               </Text>
-              <Ionicons name="arrow-forward" size={18} color={COLORS.navy} />
+              <ArrowRight size={18} color={COLORS.navy} weight="bold" />
             </LinearGradient>
           </TouchableOpacity>
 
           <View style={styles.secondaryRow}>
             <TouchableOpacity
               style={styles.secondaryBtn}
-              onPress={() => setModalMode('forgot')}
+              onPress={() => {
+                triggerLight();
+                setModalMode('forgot');
+              }}
               activeOpacity={0.8}
             >
-              <Ionicons name="help-circle-outline" size={15} color={COLORS.goldDark} />
+              <Question size={15} color={COLORS.goldDark} weight="duotone" />
               <Text style={styles.secondaryBtnText}>Forgot Password ?</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.secondaryBtn}
-              onPress={() => setModalMode('info')}
+              onPress={() => {
+                triggerLight();
+                setModalMode('info');
+              }}
               activeOpacity={0.8}
             >
-              <Ionicons name="information-circle-outline" size={15} color={COLORS.goldDark} />
+              <Info size={15} color={COLORS.goldDark} weight="duotone" />
               <Text style={styles.secondaryBtnText}>School Info</Text>
             </TouchableOpacity>
           </View>
@@ -171,7 +195,7 @@ export function UnifiedLoginScreen() {
           <View style={styles.cbseRow}>
             <Text style={styles.cbseMain}>CBSE AFFILIATED</Text>
             <Text style={styles.cbseDot}>•</Text>
-            <Text style={[styles.cbseAff, TYPOGRAPHY.tabular]}>AFF. NO. 530672</Text>
+            <Text style={[styles.cbseAff, TYPOGRAPHY.tabularSemi]}>AFF. NO. 530672</Text>
           </View>
           <View style={styles.coachingPill}>
             <Text style={styles.coachingPillText}>
@@ -201,11 +225,11 @@ export function UnifiedLoginScreen() {
           <Pressable style={styles.modalCard} onPress={() => {}}>
             <View style={styles.modalHeader}>
               <View style={styles.modalIconCircle}>
-                <Ionicons
-                  name={modalMode === 'forgot' ? 'shield-checkmark-outline' : 'school-outline'}
-                  size={22}
-                  color={COLORS.navy}
-                />
+                {modalMode === 'forgot' ? (
+                  <ShieldCheck size={22} color={COLORS.navy} weight="duotone" />
+                ) : (
+                  <GraduationCap size={22} color={COLORS.navy} weight="duotone" />
+                )}
               </View>
               <Text style={styles.modalTitle}>
                 {modalMode === 'forgot'
@@ -213,7 +237,7 @@ export function UnifiedLoginScreen() {
                   : 'RMS World School Information'}
               </Text>
               <TouchableOpacity onPress={() => setModalMode(null)}>
-                <Ionicons name="close" size={20} color={COLORS.textMuted} />
+                <X size={20} color={COLORS.textMuted} weight="bold" />
               </TouchableOpacity>
             </View>
 
@@ -227,8 +251,8 @@ export function UnifiedLoginScreen() {
                   style={styles.contactRow}
                   onPress={() => Linking.openURL('tel:+919728035202').catch(() => {})}
                 >
-                  <Ionicons name="call-outline" size={16} color={COLORS.goldDark} />
-                  <Text style={[styles.contactText, TYPOGRAPHY.tabular]}>
+                  <Phone size={16} color={COLORS.goldDark} weight="duotone" />
+                  <Text style={[styles.contactText, TYPOGRAPHY.tabularSemi]}>
                     +91 9728035202
                   </Text>
                 </TouchableOpacity>
@@ -238,7 +262,7 @@ export function UnifiedLoginScreen() {
                     Linking.openURL('mailto:admissions@rmsworldschool.edu.in').catch(() => {})
                   }
                 >
-                  <Ionicons name="mail-outline" size={16} color={COLORS.goldDark} />
+                  <Envelope size={16} color={COLORS.goldDark} weight="duotone" />
                   <Text style={styles.contactText}>admissions@rmsworldschool.edu.in</Text>
                 </TouchableOpacity>
               </View>
@@ -295,26 +319,25 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   schoolTitle: {
+    fontFamily: FONTS.headingExtra,
     fontSize: 22,
-    fontWeight: '800',
     color: COLORS.navy,
-    letterSpacing: 0.6,
+    letterSpacing: 0.4,
     textAlign: 'center',
   },
   schoolSubtitle: {
     marginTop: 2,
+    fontFamily: FONTS.headingSemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navyLight,
     textAlign: 'center',
   },
   tagline: {
     marginTop: 6,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
-    fontStyle: 'italic',
     color: COLORS.goldDark,
     textAlign: 'center',
-    fontWeight: '600',
   },
   middleBand: {
     backgroundColor: COLORS.white,
@@ -334,9 +357,9 @@ const styles = StyleSheet.create({
   },
   warningText: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.warningText,
-    fontWeight: '600',
   },
   errorBox: {
     flexDirection: 'row',
@@ -351,9 +374,9 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   signInTouch: {
     marginTop: 6,
@@ -372,8 +395,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   signInText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   secondaryRow: {
@@ -388,14 +411,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: COLORS.borderInput,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.white,
     paddingVertical: 11,
   },
   secondaryBtnText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   bottomBand: {
@@ -408,8 +431,8 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   footerEyebrow: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 1.2,
     color: COLORS.navy,
   },
@@ -420,18 +443,17 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cbseMain: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   cbseDot: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
     color: COLORS.goldDark,
-    fontWeight: '800',
   },
   cbseAff: {
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.goldDark,
   },
   coachingPill: {
@@ -442,8 +464,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   coachingPillText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.goldLight,
     letterSpacing: 0.4,
   },
@@ -451,21 +473,20 @@ const styles = StyleSheet.create({
     marginTop: 12,
     borderWidth: 1,
     borderColor: 'rgba(10, 34, 64, 0.22)',
-    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    backgroundColor: 'rgba(255, 255, 255, 0.72)',
     borderRadius: RADIUS.md,
     paddingHorizontal: 14,
     paddingVertical: 8,
     alignItems: 'center',
   },
   campusText: {
+    fontFamily: FONTS.headingSemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   campusSubText: {
     marginTop: 2,
     fontSize: 10,
-    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   modalBackdrop: {
@@ -500,14 +521,15 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     flex: 1,
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   modalBody: {
     gap: 10,
   },
   modalText: {
+    fontFamily: FONTS.body,
     fontSize: 13,
     lineHeight: 20,
     color: COLORS.textSecondary,
@@ -524,8 +546,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   contactText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   infoBox: {
@@ -536,15 +558,15 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   infoLabel: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 10,
-    fontWeight: '700',
     textTransform: 'uppercase',
     color: COLORS.goldDark,
   },
   infoValue: {
     marginTop: 2,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.navy,
   },
 });

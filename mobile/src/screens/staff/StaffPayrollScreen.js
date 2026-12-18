@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { staffApi } from '../../api/staffApi';
 import { Button } from '../../components/Button';
@@ -17,8 +17,9 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatInr } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 import { printAndShareHtmlPdf } from '../../utils/pdfHelper';
 
 const MONTHS = [
@@ -168,7 +169,9 @@ export function StaffPayrollScreen() {
         html,
         dialogTitle: `Payslip ${receiptData.payroll.payslipNumber}`,
       });
+      triggerSuccess();
     } catch (err) {
+      triggerWarning();
       setReceiptError(extractApiError(err, 'Unable to export payslip PDF.'));
     } finally {
       setSharingPdf(false);
@@ -190,6 +193,8 @@ export function StaffPayrollScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -205,13 +210,16 @@ export function StaffPayrollScreen() {
           return (
             <TouchableOpacity
               key={y || 'all'}
-              onPress={() => setYearFilter(y)}
+              onPress={() => {
+                triggerLight();
+                setYearFilter(y);
+              }}
               style={[styles.yearPill, active ? styles.yearPillActive : null]}
             >
               <Text
                 style={[
                   styles.yearText,
-                  TYPOGRAPHY.tabular,
+                  TYPOGRAPHY.tabularSemi,
                   active ? styles.yearTextActive : null,
                 ]}
               >
@@ -245,7 +253,7 @@ export function StaffPayrollScreen() {
               <Card key={item.id} accentColor={COLORS.gold} style={styles.card}>
                 <View style={styles.rowBetween}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.slipNo, TYPOGRAPHY.tabular]}>
+                    <Text style={[styles.slipNo, TYPOGRAPHY.tabularSemi]}>
                       {item.payslipNumber}
                     </Text>
                     <Text style={styles.monthTitle}>
@@ -258,7 +266,7 @@ export function StaffPayrollScreen() {
                 <View style={styles.statsRow}>
                   <View>
                     <Text style={styles.statLbl}>Gross</Text>
-                    <Text style={[styles.statVal, TYPOGRAPHY.tabular]}>
+                    <Text style={[styles.statVal, TYPOGRAPHY.tabularSemi]}>
                       {formatInr(item.grossSalary)}
                     </Text>
                   </View>
@@ -267,7 +275,7 @@ export function StaffPayrollScreen() {
                     <Text
                       style={[
                         styles.statVal,
-                        TYPOGRAPHY.tabular,
+                        TYPOGRAPHY.tabularSemi,
                         { color: COLORS.dangerText },
                       ]}
                     >
@@ -279,7 +287,7 @@ export function StaffPayrollScreen() {
                     <Text
                       style={[
                         styles.netVal,
-                        TYPOGRAPHY.tabular,
+                        TYPOGRAPHY.tabularSemi,
                         { color: COLORS.successText },
                       ]}
                     >
@@ -291,6 +299,7 @@ export function StaffPayrollScreen() {
                 <Button
                   title="View & Share Payslip PDF"
                   icon="document-text-outline"
+                  iconWeight="duotone"
                   variant="navy"
                   onPress={() => openPayslipReceipt(item.id)}
                   style={{ marginTop: 10 }}
@@ -311,7 +320,7 @@ export function StaffPayrollScreen() {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setReceiptOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} overScrollMode="never">
               <View style={styles.modalHeader}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.modalTitle}>
@@ -324,7 +333,7 @@ export function StaffPayrollScreen() {
                   ) : null}
                 </View>
                 <TouchableOpacity onPress={() => setReceiptOpen(false)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -365,19 +374,25 @@ export function StaffPayrollScreen() {
                     <Text style={styles.breakHeader}>Earnings</Text>
                     <View style={styles.breakRow}>
                       <Text style={styles.breakLbl}>Basic Salary</Text>
-                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>{formatInr(p.basicSalary)}</Text>
+                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>
+                        {formatInr(p.basicSalary)}
+                      </Text>
                     </View>
                     <View style={styles.breakRow}>
                       <Text style={styles.breakLbl}>HRA</Text>
-                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>{formatInr(p.hra)}</Text>
+                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>
+                        {formatInr(p.hra)}
+                      </Text>
                     </View>
                     <View style={styles.breakRow}>
                       <Text style={styles.breakLbl}>Allowances</Text>
-                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>{formatInr(p.allowances)}</Text>
+                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>
+                        {formatInr(p.allowances)}
+                      </Text>
                     </View>
                     <View style={styles.breakRowBold}>
                       <Text style={styles.breakBoldLbl}>Gross Salary</Text>
-                      <Text style={[styles.breakBoldVal, TYPOGRAPHY.tabular]}>
+                      <Text style={[styles.breakBoldVal, TYPOGRAPHY.tabularSemi]}>
                         {formatInr(p.grossSalary)}
                       </Text>
                     </View>
@@ -387,11 +402,15 @@ export function StaffPayrollScreen() {
                     <Text style={styles.breakHeader}>Deductions</Text>
                     <View style={styles.breakRow}>
                       <Text style={styles.breakLbl}>PF Deduction</Text>
-                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>{formatInr(p.pfDeduction)}</Text>
+                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>
+                        {formatInr(p.pfDeduction)}
+                      </Text>
                     </View>
                     <View style={styles.breakRow}>
                       <Text style={styles.breakLbl}>Tax Deduction</Text>
-                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>{formatInr(p.taxDeduction)}</Text>
+                      <Text style={[styles.breakVal, TYPOGRAPHY.tabular]}>
+                        {formatInr(p.taxDeduction)}
+                      </Text>
                     </View>
                     <View style={styles.breakRow}>
                       <Text style={styles.breakLbl}>Other / Absence</Text>
@@ -404,7 +423,7 @@ export function StaffPayrollScreen() {
                       <Text
                         style={[
                           styles.breakBoldVal,
-                          TYPOGRAPHY.tabular,
+                          TYPOGRAPHY.tabularSemi,
                           { color: COLORS.dangerText },
                         ]}
                       >
@@ -415,7 +434,7 @@ export function StaffPayrollScreen() {
 
                   <View style={styles.netBar}>
                     <Text style={styles.netBarLbl}>Net Payable Salary</Text>
-                    <Text style={[styles.netBarVal, TYPOGRAPHY.tabular]}>
+                    <Text style={[styles.netBarVal, TYPOGRAPHY.tabularSemi]}>
                       {formatInr(p.netSalary)}
                     </Text>
                   </View>
@@ -423,6 +442,7 @@ export function StaffPayrollScreen() {
                   <Button
                     title={sharingPdf ? 'Generating PDF...' : 'Download / Share PDF'}
                     icon="share-outline"
+                    iconWeight="duotone"
                     variant="gold"
                     loading={sharingPdf}
                     onPress={handleSharePdf}
@@ -467,7 +487,6 @@ const styles = StyleSheet.create({
   },
   yearText: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   yearTextActive: {
@@ -482,9 +501,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -500,38 +519,35 @@ const styles = StyleSheet.create({
   },
   slipNo: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.goldDark,
   },
   monthTitle: {
     marginTop: 2,
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   statsRow: {
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   statLbl: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 10,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   statVal: {
     marginTop: 2,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   netVal: {
     marginTop: 2,
     fontSize: 14,
-    fontWeight: '800',
   },
   modalBackdrop: {
     flex: 1,
@@ -552,18 +568,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   modalSub: {
     marginTop: 2,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.goldDark,
   },
   schoolHeaderBox: {
@@ -574,12 +590,13 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   schoolName: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   schoolAddr: {
     marginTop: 2,
+    fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.textMuted,
   },
@@ -592,11 +609,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   infoLine: {
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textSecondary,
   },
   bold: {
-    fontWeight: '800',
+    fontFamily: FONTS.bodySemi,
     color: COLORS.navy,
   },
   breakdownBox: {
@@ -607,8 +625,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   breakHeader: {
+    fontFamily: FONTS.headingBold,
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.navy,
     marginBottom: 2,
   },
@@ -617,30 +635,29 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   breakLbl: {
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textMuted,
   },
   breakVal: {
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   breakRowBold: {
     marginTop: 4,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   breakBoldLbl: {
+    fontFamily: FONTS.headingBold,
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   breakBoldVal: {
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   netBar: {
@@ -654,13 +671,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   netBarLbl: {
+    fontFamily: FONTS.headingBold,
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   netBarVal: {
     fontSize: 18,
-    fontWeight: '800',
     color: COLORS.navy,
   },
 });

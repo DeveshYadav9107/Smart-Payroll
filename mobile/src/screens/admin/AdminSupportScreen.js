@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { adminApi } from '../../api/adminApi';
 import { Button } from '../../components/Button';
@@ -18,7 +18,8 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const STATUS_OPTIONS = ['ALL', 'OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
 const ROLE_OPTIONS = ['ALL', 'STAFF', 'STUDENT'];
@@ -86,10 +87,12 @@ export function AdminSupportScreen() {
         status: replyStatus,
         adminReply: adminReply.trim(),
       });
+      triggerSuccess();
       setNotice(`Ticket ${replyTarget.ticketNumber} updated.`);
       setReplyTarget(null);
       await loadTickets(false);
     } catch (err) {
+      triggerWarning();
       setReplyError(extractApiError(err, 'Failed to update support ticket.'));
     } finally {
       setSaving(false);
@@ -104,6 +107,8 @@ export function AdminSupportScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -119,7 +124,10 @@ export function AdminSupportScreen() {
           return (
             <TouchableOpacity
               key={r}
-              onPress={() => setRoleFilter(r)}
+              onPress={() => {
+                triggerLight();
+                setRoleFilter(r);
+              }}
               style={[styles.rolePill, active ? styles.rolePillActive : null]}
             >
               <Text style={[styles.roleText, active ? styles.roleTextActive : null]}>
@@ -134,6 +142,7 @@ export function AdminSupportScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
         contentContainerStyle={styles.statusRow}
       >
         {STATUS_OPTIONS.map((s) => {
@@ -141,7 +150,10 @@ export function AdminSupportScreen() {
           return (
             <TouchableOpacity
               key={s}
-              onPress={() => setStatusFilter(s)}
+              onPress={() => {
+                triggerLight();
+                setStatusFilter(s);
+              }}
               style={[styles.statusPill, active ? styles.statusPillActive : null]}
             >
               <Text style={[styles.statusText, active ? styles.statusTextActive : null]}>
@@ -175,7 +187,7 @@ export function AdminSupportScreen() {
             <Card key={t.id} accentColor={COLORS.gold} style={styles.card}>
               <View style={styles.rowBetween}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.tktNo, TYPOGRAPHY.tabular]}>
+                  <Text style={[styles.tktNo, TYPOGRAPHY.tabularSemi]}>
                     {t.ticketNumber} • {t.raisedByRole}
                   </Text>
                   <Text style={styles.raiserName}>
@@ -203,6 +215,7 @@ export function AdminSupportScreen() {
               <Button
                 title="Reply & Update Status"
                 icon="create-outline"
+                iconWeight="duotone"
                 variant="navy"
                 onPress={() => openReply(t)}
                 style={{ marginTop: 10 }}
@@ -222,13 +235,17 @@ export function AdminSupportScreen() {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setReplyTarget(null)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              overScrollMode="never"
+            >
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>
                   Update {replyTarget?.ticketNumber}
                 </Text>
                 <TouchableOpacity onPress={() => setReplyTarget(null)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -245,7 +262,10 @@ export function AdminSupportScreen() {
                   return (
                     <TouchableOpacity
                       key={s}
-                      onPress={() => setReplyStatus(s)}
+                      onPress={() => {
+                        triggerLight();
+                        setReplyStatus(s);
+                      }}
                       style={[styles.choiceBtn, active ? styles.choiceBtnActive : null]}
                     >
                       <Text
@@ -313,8 +333,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   roleText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   roleTextActive: {
@@ -337,8 +357,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.gold,
   },
   statusText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   statusTextActive: {
@@ -352,9 +372,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -364,9 +384,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -382,23 +402,23 @@ const styles = StyleSheet.create({
   },
   tktNo: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.goldDark,
   },
   raiserName: {
     marginTop: 2,
+    fontFamily: FONTS.headingSemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   subject: {
     marginTop: 8,
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   msg: {
     marginTop: 4,
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.textSecondary,
@@ -412,16 +432,16 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   replyLbl: {
+    fontFamily: FONTS.headingBold,
     fontSize: 10,
-    fontWeight: '800',
     textTransform: 'uppercase',
     color: COLORS.goldDark,
   },
   replyTxt: {
     marginTop: 2,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
     color: COLORS.navy,
-    fontWeight: '600',
   },
   modalBackdrop: {
     flex: 1,
@@ -443,13 +463,13 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   label: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -472,8 +492,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   choiceTxt: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   choiceTxtActive: {

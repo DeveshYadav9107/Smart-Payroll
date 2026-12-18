@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { COLORS, RADIUS, SPACING } from '../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING } from '../theme/theme';
+import { AppIcon } from './AppIcon';
 import { Button } from './Button';
 
 export function EmptyState({
@@ -15,7 +15,7 @@ export function EmptyState({
   return (
     <View style={[styles.container, style]}>
       <View style={styles.iconWrap}>
-        <Ionicons name={icon} size={28} color={COLORS.goldDark} />
+        <AppIcon name={icon} size={28} color={COLORS.goldDark} weight="duotone" />
       </View>
       <Text style={styles.title}>{title}</Text>
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
@@ -53,13 +53,14 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   title: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontFamily: FONTS.headingSemi,
+    fontSize: 15,
     color: COLORS.navy,
     textAlign: 'center',
   },
   subtitle: {
     marginTop: 6,
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.textMuted,

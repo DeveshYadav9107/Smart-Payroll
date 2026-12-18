@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { CalendarBlank, CheckCircle } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
@@ -8,8 +8,9 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatInr, formatUtcDate } from '../../utils/formatters';
+import { triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 function statusTone(status) {
   if (status === 'AWARDED') return 'success';
@@ -55,9 +56,11 @@ export function StudentScholarshipsScreen() {
     setNotice('');
     try {
       const res = await studentApi.applyScholarship(schemeId);
+      triggerSuccess();
       setNotice(res.message || 'Scholarship application submitted.');
       await loadData(false);
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Unable to apply for scholarship.'));
     } finally {
       setApplyingId('');
@@ -75,6 +78,8 @@ export function StudentScholarshipsScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -98,11 +103,11 @@ export function StudentScholarshipsScreen() {
       <View style={styles.kpiRow}>
         <Card accentColor={COLORS.navy} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Awarded Count</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular]}>{awardedCount}</Text>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi]}>{awardedCount}</Text>
         </Card>
         <Card accentColor={COLORS.successText} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Total Fee Savings</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular, { color: COLORS.successText }]}>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi, { color: COLORS.successText }]}>
             {formatInr(totalSaved)}
           </Text>
         </Card>
@@ -131,7 +136,7 @@ export function StudentScholarshipsScreen() {
               <Card key={item.id} accentColor={COLORS.navy} style={styles.card}>
                 <View style={styles.rowBetween}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.codeText, TYPOGRAPHY.tabular]}>
+                    <Text style={[styles.codeText, TYPOGRAPHY.tabularSemi]}>
                       {item.scheme?.code}
                     </Text>
                     <Text style={styles.cardTitle}>{item.scheme?.title}</Text>
@@ -152,7 +157,7 @@ export function StudentScholarshipsScreen() {
                   <Text
                     style={[
                       styles.statText,
-                      TYPOGRAPHY.tabular,
+                      TYPOGRAPHY.tabularSemi,
                       { color: COLORS.successText },
                     ]}
                   >
@@ -190,7 +195,9 @@ export function StudentScholarshipsScreen() {
               <Card key={scheme.id} accentColor={COLORS.gold} style={styles.card}>
                 <View style={styles.rowBetween}>
                   <View style={styles.codePill}>
-                    <Text style={[styles.codeText, TYPOGRAPHY.tabular]}>{scheme.code}</Text>
+                    <Text style={[styles.codeText, TYPOGRAPHY.tabularSemi]}>
+                      {scheme.code}
+                    </Text>
                   </View>
                   <StatusBadge label={offerLabel} tone="gold" />
                 </View>
@@ -202,7 +209,7 @@ export function StudentScholarshipsScreen() {
 
                 <View style={styles.metaList}>
                   <View style={styles.metaItem}>
-                    <Ionicons name="calendar-outline" size={13} color={COLORS.goldDark} />
+                    <CalendarBlank size={13} color={COLORS.goldDark} weight="duotone" />
                     <Text style={[styles.metaText, TYPOGRAPHY.tabular]}>
                       Test: {scheme.testDate ? formatUtcDate(scheme.testDate) : 'TBA'} •
                       Deadline:{' '}
@@ -219,7 +226,7 @@ export function StudentScholarshipsScreen() {
 
                 {existing ? (
                   <View style={styles.appliedRow}>
-                    <Ionicons name="checkmark-circle" size={16} color={COLORS.successText} />
+                    <CheckCircle size={16} color={COLORS.successText} weight="duotone" />
                     <Text style={styles.appliedText}>
                       Status: {existing.applicationStatus}
                     </Text>
@@ -260,9 +267,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -273,9 +280,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   kpiRow: {
     flexDirection: 'row',
@@ -287,19 +294,18 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   kpiLabel: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   kpiVal: {
     marginTop: 4,
     fontSize: 18,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   sectionTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.textMuted,
     marginBottom: SPACING.sm,
@@ -326,34 +332,35 @@ const styles = StyleSheet.create({
   },
   codeText: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.goldDark,
   },
   cardTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   statsRow: {
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   statText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   remarks: {
     marginTop: 6,
+    fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.textMuted,
   },
   desc: {
     marginTop: 6,
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.textSecondary,
@@ -368,22 +375,22 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   metaText: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
   appliedRow: {
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
   appliedText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.successText,
   },
 });

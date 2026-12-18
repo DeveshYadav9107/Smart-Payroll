@@ -11,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Bus, CaretDown, CaretUp, Phone, X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
@@ -19,8 +19,9 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatInr } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 export function StudentTransportScreen({ navigation }) {
   const [routes, setRoutes] = useState([]);
@@ -31,7 +32,7 @@ export function StudentTransportScreen({ navigation }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const [optInTarget, setOptInTarget] = useState(null); // { route, stop }
+  const [optInTarget, setOptInTarget] = useState(null);
   const [billingCycle, setBillingCycle] = useState('MONTHLY');
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState('');
@@ -64,6 +65,7 @@ export function StudentTransportScreen({ navigation }) {
   }, [loadTransport]);
 
   const toggleRoute = (id) => {
+    triggerLight();
     setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
@@ -84,12 +86,14 @@ export function StudentTransportScreen({ navigation }) {
         stopId: optInTarget.stop.id,
         billingCycle,
       });
+      triggerSuccess();
       setOptInTarget(null);
       setNotice(
         res.message || 'Transport facility opted in and synced with Fee Management.'
       );
       await loadTransport(false);
     } catch (err) {
+      triggerWarning();
       setModalError(extractApiError(err, 'Unable to opt into selected stop.'));
     } finally {
       setSubmitting(false);
@@ -111,9 +115,11 @@ export function StudentTransportScreen({ navigation }) {
             setNotice('');
             try {
               const res = await studentApi.optOutTransport();
+              triggerSuccess();
               setNotice(res.message || 'Opted out of transport facility.');
               await loadTransport(false);
             } catch (err) {
+              triggerWarning();
               setError(extractApiError(err, 'Unable to opt out of transport.'));
             } finally {
               setOptingOut(false);
@@ -137,6 +143,8 @@ export function StudentTransportScreen({ navigation }) {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -160,7 +168,7 @@ export function StudentTransportScreen({ navigation }) {
       <Card accentColor={COLORS.gold} style={styles.statusCard}>
         <View style={styles.statusHeader}>
           <View style={styles.busIconWrap}>
-            <Ionicons name="bus-outline" size={22} color={COLORS.goldDark} />
+            <Bus size={22} color={COLORS.goldDark} weight="duotone" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.cardTitle}>My Transport Status</Text>
@@ -197,14 +205,14 @@ export function StudentTransportScreen({ navigation }) {
                   Linking.openURL(`tel:${activeAlloc.route.driverPhone}`).catch(() => {})
                 }
               >
-                <Ionicons name="call-outline" size={15} color={COLORS.navy} />
-                <Text style={[styles.callDriverText, TYPOGRAPHY.tabular]}>
+                <Phone size={15} color={COLORS.navy} weight="duotone" />
+                <Text style={[styles.callDriverText, TYPOGRAPHY.tabularSemi]}>
                   Call Driver: {activeAlloc.route.driverPhone}
                 </Text>
               </TouchableOpacity>
             ) : null}
 
-            <Text style={[styles.allocFee, TYPOGRAPHY.tabular]}>
+            <Text style={[styles.allocFee, TYPOGRAPHY.tabularSemi]}>
               Fee ({activeAlloc.billingCycle}): {formatInr(activeAlloc.optedFeeAmount)}
             </Text>
 
@@ -255,7 +263,7 @@ export function StudentTransportScreen({ navigation }) {
                   activeOpacity={0.8}
                 >
                   <View style={styles.routeCodePill}>
-                    <Text style={[styles.routeCodeText, TYPOGRAPHY.tabular]}>
+                    <Text style={[styles.routeCodeText, TYPOGRAPHY.tabularSemi]}>
                       {route.routeCode}
                     </Text>
                   </View>
@@ -266,11 +274,11 @@ export function StudentTransportScreen({ navigation }) {
                       {stops.length} stops
                     </Text>
                   </View>
-                  <Ionicons
-                    name={isOpen ? 'chevron-up' : 'chevron-down'}
-                    size={18}
-                    color={COLORS.navy}
-                  />
+                  {isOpen ? (
+                    <CaretUp size={18} color={COLORS.navy} weight="bold" />
+                  ) : (
+                    <CaretDown size={18} color={COLORS.navy} weight="bold" />
+                  )}
                 </TouchableOpacity>
 
                 {isOpen ? (
@@ -293,7 +301,7 @@ export function StudentTransportScreen({ navigation }) {
                               <Text style={[styles.stopTimes, TYPOGRAPHY.tabular]}>
                                 Pickup {stop.pickupTime} • Drop {stop.dropTime}
                               </Text>
-                              <Text style={[styles.stopFee, TYPOGRAPHY.tabular]}>
+                              <Text style={[styles.stopFee, TYPOGRAPHY.tabularSemi]}>
                                 {formatInr(stop.monthlyFee)} / month
                               </Text>
                             </View>
@@ -333,7 +341,7 @@ export function StudentTransportScreen({ navigation }) {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Confirm Bus Stop Selection</Text>
               <TouchableOpacity onPress={() => setOptInTarget(null)}>
-                <Ionicons name="close" size={20} color={COLORS.navy} />
+                <X size={20} color={COLORS.navy} weight="bold" />
               </TouchableOpacity>
             </View>
 
@@ -359,7 +367,10 @@ export function StudentTransportScreen({ navigation }) {
                 return (
                   <TouchableOpacity
                     key={cycle}
-                    onPress={() => setBillingCycle(cycle)}
+                    onPress={() => {
+                      triggerLight();
+                      setBillingCycle(cycle);
+                    }}
                     style={[styles.cycleBtn, active ? styles.cycleBtnActive : null]}
                   >
                     <Text
@@ -377,7 +388,7 @@ export function StudentTransportScreen({ navigation }) {
 
             <View style={styles.payableBox}>
               <Text style={styles.payableLabel}>Synced Transport Fee</Text>
-              <Text style={[styles.payableVal, TYPOGRAPHY.tabular]}>
+              <Text style={[styles.payableVal, TYPOGRAPHY.tabularSemi]}>
                 {formatInr(computedFee)}
               </Text>
             </View>
@@ -419,9 +430,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -432,9 +443,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   statusCard: {
     marginBottom: SPACING.lg,
@@ -455,23 +466,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   allocBody: {
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     gap: 5,
   },
   allocLine: {
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textSecondary,
   },
   bold: {
-    fontWeight: '800',
+    fontFamily: FONTS.bodySemi,
     color: COLORS.navy,
   },
   callDriverBtn: {
@@ -489,13 +501,11 @@ const styles = StyleSheet.create({
   },
   callDriverText: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   allocFee: {
     marginTop: 4,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   allocActions: {
@@ -505,13 +515,14 @@ const styles = StyleSheet.create({
   },
   noAllocText: {
     marginTop: 10,
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.textMuted,
   },
   sectionTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.textMuted,
     marginBottom: SPACING.sm,
@@ -537,12 +548,11 @@ const styles = StyleSheet.create({
   },
   routeCodeText: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   routeName: {
+    fontFamily: FONTS.headingBold,
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   routeMeta: {
@@ -552,12 +562,13 @@ const styles = StyleSheet.create({
   },
   stopsContainer: {
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     backgroundColor: COLORS.canvas,
     padding: SPACING.md,
     gap: 8,
   },
   noStopsText: {
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textMuted,
     textAlign: 'center',
@@ -578,8 +589,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.successBg,
   },
   stopName: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   stopTimes: {
@@ -590,7 +601,6 @@ const styles = StyleSheet.create({
   stopFee: {
     marginTop: 3,
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.goldDark,
   },
   optInBtn: {
@@ -618,8 +628,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   summaryBox: {
@@ -632,8 +642,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   cycleLabel: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -656,8 +666,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   cycleText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   cycleTextActive: {
@@ -675,13 +685,12 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   payableLabel: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   payableVal: {
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
 });

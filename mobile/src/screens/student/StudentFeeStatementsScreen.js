@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { FileText } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
@@ -9,8 +9,9 @@ import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatInr, formatUtcDate } from '../../utils/formatters';
+import { triggerSuccess, triggerWarning } from '../../utils/haptics';
 import { downloadAndSharePdf } from '../../utils/pdfHelper';
 
 export function StudentFeeStatementsScreen() {
@@ -52,7 +53,9 @@ export function StudentFeeStatementsScreen() {
         filename: `RMS_Consolidated_Fee_Statement_${roll}.pdf`,
         dialogTitle: 'Save / Share Consolidated Fee Statement',
       });
+      triggerSuccess();
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Unable to download consolidated PDF statement.'));
     } finally {
       setDownloadingId('');
@@ -68,7 +71,9 @@ export function StudentFeeStatementsScreen() {
         filename: `RMS_Fee_Statement_${stmt.statementNumber}.pdf`,
         dialogTitle: `Fee Statement ${stmt.statementNumber}`,
       });
+      triggerSuccess();
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Unable to download fee statement PDF.'));
     } finally {
       setDownloadingId('');
@@ -83,6 +88,8 @@ export function StudentFeeStatementsScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -101,7 +108,7 @@ export function StudentFeeStatementsScreen() {
       <Card accentColor={COLORS.gold} style={styles.liveCard}>
         <View style={styles.liveHeader}>
           <View style={styles.liveIcon}>
-            <Ionicons name="document-text-outline" size={22} color={COLORS.goldLight} />
+            <FileText size={22} color={COLORS.goldLight} weight="duotone" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.liveTitle}>Consolidated Live Fee Statement</Text>
@@ -115,25 +122,25 @@ export function StudentFeeStatementsScreen() {
           <View style={styles.summaryGrid}>
             <View style={styles.summaryItem}>
               <Text style={styles.sLabel}>Original</Text>
-              <Text style={[styles.sValue, TYPOGRAPHY.tabular]}>
+              <Text style={[styles.sValue, TYPOGRAPHY.tabularSemi]}>
                 {formatInr(liveSummary.totalFees)}
               </Text>
             </View>
             <View style={styles.summaryItem}>
               <Text style={styles.sLabel}>Scholarship</Text>
-              <Text style={[styles.sValue, TYPOGRAPHY.tabular, { color: COLORS.successText }]}>
+              <Text style={[styles.sValue, TYPOGRAPHY.tabularSemi, { color: COLORS.successText }]}>
                 -{formatInr(liveSummary.totalScholarship)}
               </Text>
             </View>
             <View style={styles.summaryItem}>
               <Text style={styles.sLabel}>Net Payable</Text>
-              <Text style={[styles.sValue, TYPOGRAPHY.tabular]}>
+              <Text style={[styles.sValue, TYPOGRAPHY.tabularSemi]}>
                 {formatInr(liveSummary.netPayable)}
               </Text>
             </View>
             <View style={styles.summaryItem}>
               <Text style={styles.sLabel}>Paid</Text>
-              <Text style={[styles.sValue, TYPOGRAPHY.tabular, { color: COLORS.successText }]}>
+              <Text style={[styles.sValue, TYPOGRAPHY.tabularSemi, { color: COLORS.successText }]}>
                 {formatInr(liveSummary.totalPaid)}
               </Text>
             </View>
@@ -142,7 +149,7 @@ export function StudentFeeStatementsScreen() {
               <Text
                 style={[
                   styles.sValue,
-                  TYPOGRAPHY.tabular,
+                  TYPOGRAPHY.tabularSemi,
                   {
                     color:
                       Number(liveSummary.balanceDue) > 0
@@ -164,6 +171,7 @@ export function StudentFeeStatementsScreen() {
               : 'Download Consolidated Live Statement (PDF)'
           }
           icon="download-outline"
+          iconWeight="duotone"
           variant="navy"
           loading={downloadingId === 'live'}
           onPress={handleDownloadLive}
@@ -188,7 +196,7 @@ export function StudentFeeStatementsScreen() {
             <Card key={stmt.id} accentColor={COLORS.navy} style={styles.stmtCard}>
               <View style={styles.rowBetween}>
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.stmtNo, TYPOGRAPHY.tabular]}>
+                  <Text style={[styles.stmtNo, TYPOGRAPHY.tabularSemi]}>
                     {stmt.statementNumber}
                   </Text>
                   <Text style={styles.stmtTitle}>{stmt.title}</Text>
@@ -203,13 +211,13 @@ export function StudentFeeStatementsScreen() {
               </View>
 
               <View style={styles.stmtNums}>
-                <Text style={[styles.stmtNumText, TYPOGRAPHY.tabular]}>
+                <Text style={[styles.stmtNumText, TYPOGRAPHY.tabularSemi]}>
                   Net: {formatInr(stmt.netPayable)}
                 </Text>
                 <Text
                   style={[
                     styles.stmtNumText,
-                    TYPOGRAPHY.tabular,
+                    TYPOGRAPHY.tabularSemi,
                     { color: COLORS.successText },
                   ]}
                 >
@@ -220,6 +228,7 @@ export function StudentFeeStatementsScreen() {
               <Button
                 title={downloadingId === stmt.id ? 'Downloading...' : 'Download PDF Statement'}
                 icon="download-outline"
+                iconWeight="duotone"
                 variant="gold"
                 loading={downloadingId === stmt.id}
                 onPress={() => handleDownloadIssued(stmt)}
@@ -251,9 +260,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   liveCard: {
     backgroundColor: COLORS.cream,
@@ -275,15 +284,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   liveTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   liveSub: {
     marginTop: 2,
     fontSize: 12,
     color: COLORS.textSecondary,
-    fontWeight: '600',
   },
   summaryGrid: {
     flexDirection: 'row',
@@ -306,19 +314,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   sLabel: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   sValue: {
     marginTop: 2,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   sectionTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.textMuted,
     marginBottom: SPACING.sm,
@@ -337,13 +344,12 @@ const styles = StyleSheet.create({
   },
   stmtNo: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.goldDark,
   },
   stmtTitle: {
     marginTop: 2,
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   stmtMeta: {
@@ -355,13 +361,12 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   stmtNumText: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
 });

@@ -12,8 +12,9 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatDayAndUtcDate } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 function typeTone(type) {
   if (type === 'NATIONAL') return 'navy';
@@ -62,6 +63,8 @@ export function HolidaysScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -76,13 +79,16 @@ export function HolidaysScreen() {
           return (
             <TouchableOpacity
               key={yr}
-              onPress={() => setSelectedYear(yr)}
+              onPress={() => {
+                triggerLight();
+                setSelectedYear(yr);
+              }}
               style={[styles.yearPill, active ? styles.yearPillActive : null]}
             >
               <Text
                 style={[
                   styles.yearText,
-                  TYPOGRAPHY.tabular,
+                  TYPOGRAPHY.tabularSemi,
                   active ? styles.yearTextActive : null,
                 ]}
               >
@@ -114,7 +120,7 @@ export function HolidaysScreen() {
                 <View style={styles.cardHeader}>
                   <View style={styles.dateBadge}>
                     <Text style={styles.dayText}>{day}</Text>
-                    <Text style={[styles.dateText, TYPOGRAPHY.tabular]}>{date}</Text>
+                    <Text style={[styles.dateText, TYPOGRAPHY.tabularSemi]}>{date}</Text>
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.title}>{item.title}</Text>
@@ -167,7 +173,6 @@ const styles = StyleSheet.create({
   },
   yearText: {
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   yearTextActive: {
@@ -182,9 +187,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -208,20 +213,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dayText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 10,
-    fontWeight: '800',
     textTransform: 'uppercase',
     color: COLORS.goldDark,
   },
   dateText: {
     marginTop: 2,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   title: {
+    fontFamily: FONTS.headingSemi,
     fontSize: 14,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   badgeRow: {
@@ -231,6 +235,7 @@ const styles = StyleSheet.create({
   },
   desc: {
     marginTop: 8,
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.textSecondary,

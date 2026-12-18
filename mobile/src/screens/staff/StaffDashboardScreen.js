@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import * as Location from 'expo-location';
 import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import { CheckCircle, MapPin, Sun, WarningCircle } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { staffApi } from '../../api/staffApi';
 import { Button } from '../../components/Button';
@@ -17,8 +17,9 @@ import { Card } from '../../components/Card';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatInr, formatUtcDate, getInitials } from '../../utils/formatters';
+import { triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 function formatLocalTime(iso) {
   if (!iso) return '—';
@@ -98,6 +99,7 @@ export function StaffDashboardScreen({ navigation }) {
       const { coords, note } = await captureOptionalGpsCoordinates();
       if (action === 'in') {
         await staffApi.punchIn(coords);
+        triggerSuccess();
         setNotice(
           coords.latitude !== undefined
             ? 'Punched in with GPS coordinates verified.'
@@ -105,6 +107,7 @@ export function StaffDashboardScreen({ navigation }) {
         );
       } else {
         await staffApi.punchOut(coords);
+        triggerSuccess();
         setNotice(
           coords.latitude !== undefined
             ? 'Punched out with GPS coordinates recorded.'
@@ -113,6 +116,7 @@ export function StaffDashboardScreen({ navigation }) {
       }
       await loadDashboard(false);
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Unable to record attendance punch.'));
     } finally {
       setPunching(false);
@@ -131,12 +135,15 @@ export function StaffDashboardScreen({ navigation }) {
   const presentTotal =
     (monthSummary.present || 0) + (monthSummary.halfDay ? monthSummary.halfDay * 0.5 : 0);
 
-  const fullName = user?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Staff';
+  const fullName =
+    user?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Staff';
 
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -158,7 +165,8 @@ export function StaffDashboardScreen({ navigation }) {
           <View style={{ flex: 1 }}>
             <Text style={styles.greetingTitle}>Welcome, {fullName}</Text>
             <Text style={[styles.greetingSub, TYPOGRAPHY.tabular]}>
-              ID: {user?.staffId || user?.userId || 'N/A'} • {user?.designation || user?.employeeRole || 'STAFF'}
+              ID: {user?.staffId || user?.userId || 'N/A'} •{' '}
+              {user?.designation || user?.employeeRole || 'STAFF'}
             </Text>
             {user?.department?.name ? (
               <Text style={styles.deptText}>{user.department.name}</Text>
@@ -169,14 +177,14 @@ export function StaffDashboardScreen({ navigation }) {
 
       {error ? (
         <View style={styles.errorBox}>
-          <Ionicons name="alert-circle-outline" size={16} color={COLORS.dangerText} />
+          <WarningCircle size={16} color={COLORS.dangerText} weight="duotone" />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
 
       {notice ? (
         <View style={styles.successBox}>
-          <Ionicons name="checkmark-circle-outline" size={16} color={COLORS.successText} />
+          <CheckCircle size={16} color={COLORS.successText} weight="duotone" />
           <Text style={styles.successText}>{notice}</Text>
         </View>
       ) : null}
@@ -185,7 +193,7 @@ export function StaffDashboardScreen({ navigation }) {
       <Card accentColor={COLORS.navy} style={styles.punchCard}>
         <View style={styles.punchHeader}>
           <View style={styles.clockBadge}>
-            <Ionicons name="location-outline" size={20} color={COLORS.goldDark} />
+            <MapPin size={20} color={COLORS.goldDark} weight="duotone" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.punchTitle}>Today&apos;s GPS Attendance</Text>
@@ -208,19 +216,19 @@ export function StaffDashboardScreen({ navigation }) {
         <View style={styles.punchStatsRow}>
           <View style={styles.punchStatBox}>
             <Text style={styles.punchStatLbl}>Punch In</Text>
-            <Text style={[styles.punchStatVal, TYPOGRAPHY.tabular]}>
+            <Text style={[styles.punchStatVal, TYPOGRAPHY.tabularSemi]}>
               {formatLocalTime(today.punchInTime)}
             </Text>
           </View>
           <View style={styles.punchStatBox}>
             <Text style={styles.punchStatLbl}>Punch Out</Text>
-            <Text style={[styles.punchStatVal, TYPOGRAPHY.tabular]}>
+            <Text style={[styles.punchStatVal, TYPOGRAPHY.tabularSemi]}>
               {formatLocalTime(today.punchOutTime)}
             </Text>
           </View>
           <View style={styles.punchStatBox}>
             <Text style={styles.punchStatLbl}>Work Hours</Text>
-            <Text style={[styles.punchStatVal, TYPOGRAPHY.tabular]}>
+            <Text style={[styles.punchStatVal, TYPOGRAPHY.tabularSemi]}>
               {today.workHours !== null && today.workHours !== undefined
                 ? `${today.workHours} hrs`
                 : '—'}
@@ -232,6 +240,7 @@ export function StaffDashboardScreen({ navigation }) {
           <Button
             title={punching ? 'Capturing GPS & Punching In...' : 'Punch In (GPS)'}
             icon="log-in-outline"
+            iconWeight="duotone"
             variant="navy"
             loading={punching}
             onPress={() => handleGpsPunch('in')}
@@ -241,6 +250,7 @@ export function StaffDashboardScreen({ navigation }) {
           <Button
             title={punching ? 'Capturing GPS & Punching Out...' : 'Punch Out (GPS)'}
             icon="log-out-outline"
+            iconWeight="duotone"
             variant="gold"
             loading={punching}
             onPress={() => handleGpsPunch('out')}
@@ -253,23 +263,23 @@ export function StaffDashboardScreen({ navigation }) {
       <View style={styles.kpiGrid}>
         <Card accentColor={COLORS.gold} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Month Present Days</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular]}>{presentTotal}</Text>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi]}>{presentTotal}</Text>
         </Card>
         <Card accentColor={COLORS.navy} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Pending Leaves</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular]}>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi]}>
             {data?.pendingLeavesCount ?? 0}
           </Text>
         </Card>
         <Card accentColor={COLORS.successText} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Latest Net Salary</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular, { color: COLORS.successText }]}>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi, { color: COLORS.successText }]}>
             {latestPayslip ? formatInr(latestPayslip.netSalary) : '—'}
           </Text>
         </Card>
         <Card accentColor={COLORS.navy} style={styles.kpiCard}>
           <Text style={styles.kpiLabel}>Open Support Tickets</Text>
-          <Text style={[styles.kpiVal, TYPOGRAPHY.tabular]}>
+          <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi]}>
             {data?.openTicketsCount ?? 0}
           </Text>
         </Card>
@@ -280,6 +290,7 @@ export function StaffDashboardScreen({ navigation }) {
         <Button
           title="Class Notices"
           icon="megaphone-outline"
+          iconWeight="duotone"
           variant="outline"
           onPress={() => navigation.navigate('StaffAnnouncements')}
           style={{ flex: 1 }}
@@ -287,6 +298,7 @@ export function StaffDashboardScreen({ navigation }) {
         <Button
           title="Apply Leave"
           icon="calendar-outline"
+          iconWeight="duotone"
           variant="outline"
           onPress={() => navigation.navigate('StaffLeaves')}
           style={{ flex: 1 }}
@@ -296,7 +308,7 @@ export function StaffDashboardScreen({ navigation }) {
       {/* Upcoming Holidays */}
       <Card style={styles.holidaysCard}>
         <View style={styles.holidaysHeader}>
-          <Ionicons name="sunny-outline" size={16} color={COLORS.goldDark} />
+          <Sun size={16} color={COLORS.goldDark} weight="duotone" />
           <Text style={styles.holidaysTitle}>Upcoming Holidays</Text>
         </View>
 
@@ -364,25 +376,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
+    fontFamily: FONTS.headingExtra,
     fontSize: 18,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   greetingTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   greetingSub: {
     marginTop: 2,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   deptText: {
     marginTop: 2,
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
   errorBox: {
@@ -397,9 +408,9 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     flexDirection: 'row',
@@ -413,9 +424,9 @@ const styles = StyleSheet.create({
   },
   successText: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   punchCard: {
     padding: SPACING.md,
@@ -436,11 +447,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   punchTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   punchHint: {
+    fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.textMuted,
   },
@@ -458,14 +470,13 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   punchStatLbl: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 10,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   punchStatVal: {
     marginTop: 3,
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   kpiGrid: {
@@ -479,14 +490,13 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   kpiLabel: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   kpiVal: {
     marginTop: 4,
     fontSize: 17,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   shortcutRow: {
@@ -502,16 +512,17 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
   },
   holidaysTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   emptyHolidays: {
     paddingVertical: 14,
     textAlign: 'center',
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textMuted,
   },
@@ -525,16 +536,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
     gap: 8,
   },
   holidayName: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   holidayDesc: {
     marginTop: 1,
+    fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.textMuted,
   },
@@ -544,7 +556,6 @@ const styles = StyleSheet.create({
   },
   holidayDate: {
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
 });

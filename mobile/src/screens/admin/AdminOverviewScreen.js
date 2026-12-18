@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import { Sun } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { adminApi } from '../../api/adminApi';
 import { Button } from '../../components/Button';
@@ -9,7 +9,7 @@ import { Card } from '../../components/Card';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
 
 export function AdminOverviewScreen({ navigation }) {
@@ -64,6 +64,8 @@ export function AdminOverviewScreen({ navigation }) {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -87,7 +89,7 @@ export function AdminOverviewScreen({ navigation }) {
         {kpis.map((item) => (
           <Card key={item.label} accentColor={item.accent} style={styles.kpiCard}>
             <Text style={styles.kpiLbl}>{item.label}</Text>
-            <Text style={[styles.kpiVal, TYPOGRAPHY.tabular]}>{item.value}</Text>
+            <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi]}>{item.value}</Text>
           </Card>
         ))}
       </View>
@@ -98,6 +100,7 @@ export function AdminOverviewScreen({ navigation }) {
         <Button
           title="Pending Approvals"
           icon="checkmark-done-outline"
+          iconWeight="duotone"
           variant="navy"
           onPress={() => navigation.navigate('AdminApprovalsTab')}
           style={{ flex: 1 }}
@@ -105,6 +108,7 @@ export function AdminOverviewScreen({ navigation }) {
         <Button
           title="Broadcast / Feed"
           icon="megaphone-outline"
+          iconWeight="duotone"
           variant="gold"
           onPress={() => navigation.navigate('AdminFeedTab')}
           style={{ flex: 1 }}
@@ -131,7 +135,7 @@ export function AdminOverviewScreen({ navigation }) {
       {/* Upcoming Holidays */}
       <Card style={styles.holidaysCard}>
         <View style={styles.holidaysHeader}>
-          <Ionicons name="sunny-outline" size={16} color={COLORS.goldDark} />
+          <Sun size={16} color={COLORS.goldDark} weight="duotone" />
           <Text style={styles.holidaysTitle}>Upcoming School Holidays</Text>
         </View>
 
@@ -173,14 +177,15 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   welcome: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontFamily: FONTS.headingBold,
+    fontSize: 18,
+    letterSpacing: -0.3,
     color: COLORS.navy,
   },
   sub: {
     marginTop: 2,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   errorBox: {
@@ -191,9 +196,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   kpiGrid: {
     flexDirection: 'row',
@@ -206,19 +211,18 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   kpiLbl: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   kpiVal: {
     marginTop: 4,
     fontSize: 20,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   sectionTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.textMuted,
     marginTop: 4,
@@ -236,16 +240,17 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
   },
   holidaysTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   emptyHolidays: {
     paddingVertical: 14,
     textAlign: 'center',
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textMuted,
   },
@@ -259,12 +264,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
     gap: 8,
   },
   holidayName: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   holidayRight: {
@@ -274,7 +279,6 @@ const styles = StyleSheet.create({
   },
   holidayDate: {
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
 });

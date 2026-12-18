@@ -13,7 +13,8 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { triggerLight } from '../../utils/haptics';
 
 const STATUSES = ['ALL', 'PRESENT', 'ABSENT', 'HALF_DAY', 'ON_LEAVE', 'HOLIDAY'];
 
@@ -72,6 +73,8 @@ export function AdminTodayAttendanceScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -87,6 +90,7 @@ export function AdminTodayAttendanceScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
         contentContainerStyle={styles.filterRow}
       >
         {STATUSES.map((s) => {
@@ -94,7 +98,10 @@ export function AdminTodayAttendanceScreen() {
           return (
             <TouchableOpacity
               key={s}
-              onPress={() => setStatusFilter(s)}
+              onPress={() => {
+                triggerLight();
+                setStatusFilter(s);
+              }}
               style={[styles.filterPill, active ? styles.filterPillActive : null]}
             >
               <Text style={[styles.filterText, active ? styles.filterTextActive : null]}>
@@ -136,7 +143,7 @@ export function AdminTodayAttendanceScreen() {
                 <Text style={[styles.punchTxt, TYPOGRAPHY.tabular]}>
                   In: {formatTime(row.punchInTime)} • Out: {formatTime(row.punchOutTime)}
                 </Text>
-                <Text style={[styles.hoursTxt, TYPOGRAPHY.tabular]}>
+                <Text style={[styles.hoursTxt, TYPOGRAPHY.tabularSemi]}>
                   {row.workHours !== null && row.workHours !== undefined
                     ? `${row.workHours}h`
                     : '—'}
@@ -162,7 +169,6 @@ const styles = StyleSheet.create({
   },
   dateBanner: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textMuted,
   },
   filterRow: {
@@ -182,8 +188,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   filterText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   filterTextActive: {
@@ -197,9 +203,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -214,8 +220,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   name: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   meta: {
@@ -227,18 +233,16 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   punchTxt: {
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   hoursTxt: {
     fontSize: 12,
-    fontWeight: '800',
     color: COLORS.goldDark,
   },
 });

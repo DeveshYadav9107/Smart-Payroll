@@ -1,7 +1,13 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  CalendarBlank,
+  ClipboardText,
+  House,
+  List,
+  Wallet,
+} from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AccountComplianceScreen } from '../screens/common/AccountComplianceScreen';
 import { ChangePasswordScreen } from '../screens/common/ChangePasswordScreen';
@@ -16,7 +22,8 @@ import { StaffMoreScreen } from '../screens/staff/StaffMoreScreen';
 import { StaffPayrollScreen } from '../screens/staff/StaffPayrollScreen';
 import { StaffProfileScreen } from '../screens/staff/StaffProfileScreen';
 import { StaffSupportScreen } from '../screens/staff/StaffSupportScreen';
-import { COLORS } from '../theme/theme';
+import { COLORS, FONTS } from '../theme/theme';
+import { triggerLight } from '../utils/haptics';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -26,10 +33,13 @@ function StaffBottomTabs() {
 
   return (
     <Tab.Navigator
+      screenListeners={{
+        tabPress: () => triggerLight(),
+      }}
       screenOptions={({ route }) => ({
         headerStyle: { backgroundColor: COLORS.navy },
         headerTintColor: COLORS.white,
-        headerTitleStyle: { fontWeight: '700', fontSize: 16 },
+        headerTitleStyle: { fontFamily: FONTS.headingBold, fontSize: 16 },
         tabBarStyle: {
           backgroundColor: COLORS.surface,
           borderTopColor: COLORS.border,
@@ -41,22 +51,23 @@ function StaffBottomTabs() {
         tabBarActiveTintColor: COLORS.navy,
         tabBarInactiveTintColor: COLORS.textMuted,
         tabBarLabelStyle: {
+          fontFamily: FONTS.bodySemi,
           fontSize: 10,
-          fontWeight: '700',
         },
         tabBarIcon: ({ focused, color, size }) => {
           const iconMap = {
-            StaffHomeTab: focused ? 'home' : 'home-outline',
-            StaffAttendanceTab: focused ? 'calendar' : 'calendar-outline',
-            StaffMarksTab: focused ? 'clipboard' : 'clipboard-outline',
-            StaffPayrollTab: focused ? 'wallet' : 'wallet-outline',
-            StaffMoreTab: focused ? 'menu' : 'menu-outline',
+            StaffHomeTab: House,
+            StaffAttendanceTab: CalendarBlank,
+            StaffMarksTab: ClipboardText,
+            StaffPayrollTab: Wallet,
+            StaffMoreTab: List,
           };
+          const IconComp = iconMap[route.name] || House;
           return (
-            <Ionicons
-              name={iconMap[route.name] || 'ellipse-outline'}
+            <IconComp
               size={size || 20}
               color={focused ? COLORS.goldDark : color}
+              weight={focused ? 'duotone' : 'regular'}
             />
           );
         },
@@ -97,7 +108,7 @@ export function StaffTabs() {
       screenOptions={{
         headerStyle: { backgroundColor: COLORS.navy },
         headerTintColor: COLORS.white,
-        headerTitleStyle: { fontWeight: '700', fontSize: 16 },
+        headerTitleStyle: { fontFamily: FONTS.headingBold, fontSize: 16 },
         headerBackTitleVisible: false,
       }}
     >

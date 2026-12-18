@@ -16,8 +16,9 @@ import { Card } from '../../components/Card';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatInr, getInitials } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const GENDERS = ['Male', 'Female', 'Other'];
 const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
@@ -108,6 +109,7 @@ export function StaffProfileScreen() {
       if (resPick.canceled || !resPick.assets?.[0]) return;
       const asset = resPick.assets[0];
       if (asset.fileSize && asset.fileSize > MAX_PHOTO_BYTES) {
+        triggerWarning();
         setError('Profile photo must not exceed 3 MB.');
         return;
       }
@@ -122,8 +124,10 @@ export function StaffProfileScreen() {
         setProfile(res.data.profile);
       }
       await refreshProfile();
+      triggerSuccess();
       setNotice(res.message || 'Profile photo updated.');
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Failed to upload profile photo.'));
     } finally {
       setUploadingPhoto(false);
@@ -134,6 +138,7 @@ export function StaffProfileScreen() {
     setError('');
     setNotice('');
     if (dateOfBirth.trim() && !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth.trim())) {
+      triggerWarning();
       setError('Date of Birth must be YYYY-MM-DD (or leave blank).');
       return;
     }
@@ -150,8 +155,10 @@ export function StaffProfileScreen() {
       if (res.data?.profile) {
         setProfile(res.data.profile);
       }
+      triggerSuccess();
       setNotice(res.message || 'Personal information updated.');
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Unable to update profile.'));
     } finally {
       setSaving(false);
@@ -169,6 +176,8 @@ export function StaffProfileScreen() {
       style={styles.screen}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -252,7 +261,10 @@ export function StaffProfileScreen() {
             return (
               <TouchableOpacity
                 key={g}
-                onPress={() => setGender(g)}
+                onPress={() => {
+                  triggerLight();
+                  setGender(g);
+                }}
                 style={[styles.genderPill, active ? styles.genderPillActive : null]}
               >
                 <Text
@@ -287,6 +299,7 @@ export function StaffProfileScreen() {
         <Button
           title={saving ? 'Saving...' : 'Save Personal Info'}
           icon="save-outline"
+          iconWeight="duotone"
           variant="navy"
           loading={saving}
           onPress={handleSave}
@@ -311,7 +324,7 @@ export function StaffProfileScreen() {
           ].map((row) => (
             <View key={row.label} style={styles.roRow}>
               <Text style={styles.roLbl}>{row.label}</Text>
-              <Text style={[styles.roVal, row.tabular ? TYPOGRAPHY.tabular : null]}>
+              <Text style={[styles.roVal, row.tabular ? TYPOGRAPHY.tabularSemi : null]}>
                 {row.value}
               </Text>
             </View>
@@ -340,9 +353,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -352,9 +365,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   card: {
     padding: SPACING.lg,
@@ -381,26 +394,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
+    fontFamily: FONTS.headingExtra,
     fontSize: 22,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   name: {
     marginTop: 8,
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   meta: {
     marginTop: 2,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   dept: {
     marginTop: 2,
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
   photoBtns: {
@@ -410,14 +422,14 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   sectionHeader: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
     marginBottom: 12,
   },
   label: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -440,8 +452,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   genderText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   genderTextActive: {
@@ -456,17 +468,17 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
   },
   roLbl: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
   roVal: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.navy,
-    fontWeight: '700',
     textAlign: 'right',
     flexShrink: 1,
   },

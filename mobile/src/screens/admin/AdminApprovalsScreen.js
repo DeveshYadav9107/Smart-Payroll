@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { Ionicons } from '@expo/vector-icons';
+import { X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { adminApi } from '../../api/adminApi';
 import { Button } from '../../components/Button';
@@ -19,8 +19,9 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatInr, formatUtcDate } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const SEGMENTS = [
   { key: 'staffLeaves', label: 'Staff Leaves' },
@@ -49,8 +50,7 @@ export function AdminApprovalsScreen() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  // Optional remarks modal for Reject / Custom remarks
-  const [remarksModal, setRemarksModal] = useState(null); // { type, id, decision, label }
+  const [remarksModal, setRemarksModal] = useState(null);
   const [adminRemarks, setAdminRemarks] = useState('');
 
   const loadAll = useCallback(async (isRefresh = false) => {
@@ -101,10 +101,16 @@ export function AdminApprovalsScreen() {
         await adminApi.verifyFeePayment(id, decision);
         setNotice(`Fee payment ${decision.toLowerCase()}.`);
       }
+      if (decision === 'APPROVED') {
+        triggerSuccess();
+      } else {
+        triggerWarning();
+      }
       setRemarksModal(null);
       setAdminRemarks('');
       await loadAll(false);
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Failed to process approval decision.'));
     } finally {
       setBusyId('');
@@ -126,6 +132,8 @@ export function AdminApprovalsScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -138,6 +146,7 @@ export function AdminApprovalsScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
         contentContainerStyle={styles.segRow}
       >
         {SEGMENTS.map((seg) => {
@@ -146,7 +155,10 @@ export function AdminApprovalsScreen() {
           return (
             <TouchableOpacity
               key={seg.key}
-              onPress={() => setSegment(seg.key)}
+              onPress={() => {
+                triggerLight();
+                setSegment(seg.key);
+              }}
               style={[styles.segBtn, active ? styles.segBtnActive : null]}
             >
               <Text style={[styles.segText, active ? styles.segTextActive : null]}>
@@ -197,6 +209,7 @@ export function AdminApprovalsScreen() {
                   <Button
                     title="Approve"
                     icon="checkmark-outline"
+                    iconWeight="duotone"
                     variant="navy"
                     loading={busyId === `staffLeaves-${l.id}`}
                     onPress={() =>
@@ -260,6 +273,7 @@ export function AdminApprovalsScreen() {
                   <Button
                     title="Approve"
                     icon="checkmark-outline"
+                    iconWeight="duotone"
                     variant="navy"
                     loading={busyId === `studentLeaves-${l.id}`}
                     onPress={() =>
@@ -325,6 +339,7 @@ export function AdminApprovalsScreen() {
                   <Button
                     title="Approve"
                     icon="checkmark-outline"
+                    iconWeight="duotone"
                     variant="navy"
                     loading={busyId === `corrections-${c.id}`}
                     onPress={() =>
@@ -373,7 +388,9 @@ export function AdminApprovalsScreen() {
               <Card key={p.id} accentColor={COLORS.successText} style={styles.card}>
                 <View style={styles.rowBetween}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.receiptNo, TYPOGRAPHY.tabular]}>{p.receiptNumber}</Text>
+                    <Text style={[styles.receiptNo, TYPOGRAPHY.tabularSemi]}>
+                      {p.receiptNumber}
+                    </Text>
                     <Text style={styles.title}>
                       {p.student?.firstName} {p.student?.lastName}
                     </Text>
@@ -382,7 +399,9 @@ export function AdminApprovalsScreen() {
                       {p.feeRecord?.feeTitle}
                     </Text>
                   </View>
-                  <Text style={[styles.amtText, TYPOGRAPHY.tabular]}>{formatInr(p.amount)}</Text>
+                  <Text style={[styles.amtText, TYPOGRAPHY.tabularSemi]}>
+                    {formatInr(p.amount)}
+                  </Text>
                 </View>
 
                 <Text style={[styles.reqTimes, TYPOGRAPHY.tabular]}>
@@ -404,6 +423,7 @@ export function AdminApprovalsScreen() {
                   <Button
                     title="Verify & Approve"
                     icon="checkmark-done-outline"
+                    iconWeight="duotone"
                     variant="navy"
                     loading={busyId === `fees-${p.id}`}
                     onPress={() =>
@@ -443,7 +463,7 @@ export function AdminApprovalsScreen() {
                 Reject Request ({remarksModal?.label})
               </Text>
               <TouchableOpacity onPress={() => setRemarksModal(null)}>
-                <Ionicons name="close" size={20} color={COLORS.navy} />
+                <X size={20} color={COLORS.navy} weight="bold" />
               </TouchableOpacity>
             </View>
 
@@ -502,8 +522,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   segText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   segTextActive: {
@@ -517,9 +537,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -529,9 +549,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -547,34 +567,31 @@ const styles = StyleSheet.create({
   },
   receiptNo: {
     fontSize: 11,
-    fontWeight: '800',
     color: COLORS.goldDark,
     marginBottom: 2,
   },
   title: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   meta: {
     marginTop: 2,
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
   reqTimes: {
     marginTop: 4,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.goldDark,
   },
   amtText: {
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   reason: {
     marginTop: 8,
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.textSecondary,
@@ -605,8 +622,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
 });

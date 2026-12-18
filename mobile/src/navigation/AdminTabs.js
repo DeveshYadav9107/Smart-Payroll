@@ -1,7 +1,12 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  ChartBar,
+  CheckCircle,
+  List,
+  Megaphone,
+} from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AdminApprovalsScreen } from '../screens/admin/AdminApprovalsScreen';
 import { AdminFeedScreen } from '../screens/admin/AdminFeedScreen';
@@ -12,7 +17,8 @@ import { AdminTodayAttendanceScreen } from '../screens/admin/AdminTodayAttendanc
 import { AccountComplianceScreen } from '../screens/common/AccountComplianceScreen';
 import { ChangePasswordScreen } from '../screens/common/ChangePasswordScreen';
 import { HolidaysScreen } from '../screens/common/HolidaysScreen';
-import { COLORS } from '../theme/theme';
+import { COLORS, FONTS } from '../theme/theme';
+import { triggerLight } from '../utils/haptics';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -22,10 +28,13 @@ function AdminBottomTabs() {
 
   return (
     <Tab.Navigator
+      screenListeners={{
+        tabPress: () => triggerLight(),
+      }}
       screenOptions={({ route }) => ({
         headerStyle: { backgroundColor: COLORS.navy },
         headerTintColor: COLORS.white,
-        headerTitleStyle: { fontWeight: '700', fontSize: 16 },
+        headerTitleStyle: { fontFamily: FONTS.headingBold, fontSize: 16 },
         tabBarStyle: {
           backgroundColor: COLORS.surface,
           borderTopColor: COLORS.border,
@@ -37,21 +46,22 @@ function AdminBottomTabs() {
         tabBarActiveTintColor: COLORS.navy,
         tabBarInactiveTintColor: COLORS.textMuted,
         tabBarLabelStyle: {
+          fontFamily: FONTS.bodySemi,
           fontSize: 11,
-          fontWeight: '700',
         },
         tabBarIcon: ({ focused, color, size }) => {
           const iconMap = {
-            AdminOverviewTab: focused ? 'stats-chart' : 'stats-chart-outline',
-            AdminApprovalsTab: focused ? 'checkmark-done-circle' : 'checkmark-done-circle-outline',
-            AdminFeedTab: focused ? 'megaphone' : 'megaphone-outline',
-            AdminMoreTab: focused ? 'menu' : 'menu-outline',
+            AdminOverviewTab: ChartBar,
+            AdminApprovalsTab: CheckCircle,
+            AdminFeedTab: Megaphone,
+            AdminMoreTab: List,
           };
+          const IconComp = iconMap[route.name] || ChartBar;
           return (
-            <Ionicons
-              name={iconMap[route.name] || 'ellipse-outline'}
+            <IconComp
               size={size || 21}
               color={focused ? COLORS.goldDark : color}
+              weight={focused ? 'duotone' : 'regular'}
             />
           );
         },
@@ -87,7 +97,7 @@ export function AdminTabs() {
       screenOptions={{
         headerStyle: { backgroundColor: COLORS.navy },
         headerTintColor: COLORS.white,
-        headerTitleStyle: { fontWeight: '700', fontSize: 16 },
+        headerTitleStyle: { fontFamily: FONTS.headingBold, fontSize: 16 },
         headerBackTitleVisible: false,
       }}
     >

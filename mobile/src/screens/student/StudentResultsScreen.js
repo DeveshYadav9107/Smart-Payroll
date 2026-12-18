@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { TrendUp } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
@@ -8,7 +8,7 @@ import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 
 function resultTone(status) {
   if (status === 'PASSED' || status === 'PROMOTED') return 'success';
@@ -55,6 +55,8 @@ export function StudentResultsScreen({ navigation }) {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -72,13 +74,13 @@ export function StudentResultsScreen({ navigation }) {
       {/* Cumulative Banner */}
       <View style={styles.banner}>
         <View style={styles.bannerIcon}>
-          <Ionicons name="trending-up" size={24} color={COLORS.goldLight} />
+          <TrendUp size={24} color={COLORS.goldLight} weight="duotone" />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.bannerEyebrow}>
             Cumulative Score ({data?.totalYearsCount ?? 0} Academic Year(s))
           </Text>
-          <Text style={[styles.bannerValue, TYPOGRAPHY.tabular]}>
+          <Text style={[styles.bannerValue, TYPOGRAPHY.tabularSemi]}>
             {cumulativePct.toFixed(1)}%{' '}
             <Text style={styles.bannerGrade}>(Grade: {cumulativeGrade})</Text>
           </Text>
@@ -107,19 +109,19 @@ export function StudentResultsScreen({ navigation }) {
             <View style={styles.miniGrid}>
               <View style={styles.miniBox}>
                 <Text style={styles.miniLabel}>Marks</Text>
-                <Text style={[styles.miniValue, TYPOGRAPHY.tabular]}>
+                <Text style={[styles.miniValue, TYPOGRAPHY.tabularSemi]}>
                   {current.totalMarksObtained} / {current.totalMaxMarks}
                 </Text>
               </View>
               <View style={styles.miniBox}>
                 <Text style={styles.miniLabel}>Percentage</Text>
-                <Text style={[styles.miniValue, TYPOGRAPHY.tabular]}>
+                <Text style={[styles.miniValue, TYPOGRAPHY.tabularSemi]}>
                   {Number(current.percentage).toFixed(1)}%
                 </Text>
               </View>
               <View style={styles.miniBox}>
                 <Text style={styles.miniLabel}>Grade</Text>
-                <Text style={[styles.miniValue, { color: COLORS.goldDark }]}>
+                <Text style={[styles.miniGradeValue, { color: COLORS.goldDark }]}>
                   {current.grade}
                 </Text>
               </View>
@@ -133,6 +135,7 @@ export function StudentResultsScreen({ navigation }) {
           <Button
             title="View Subject-Wise Marks"
             icon="clipboard-outline"
+            iconWeight="duotone"
             variant="outline"
             onPress={() => navigation.navigate('StudentMarks')}
             style={{ marginTop: 12 }}
@@ -169,7 +172,7 @@ export function StudentResultsScreen({ navigation }) {
               </View>
 
               <View style={styles.historyStats}>
-                <Text style={[styles.historyPct, TYPOGRAPHY.tabular]}>
+                <Text style={[styles.historyPct, TYPOGRAPHY.tabularSemi]}>
                   {Number(row.percentage).toFixed(1)}%
                 </Text>
                 <StatusBadge label={`Grade ${row.grade}`} tone="gold" />
@@ -207,9 +210,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   banner: {
     backgroundColor: COLORS.navy,
@@ -231,19 +234,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bannerEyebrow: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldLight,
   },
   bannerValue: {
     marginTop: 2,
     fontSize: 22,
-    fontWeight: '800',
     color: COLORS.white,
   },
   bannerGrade: {
+    fontFamily: FONTS.headingSemi,
     fontSize: 14,
-    fontWeight: '700',
     color: COLORS.goldLight,
   },
   currentCard: {
@@ -256,8 +258,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cardTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   subText: {
@@ -279,24 +281,29 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   miniLabel: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 10,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   miniValue: {
     marginTop: 3,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
+  },
+  miniGradeValue: {
+    marginTop: 3,
+    fontFamily: FONTS.headingExtra,
+    fontSize: 14,
   },
   awaitText: {
     marginTop: 10,
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textMuted,
   },
   sectionTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.textMuted,
     marginBottom: SPACING.sm,
@@ -308,14 +315,13 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   historyClass: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   historyYear: {
     marginTop: 2,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.goldDark,
   },
   historyStats: {
@@ -326,17 +332,16 @@ const styles = StyleSheet.create({
   },
   historyPct: {
     fontSize: 19,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   historyMarks: {
     marginLeft: 'auto',
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   remarks: {
     marginTop: 8,
+    fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.textSecondary,
   },

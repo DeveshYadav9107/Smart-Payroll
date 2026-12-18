@@ -12,32 +12,40 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  CaretRight,
+  MagnifyingGlass,
+  SignOut,
+  X,
+  XCircle,
+} from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../theme/theme';
 import { getInitials } from '../utils/formatters';
+import { triggerLight } from '../utils/haptics';
+import { AppIcon } from './AppIcon';
 
 const MENU_ITEMS = [
-  { key: 'DashboardTab', label: 'Dashboard', icon: 'grid-outline', isTab: true },
-  { key: 'HappeningsTab', label: 'Happenings', icon: 'newspaper-outline', isTab: true },
-  { key: 'ChangePassword', label: 'Change Password', icon: 'key-outline' },
-  { key: 'StudentAnnouncements', label: 'Announce', icon: 'megaphone-outline' },
-  { key: 'StudentMarks', label: 'View Marks', icon: 'clipboard-outline' },
-  { key: 'StudentAttendance', label: 'Attendance', icon: 'calendar-outline' },
-  { key: 'StudentResults', label: 'Results', icon: 'school-outline' },
-  { key: 'StudentExams', label: 'Exams (Datesheet)', icon: 'book-outline' },
-  { key: 'StudentFees', label: 'Fee Details & Pay', icon: 'card-outline' },
-  { key: 'StudentFeeStatements', label: 'Fee Statement', icon: 'document-text-outline' },
-  { key: 'StudentTransport', label: 'Facilities & Transport', icon: 'bus-outline' },
-  { key: 'StudentScholarships', label: 'Scholarships', icon: 'trophy-outline' },
-  { key: 'StudentDirectory', label: 'Authorities & Teachers', icon: 'people-outline' },
-  { key: 'StudentTimetable', label: 'Time Table', icon: 'time-outline' },
-  { key: 'StudentLeaves', label: 'Leave Application', icon: 'document-attach-outline' },
-  { key: 'StudentSupport', label: 'Help & Support', icon: 'chatbox-ellipses-outline' },
-  { key: 'StudentProfile', label: 'My Profile', icon: 'person-outline' },
-  { key: 'Holidays', label: 'Holidays', icon: 'sunny-outline' },
-  { key: 'AccountCompliance', label: 'Privacy & Account', icon: 'shield-checkmark-outline' },
+  { key: 'DashboardTab', label: 'Dashboard', icon: 'dashboard', isTab: true },
+  { key: 'HappeningsTab', label: 'Happenings', icon: 'newspaper', isTab: true },
+  { key: 'ChangePassword', label: 'Change Password', icon: 'key' },
+  { key: 'StudentAnnouncements', label: 'Announce', icon: 'megaphone' },
+  { key: 'StudentMarks', label: 'View Marks', icon: 'clipboard' },
+  { key: 'StudentAttendance', label: 'Attendance', icon: 'calendar' },
+  { key: 'StudentResults', label: 'Results', icon: 'graduation' },
+  { key: 'StudentExams', label: 'Exams (Datesheet)', icon: 'book' },
+  { key: 'StudentFees', label: 'Fee Details & Pay', icon: 'card' },
+  { key: 'StudentFeeStatements', label: 'Fee Statement', icon: 'document' },
+  { key: 'StudentTransport', label: 'Facilities & Transport', icon: 'bus' },
+  { key: 'StudentScholarships', label: 'Scholarships', icon: 'trophy' },
+  { key: 'StudentDirectory', label: 'Authorities & Teachers', icon: 'users' },
+  { key: 'StudentTimetable', label: 'Time Table', icon: 'clock' },
+  { key: 'StudentLeaves', label: 'Leave Application', icon: 'document-plus' },
+  { key: 'StudentSupport', label: 'Help & Support', icon: 'chat' },
+  { key: 'StudentProfile', label: 'My Profile', icon: 'user' },
+  { key: 'Holidays', label: 'Holidays', icon: 'sun' },
+  { key: 'AccountCompliance', label: 'Privacy & Account', icon: 'shield' },
 ];
 
 export function StudentDrawerModal({ visible, onClose, onNavigate, activeRouteName }) {
@@ -67,11 +75,13 @@ export function StudentDrawerModal({ visible, onClose, onNavigate, activeRouteNa
   }, [searchQuery]);
 
   const handleSelectItem = (item) => {
+    triggerLight();
     onClose();
     onNavigate(item);
   };
 
   const handleLogout = async () => {
+    triggerLight();
     setLoggingOut(true);
     try {
       await logout();
@@ -81,7 +91,8 @@ export function StudentDrawerModal({ visible, onClose, onNavigate, activeRouteNa
     }
   };
 
-  const fullName = user?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Student';
+  const fullName =
+    user?.name || `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Student';
   const rollLabel = user?.rollNumber || user?.studentCode || user?.userId || 'N/A';
 
   return (
@@ -115,14 +126,14 @@ export function StudentDrawerModal({ visible, onClose, onNavigate, activeRouteNa
                 </View>
               )}
               <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-                <Ionicons name="close" size={20} color={COLORS.navy} />
+                <X size={18} color={COLORS.navy} weight="bold" />
               </TouchableOpacity>
             </View>
 
             <Text style={styles.studentName} numberOfLines={1}>
               {fullName}
             </Text>
-            <Text style={[styles.studentMeta, TYPOGRAPHY.tabular]} numberOfLines={1}>
+            <Text style={[styles.studentMeta, TYPOGRAPHY.tabularSemi]} numberOfLines={1}>
               Roll: {rollLabel}
               {user?.studentCode && user.studentCode !== rollLabel ? ` • ${user.studentCode}` : ''}
             </Text>
@@ -136,17 +147,17 @@ export function StudentDrawerModal({ visible, onClose, onNavigate, activeRouteNa
           {/* Search Box */}
           <View style={styles.searchWrap}>
             <View style={styles.searchBox}>
-              <Ionicons name="search-outline" size={16} color={COLORS.goldDark} />
+              <MagnifyingGlass size={16} color={COLORS.goldDark} weight="regular" />
               <TextInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder="Search student menu..."
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={COLORS.textSubtle}
                 style={styles.searchInput}
               />
               {searchQuery.length > 0 ? (
                 <TouchableOpacity onPress={() => setSearchQuery('')}>
-                  <Ionicons name="close-circle" size={16} color={COLORS.textMuted} />
+                  <XCircle size={16} color={COLORS.textMuted} weight="duotone" />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -157,6 +168,7 @@ export function StudentDrawerModal({ visible, onClose, onNavigate, activeRouteNa
             style={styles.menuScroll}
             contentContainerStyle={styles.menuContent}
             showsVerticalScrollIndicator={false}
+            overScrollMode="never"
           >
             {filteredItems.length === 0 ? (
               <Text style={styles.emptySearchText}>No matching menu items</Text>
@@ -171,10 +183,11 @@ export function StudentDrawerModal({ visible, onClose, onNavigate, activeRouteNa
                     activeOpacity={0.75}
                   >
                     <View style={[styles.menuIconWrap, isActive ? styles.menuIconActive : null]}>
-                      <Ionicons
+                      <AppIcon
                         name={item.icon}
                         size={17}
                         color={isActive ? COLORS.navy : COLORS.goldDark}
+                        weight={isActive ? 'duotone' : 'regular'}
                       />
                     </View>
                     <Text
@@ -183,7 +196,7 @@ export function StudentDrawerModal({ visible, onClose, onNavigate, activeRouteNa
                     >
                       {item.label}
                     </Text>
-                    <Ionicons name="chevron-forward" size={14} color="#CBD5E1" />
+                    <CaretRight size={14} color="#CBD5E1" weight="bold" />
                   </TouchableOpacity>
                 );
               })
@@ -203,7 +216,7 @@ export function StudentDrawerModal({ visible, onClose, onNavigate, activeRouteNa
               disabled={loggingOut}
               activeOpacity={0.85}
             >
-              <Ionicons name="log-out-outline" size={18} color={COLORS.goldLight} />
+              <SignOut size={18} color={COLORS.goldLight} weight="duotone" />
               <Text style={styles.logoutText}>
                 {loggingOut ? 'SIGNING OUT...' : 'LOGOUT'}
               </Text>
@@ -230,9 +243,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     shadowColor: '#000',
     shadowOffset: { width: 4, height: 0 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.16,
     shadowRadius: 12,
-    elevation: 10,
+    elevation: 6,
   },
   backdropTap: {
     flex: 1,
@@ -268,27 +281,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarInitials: {
+    fontFamily: FONTS.headingExtra,
     fontSize: 20,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   closeBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.65)',
+    backgroundColor: 'rgba(255,255,255,0.72)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   studentName: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   studentMeta: {
     marginTop: 2,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.navyLight,
   },
   classPill: {
@@ -300,8 +312,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   classPillText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldLight,
   },
   searchWrap: {
@@ -319,11 +331,12 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     borderRadius: RADIUS.md,
     paddingHorizontal: 10,
-    height: 38,
+    height: 40,
     gap: 8,
   },
   searchInput: {
     flex: 1,
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.navy,
     paddingVertical: 4,
@@ -337,6 +350,7 @@ const styles = StyleSheet.create({
   },
   emptySearchText: {
     textAlign: 'center',
+    fontFamily: FONTS.body,
     color: COLORS.textMuted,
     fontSize: 12,
     paddingVertical: 20,
@@ -368,13 +382,13 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     flex: 1,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 13,
-    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   menuLabelActive: {
+    fontFamily: FONTS.bodySemi,
     color: COLORS.navy,
-    fontWeight: '700',
   },
   footerWrap: {
     paddingHorizontal: SPACING.md,
@@ -393,8 +407,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   logoutText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 13,
-    fontWeight: '800',
     letterSpacing: 0.6,
     color: COLORS.white,
   },

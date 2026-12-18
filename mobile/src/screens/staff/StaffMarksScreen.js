@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ShieldCheck, Warning, X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { staffApi } from '../../api/staffApi';
 import { Button } from '../../components/Button';
@@ -19,8 +19,9 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 function computeGrade(marks, maxMarks) {
   if (marks === '' || marks === null || marks === undefined) return null;
@@ -137,6 +138,7 @@ export function StaffMarksScreen() {
   };
 
   const handleModalClassPick = (key) => {
+    triggerLight();
     setModalClassKey(key);
     const matched = classes.find((c) => `${c.className}::${c.section}` === key);
     setModalSubject(matched?.subjects?.[0] || '');
@@ -146,10 +148,12 @@ export function StaffMarksScreen() {
     setCreateError('');
     const [className, section] = modalClassKey.split('::');
     if (!className || !section || !modalSubject) {
+      triggerWarning();
       setCreateError('Select an assigned Class/Section and Subject.');
       return;
     }
     if (!examName.trim()) {
+      triggerWarning();
       setCreateError('Exam Name is required (e.g. Unit Test 1).');
       return;
     }
@@ -167,10 +171,12 @@ export function StaffMarksScreen() {
         ...(endTime.trim() ? { endTime: endTime.trim() } : {}),
         ...(roomNumber.trim() ? { roomNumber: roomNumber.trim() } : {}),
       });
+      triggerSuccess();
       setCreateOpen(false);
       setNotice(res.message || 'Exam schedule added for assigned subject.');
       await loadAll(false);
     } catch (err) {
+      triggerWarning();
       setCreateError(extractApiError(err, 'Unable to create exam schedule.'));
     } finally {
       setSavingSubject(false);
@@ -214,6 +220,7 @@ export function StaffMarksScreen() {
     setEntriesError('');
     const filled = rosterRows.filter((r) => String(r.marksInput).trim() !== '');
     if (filled.length === 0) {
+      triggerWarning();
       setEntriesError('Enter marks for at least one student.');
       return;
     }
@@ -222,6 +229,7 @@ export function StaffMarksScreen() {
     for (const row of filled) {
       const score = Number(row.marksInput);
       if (Number.isNaN(score) || score < 0 || score > max) {
+        triggerWarning();
         setEntriesError(
           `Invalid marks for ${row.firstName} ${row.lastName}. Must be 0 to ${max}.`
         );
@@ -239,10 +247,12 @@ export function StaffMarksScreen() {
           remarks: row.remarksInput.trim() || undefined,
         })),
       });
+      triggerSuccess();
       setSelectedSchedule(null);
       setNotice(res.message || `Saved marks for ${filled.length} student(s).`);
       await loadAll(false);
     } catch (err) {
+      triggerWarning();
       setEntriesError(extractApiError(err, 'Unable to save student marks.'));
     } finally {
       setSavingMarks(false);
@@ -257,6 +267,8 @@ export function StaffMarksScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -268,13 +280,13 @@ export function StaffMarksScreen() {
       {/* Assigned Subjects Strip */}
       <Card accentColor={COLORS.gold} style={styles.assignCard}>
         <View style={styles.assignHeader}>
-          <Ionicons name="shield-checkmark-outline" size={18} color={COLORS.goldDark} />
+          <ShieldCheck size={18} color={COLORS.goldDark} weight="duotone" />
           <Text style={styles.assignTitle}>Your Assigned Subjects ({assignments.length})</Text>
         </View>
 
         {assignments.length === 0 ? (
           <View style={styles.noAssignBox}>
-            <Ionicons name="warning-outline" size={16} color={COLORS.warningText} />
+            <Warning size={16} color={COLORS.warningText} weight="duotone" />
             <Text style={styles.noAssignText}>
               No subjects assigned yet. Ask Administration to assign your Class, Section &amp;
               Subject in Teacher Subject Allocations.
@@ -296,6 +308,7 @@ export function StaffMarksScreen() {
       <Button
         title="Add Subject / Exam Schedule"
         icon="add-circle-outline"
+        iconWeight="duotone"
         variant="navy"
         disabled={assignments.length === 0}
         onPress={openCreateModal}
@@ -306,10 +319,14 @@ export function StaffMarksScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          overScrollMode="never"
           contentContainerStyle={styles.filterRow}
         >
           <TouchableOpacity
-            onPress={() => setClassKeyFilter('')}
+            onPress={() => {
+              triggerLight();
+              setClassKeyFilter('');
+            }}
             style={[styles.filterPill, !classKeyFilter ? styles.filterPillActive : null]}
           >
             <Text style={[styles.filterText, !classKeyFilter ? styles.filterTextActive : null]}>
@@ -322,7 +339,10 @@ export function StaffMarksScreen() {
             return (
               <TouchableOpacity
                 key={key}
-                onPress={() => setClassKeyFilter(key)}
+                onPress={() => {
+                  triggerLight();
+                  setClassKeyFilter(key);
+                }}
                 style={[styles.filterPill, active ? styles.filterPillActive : null]}
               >
                 <Text style={[styles.filterText, active ? styles.filterTextActive : null]}>
@@ -380,6 +400,7 @@ export function StaffMarksScreen() {
               <Button
                 title="Enter / Edit Marks"
                 icon="create-outline"
+                iconWeight="duotone"
                 variant="gold"
                 onPress={() => openBulkMarks(sub)}
                 style={{ marginTop: 10 }}
@@ -399,11 +420,15 @@ export function StaffMarksScreen() {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setCreateOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              overScrollMode="never"
+            >
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Add Assigned Subject Exam</Text>
                 <TouchableOpacity onPress={() => setCreateOpen(false)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -446,7 +471,10 @@ export function StaffMarksScreen() {
                   return (
                     <TouchableOpacity
                       key={subj}
-                      onPress={() => setModalSubject(subj)}
+                      onPress={() => {
+                        triggerLight();
+                        setModalSubject(subj);
+                      }}
                       style={[styles.pickChip, active ? styles.pickChipActive : null]}
                     >
                       <Text
@@ -544,7 +572,7 @@ export function StaffMarksScreen() {
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setSelectedSchedule(null)}>
-                <Ionicons name="close" size={22} color={COLORS.navy} />
+                <X size={22} color={COLORS.navy} weight="bold" />
               </TouchableOpacity>
             </View>
 
@@ -566,6 +594,8 @@ export function StaffMarksScreen() {
               <ScrollView
                 style={{ flex: 1 }}
                 keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+                overScrollMode="never"
                 contentContainerStyle={{ gap: 10, paddingBottom: 16 }}
               >
                 {rosterRows.map((stu) => {
@@ -589,7 +619,7 @@ export function StaffMarksScreen() {
                           </Text>
                         </View>
                         <View style={styles.gradePreview}>
-                          <Text style={[styles.pctPreview, TYPOGRAPHY.tabular]}>{pct}</Text>
+                          <Text style={[styles.pctPreview, TYPOGRAPHY.tabularSemi]}>{pct}</Text>
                           {grade ? (
                             <StatusBadge label={grade} tone={gradeTone(grade)} />
                           ) : null}
@@ -602,14 +632,14 @@ export function StaffMarksScreen() {
                           onChangeText={(val) => updateRow(stu.id, 'marksInput', val)}
                           keyboardType="decimal-pad"
                           placeholder={`0 - ${selectedSchedule?.maxMarks}`}
-                          placeholderTextColor="#94A3B8"
-                          style={[styles.marksInputBox, TYPOGRAPHY.tabular]}
+                          placeholderTextColor={COLORS.textSubtle}
+                          style={[styles.marksInputBox, TYPOGRAPHY.tabularSemi]}
                         />
                         <TextInput
                           value={stu.remarksInput}
                           onChangeText={(val) => updateRow(stu.id, 'remarksInput', val)}
                           placeholder="Remarks (optional)"
-                          placeholderTextColor="#94A3B8"
+                          placeholderTextColor={COLORS.textSubtle}
                           style={styles.remarksInputBox}
                         />
                       </View>
@@ -622,6 +652,7 @@ export function StaffMarksScreen() {
             <Button
               title={savingMarks ? 'Saving All Marks...' : 'Save All Marks'}
               icon="checkmark-done-outline"
+              iconWeight="duotone"
               variant="navy"
               loading={savingMarks}
               disabled={entriesLoading || rosterRows.length === 0}
@@ -655,8 +686,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   assignTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   noAssignBox: {
@@ -671,10 +702,10 @@ const styles = StyleSheet.create({
   },
   noAssignText: {
     flex: 1,
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     lineHeight: 17,
     color: COLORS.warningText,
-    fontWeight: '600',
   },
   chipsWrap: {
     flexDirection: 'row',
@@ -690,8 +721,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   assignChipText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   filterRow: {
@@ -710,8 +741,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   filterText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   filterTextActive: {
@@ -725,9 +756,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -737,13 +768,13 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   sectionTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 0.8,
     color: COLORS.textMuted,
   },
@@ -760,22 +791,21 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   examLabel: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldDark,
     textTransform: 'uppercase',
   },
   subTitle: {
     marginTop: 2,
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   subMeta: {
     marginTop: 2,
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
   modalBackdrop: {
     flex: 1,
@@ -804,17 +834,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.divider,
+    borderBottomColor: COLORS.borderHairline,
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   pickLabel: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -831,8 +861,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   pickChipText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   pickChipTextActive: {
@@ -850,14 +880,13 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   studentName: {
+    fontFamily: FONTS.headingBold,
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   studentRoll: {
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
   gradePreview: {
     flexDirection: 'row',
@@ -866,7 +895,6 @@ const styles = StyleSheet.create({
   },
   pctPreview: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   entryInputsRow: {
@@ -878,22 +906,22 @@ const styles = StyleSheet.create({
     width: 92,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: COLORS.borderInput,
     borderRadius: RADIUS.sm,
     paddingHorizontal: 10,
     paddingVertical: 8,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   remarksInputBox: {
     flex: 1,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: COLORS.borderInput,
     borderRadius: RADIUS.sm,
     paddingHorizontal: 10,
     paddingVertical: 8,
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.navy,
   },

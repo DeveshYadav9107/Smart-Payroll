@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Key } from 'phosphor-react-native';
 import { authApi, extractApiError } from '../../api/authApi';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Input } from '../../components/Input';
-import { COLORS, RADIUS, SPACING } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING } from '../../theme/theme';
+import { triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 export function ChangePasswordScreen() {
   const [oldPassword, setOldPassword] = useState('');
@@ -20,10 +21,12 @@ export function ChangePasswordScreen() {
     setSuccess('');
 
     if (!oldPassword || !newPassword || !confirmPassword) {
+      triggerWarning();
       setError('All password fields are required.');
       return;
     }
     if (newPassword !== confirmPassword) {
+      triggerWarning();
       setError('New password and confirm password do not match.');
       return;
     }
@@ -35,6 +38,7 @@ export function ChangePasswordScreen() {
         newPassword,
         confirmPassword,
       });
+      triggerSuccess();
       setSuccess(
         res.message ||
           'Password changed successfully. Other active sessions were signed out.'
@@ -43,6 +47,7 @@ export function ChangePasswordScreen() {
       setNewPassword('');
       setConfirmPassword('');
     } catch (err) {
+      triggerWarning();
       setError(extractApiError(err, 'Failed to change password.'));
     } finally {
       setSaving(false);
@@ -54,11 +59,13 @@ export function ChangePasswordScreen() {
       style={styles.screen}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
     >
       <Card accentColor={COLORS.gold}>
         <View style={styles.headerRow}>
           <View style={styles.iconWrap}>
-            <Ionicons name="key-outline" size={20} color={COLORS.goldDark} />
+            <Key size={20} color={COLORS.goldDark} weight="duotone" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.title}>Update Account Password</Text>
@@ -116,6 +123,7 @@ export function ChangePasswordScreen() {
           onPress={handleSubmit}
           loading={saving}
           icon="shield-checkmark-outline"
+          iconWeight="duotone"
           variant="navy"
           style={{ marginTop: 4 }}
         />
@@ -149,12 +157,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   subtitle: {
     marginTop: 2,
+    fontFamily: FONTS.body,
     fontSize: 11,
     lineHeight: 16,
     color: COLORS.textMuted,
@@ -168,9 +177,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -181,8 +190,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
 });

@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { Ionicons } from '@expo/vector-icons';
+import { ShieldCheck, Trash } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Input } from '../../components/Input';
 import { useAuth } from '../../context/AuthContext';
-import { COLORS, RADIUS, SPACING } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING } from '../../theme/theme';
+import { triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 export function AccountComplianceScreen() {
   const { user, role } = useAuth();
@@ -37,6 +38,7 @@ export function AccountComplianceScreen() {
     setNotice('');
 
     if (role !== 'STUDENT') {
+      triggerWarning();
       Alert.alert(
         'Administration Contact Required',
         'Please contact RMS World School Administration (+91 9728035202) to deactivate or remove a staff or admin account.'
@@ -63,6 +65,7 @@ export function AccountComplianceScreen() {
                 category: 'ACCOUNT_DELETION',
                 message: trimmedReason,
               });
+              triggerSuccess();
               const tkt = res?.data?.ticket?.ticketNumber;
               setNotice(
                 tkt
@@ -71,6 +74,7 @@ export function AccountComplianceScreen() {
               );
               setReason('');
             } catch (err) {
+              triggerWarning();
               setError(extractApiError(err, 'Unable to submit account deletion request.'));
             } finally {
               setSubmitting(false);
@@ -82,12 +86,17 @@ export function AccountComplianceScreen() {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
+    >
       {/* Privacy Policy */}
       <Card accentColor={COLORS.navy} style={styles.card}>
         <View style={styles.headerRow}>
           <View style={styles.iconWrap}>
-            <Ionicons name="shield-checkmark-outline" size={20} color={COLORS.navy} />
+            <ShieldCheck size={20} color={COLORS.navy} weight="duotone" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.title}>Privacy Policy &amp; Data Protection</Text>
@@ -124,7 +133,7 @@ export function AccountComplianceScreen() {
       <Card accentColor={COLORS.dangerText} style={styles.card}>
         <View style={styles.headerRow}>
           <View style={[styles.iconWrap, styles.dangerIconWrap]}>
-            <Ionicons name="trash-outline" size={20} color={COLORS.dangerText} />
+            <Trash size={20} color={COLORS.dangerText} weight="duotone" />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.title}>In-App Account Deletion Request</Text>
@@ -200,12 +209,13 @@ const styles = StyleSheet.create({
     borderColor: COLORS.dangerBorder,
   },
   title: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   subtitle: {
     marginTop: 2,
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 17,
     color: COLORS.textMuted,
@@ -218,6 +228,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   summaryText: {
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.textSecondary,
@@ -230,9 +241,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -242,8 +253,8 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
 });

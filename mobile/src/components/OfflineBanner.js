@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
-import { Ionicons } from '@expo/vector-icons';
+import { WifiSlash } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, SPACING } from '../theme/theme';
+import { COLORS, FONTS, SPACING } from '../theme/theme';
 
 export function OfflineBanner() {
   const [isOffline, setIsOffline] = useState(false);
@@ -22,7 +22,7 @@ export function OfflineBanner() {
 
   return (
     <View style={[styles.banner, { paddingTop: Math.max(insets.top, 6) }]}>
-      <Ionicons name="cloud-offline-outline" size={16} color={COLORS.white} />
+      <WifiSlash size={16} color={COLORS.white} weight="duotone" />
       <Text style={styles.text}>No Internet Connection</Text>
     </View>
   );
@@ -39,9 +39,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   text: {
+    fontFamily: FONTS.bodySemi,
     color: COLORS.white,
     fontSize: 12,
-    fontWeight: '700',
     letterSpacing: 0.2,
   },
 });

@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { Ionicons } from '@expo/vector-icons';
+import { Trash, X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { adminApi } from '../../api/adminApi';
 import { Button } from '../../components/Button';
@@ -22,15 +22,16 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 const NOTIF_CATEGORIES = ['GENERAL', 'EXAM', 'MARKS', 'SCHOLARSHIP', 'FEE', 'EVENT'];
 const HAPPENING_CATEGORIES = ['ACHIEVEMENT', 'EVENT', 'SPORTS', 'ACADEMIC', 'NEWS'];
 const MAX_MEDIA_BYTES = 10 * 1024 * 1024;
 
 export function AdminFeedScreen() {
-  const [segment, setSegment] = useState('announcements'); // 'announcements' | 'happenings'
+  const [segment, setSegment] = useState('announcements');
   const [notifications, setNotifications] = useState([]);
   const [happenings, setHappenings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -89,10 +90,12 @@ export function AdminFeedScreen() {
     setNotifErr('');
     setNotice('');
     if (!notifTitle.trim() || !notifMsg.trim()) {
+      triggerWarning();
       setNotifErr('Title and Message are required.');
       return;
     }
     if (audience === 'CLASS' && !targetClass.trim()) {
+      triggerWarning();
       setNotifErr('Target Class is required when Class audience is selected.');
       return;
     }
@@ -111,6 +114,7 @@ export function AdminFeedScreen() {
           audience === 'CLASS' && targetSubject.trim() ? targetSubject.trim() : null,
         isPinned,
       });
+      triggerSuccess();
       setNotifOpen(false);
       setNotifTitle('');
       setNotifMsg('');
@@ -120,6 +124,7 @@ export function AdminFeedScreen() {
       setNotice('Announcement broadcast published.');
       await loadAll(false);
     } catch (err) {
+      triggerWarning();
       setNotifErr(extractApiError(err, 'Failed to broadcast announcement.'));
     } finally {
       setSavingNotif(false);
@@ -135,9 +140,11 @@ export function AdminFeedScreen() {
         onPress: async () => {
           try {
             await adminApi.deleteNotification(id);
+            triggerSuccess();
             setNotice('Announcement deleted.');
             await loadAll(false);
           } catch (err) {
+            triggerWarning();
             setError(extractApiError(err, 'Unable to delete announcement.'));
           }
         },
@@ -159,6 +166,7 @@ export function AdminFeedScreen() {
     if (res.canceled || !res.assets?.[0]) return;
     const asset = res.assets[0];
     if (asset.fileSize && asset.fileSize > MAX_MEDIA_BYTES) {
+      triggerWarning();
       setHapErr('Image must be 10 MB or smaller.');
       return;
     }
@@ -173,6 +181,7 @@ export function AdminFeedScreen() {
     setHapErr('');
     setNotice('');
     if (!hapTitle.trim() || !hapDesc.trim()) {
+      triggerWarning();
       setHapErr('Title and Description are required.');
       return;
     }
@@ -188,6 +197,7 @@ export function AdminFeedScreen() {
         isPublished: hapPublished,
         file: mediaFile,
       });
+      triggerSuccess();
       setHapOpen(false);
       setHapTitle('');
       setHapDesc('');
@@ -196,6 +206,7 @@ export function AdminFeedScreen() {
       setNotice('Campus happening published.');
       await loadAll(false);
     } catch (err) {
+      triggerWarning();
       setHapErr(extractApiError(err, 'Failed to publish happening.'));
     } finally {
       setSavingHap(false);
@@ -211,9 +222,11 @@ export function AdminFeedScreen() {
         onPress: async () => {
           try {
             await adminApi.deleteHappening(id);
+            triggerSuccess();
             setNotice('Campus happening deleted.');
             await loadAll(false);
           } catch (err) {
+            triggerWarning();
             setError(extractApiError(err, 'Unable to delete happening.'));
           }
         },
@@ -229,6 +242,8 @@ export function AdminFeedScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -240,7 +255,10 @@ export function AdminFeedScreen() {
       {/* 2-Segment Toggle */}
       <View style={styles.tabRow}>
         <TouchableOpacity
-          onPress={() => setSegment('announcements')}
+          onPress={() => {
+            triggerLight();
+            setSegment('announcements');
+          }}
           style={[styles.tabBtn, segment === 'announcements' ? styles.tabBtnActive : null]}
         >
           <Text
@@ -253,7 +271,10 @@ export function AdminFeedScreen() {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => setSegment('happenings')}
+          onPress={() => {
+            triggerLight();
+            setSegment('happenings');
+          }}
           style={[styles.tabBtn, segment === 'happenings' ? styles.tabBtnActive : null]}
         >
           <Text
@@ -274,6 +295,7 @@ export function AdminFeedScreen() {
             : 'Publish Campus Happening'
         }
         icon={segment === 'announcements' ? 'megaphone-outline' : 'newspaper-outline'}
+        iconWeight="duotone"
         variant="navy"
         onPress={() => {
           if (segment === 'announcements') {
@@ -330,7 +352,7 @@ export function AdminFeedScreen() {
                     onPress={() => handleDeleteNotification(n.id)}
                     style={styles.deleteBtn}
                   >
-                    <Ionicons name="trash-outline" size={16} color={COLORS.dangerText} />
+                    <Trash size={16} color={COLORS.dangerText} weight="duotone" />
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.cardBody}>{n.message}</Text>
@@ -370,7 +392,7 @@ export function AdminFeedScreen() {
                     onPress={() => handleDeleteHappening(h.id)}
                     style={styles.deleteBtn}
                   >
-                    <Ionicons name="trash-outline" size={16} color={COLORS.dangerText} />
+                    <Trash size={16} color={COLORS.dangerText} weight="duotone" />
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.cardBody}>{h.description}</Text>
@@ -393,11 +415,15 @@ export function AdminFeedScreen() {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setNotifOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              overScrollMode="never"
+            >
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Broadcast Notification</Text>
                 <TouchableOpacity onPress={() => setNotifOpen(false)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -419,7 +445,10 @@ export function AdminFeedScreen() {
                   return (
                     <TouchableOpacity
                       key={a.key}
-                      onPress={() => setAudience(a.key)}
+                      onPress={() => {
+                        triggerLight();
+                        setAudience(a.key);
+                      }}
                       style={[styles.chip, active ? styles.chipActive : null]}
                     >
                       <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
@@ -456,7 +485,10 @@ export function AdminFeedScreen() {
                   return (
                     <TouchableOpacity
                       key={c}
-                      onPress={() => setNotifCat(c)}
+                      onPress={() => {
+                        triggerLight();
+                        setNotifCat(c);
+                      }}
                       style={[styles.chip, active ? styles.chipActive : null]}
                     >
                       <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
@@ -514,11 +546,15 @@ export function AdminFeedScreen() {
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setHapOpen(false)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              overScrollMode="never"
+            >
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Publish Campus Happening</Text>
                 <TouchableOpacity onPress={() => setHapOpen(false)}>
-                  <Ionicons name="close" size={22} color={COLORS.navy} />
+                  <X size={22} color={COLORS.navy} weight="bold" />
                 </TouchableOpacity>
               </View>
 
@@ -535,7 +571,10 @@ export function AdminFeedScreen() {
                   return (
                     <TouchableOpacity
                       key={c}
-                      onPress={() => setHapCat(c)}
+                      onPress={() => {
+                        triggerLight();
+                        setHapCat(c);
+                      }}
                       style={[styles.chip, active ? styles.chipActive : null]}
                     >
                       <Text style={[styles.chipText, active ? styles.chipTextActive : null]}>
@@ -636,8 +675,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.navy,
   },
   tabText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   tabTextActive: {
@@ -651,9 +690,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -663,9 +702,9 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -689,8 +728,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cardTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   badgesRow: {
@@ -708,6 +747,7 @@ const styles = StyleSheet.create({
   },
   cardBody: {
     marginTop: 8,
+    fontFamily: FONTS.body,
     fontSize: 12,
     lineHeight: 18,
     color: COLORS.textSecondary,
@@ -716,7 +756,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 11,
     color: COLORS.textMuted,
-    fontWeight: '600',
   },
   modalBackdrop: {
     flex: 1,
@@ -738,13 +777,13 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   label: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
     marginBottom: 6,
   },
@@ -767,8 +806,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.navy,
   },
   chipText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   chipTextActive: {
@@ -785,8 +824,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   switchLbl: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
 });

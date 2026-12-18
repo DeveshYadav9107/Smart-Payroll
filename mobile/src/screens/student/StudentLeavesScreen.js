@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { X } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
@@ -19,8 +19,9 @@ import { EmptyState } from '../../components/EmptyState';
 import { Input } from '../../components/Input';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatUtcDate } from '../../utils/formatters';
+import { triggerLight, triggerSuccess, triggerWarning } from '../../utils/haptics';
 
 function statusTone(status) {
   if (status === 'APPROVED') return 'success';
@@ -72,10 +73,12 @@ export function StudentLeavesScreen() {
     setFormError('');
     setNotice('');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDate.trim()) || !/^\d{4}-\d{2}-\d{2}$/.test(toDate.trim())) {
+      triggerWarning();
       setFormError('Dates must be in YYYY-MM-DD format (e.g. 2026-12-20).');
       return;
     }
     if (reason.trim().length < 5) {
+      triggerWarning();
       setFormError('Reason must be at least 5 characters.');
       return;
     }
@@ -87,11 +90,13 @@ export function StudentLeavesScreen() {
         toDate: toDate.trim(),
         reason: reason.trim(),
       });
+      triggerSuccess();
       setModalOpen(false);
       setReason('');
       setNotice('Leave application submitted successfully.');
       await loadLeaves(false);
     } catch (err) {
+      triggerWarning();
       setFormError(extractApiError(err, 'Unable to submit leave application.'));
     } finally {
       setSaving(false);
@@ -109,9 +114,11 @@ export function StudentLeavesScreen() {
           setNotice('');
           try {
             await studentApi.cancelLeave(id);
+            triggerSuccess();
             setNotice('Pending leave cancelled.');
             await loadLeaves(false);
           } catch (err) {
+            triggerWarning();
             setError(extractApiError(err, 'Unable to cancel leave.'));
           }
         },
@@ -127,6 +134,8 @@ export function StudentLeavesScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -138,6 +147,7 @@ export function StudentLeavesScreen() {
       <Button
         title="Apply for Student Leave"
         icon="add-circle-outline"
+        iconWeight="duotone"
         variant="navy"
         onPress={() => {
           setFormError('');
@@ -171,7 +181,7 @@ export function StudentLeavesScreen() {
           {leaves.map((l) => (
             <Card key={l.id} accentColor={COLORS.gold} style={styles.card}>
               <View style={styles.rowBetween}>
-                <Text style={[styles.dateRange, TYPOGRAPHY.tabular]}>
+                <Text style={[styles.dateRange, TYPOGRAPHY.tabularSemi]}>
                   {formatUtcDate(l.fromDate)} — {formatUtcDate(l.toDate)}
                 </Text>
                 <StatusBadge label={l.status} tone={statusTone(l.status)} />
@@ -210,7 +220,7 @@ export function StudentLeavesScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Apply Student Leave</Text>
               <TouchableOpacity onPress={() => setModalOpen(false)}>
-                <Ionicons name="close" size={22} color={COLORS.navy} />
+                <X size={22} color={COLORS.navy} weight="bold" />
               </TouchableOpacity>
             </View>
 
@@ -218,6 +228,7 @@ export function StudentLeavesScreen() {
               <TouchableOpacity
                 style={styles.presetBtn}
                 onPress={() => {
+                  triggerLight();
                   const t = getIsoDateOffset(0);
                   setFromDate(t);
                   setToDate(t);
@@ -228,6 +239,7 @@ export function StudentLeavesScreen() {
               <TouchableOpacity
                 style={styles.presetBtn}
                 onPress={() => {
+                  triggerLight();
                   const tm = getIsoDateOffset(1);
                   setFromDate(tm);
                   setToDate(tm);
@@ -300,9 +312,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   successBox: {
     backgroundColor: COLORS.successBg,
@@ -313,9 +325,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   successText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.successText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -331,19 +343,19 @@ const styles = StyleSheet.create({
   },
   dateRange: {
     fontSize: 13,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   reason: {
     marginTop: 8,
+    fontFamily: FONTS.body,
     fontSize: 13,
     lineHeight: 19,
     color: COLORS.textSecondary,
   },
   remarks: {
     marginTop: 6,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 11,
-    fontWeight: '600',
     color: COLORS.goldDark,
   },
   modalBackdrop: {
@@ -366,8 +378,8 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   modalTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 16,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   presetRow: {
@@ -384,8 +396,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   presetText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.navy,
   },
 });

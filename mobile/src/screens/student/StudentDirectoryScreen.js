@@ -9,15 +9,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Buildings, Envelope, Phone } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { getInitials } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 export function StudentDirectoryScreen({ navigation }) {
   const [data, setData] = useState({
@@ -26,7 +27,7 @@ export function StudentDirectoryScreen({ navigation }) {
     className: '',
     section: '',
   });
-  const [filter, setFilter] = useState('ALL'); // 'ALL' | 'AUTHORITIES' | 'TEACHERS'
+  const [filter, setFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -92,6 +93,8 @@ export function StudentDirectoryScreen({ navigation }) {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -111,7 +114,10 @@ export function StudentDirectoryScreen({ navigation }) {
           return (
             <TouchableOpacity
               key={tab.key}
-              onPress={() => setFilter(tab.key)}
+              onPress={() => {
+                triggerLight();
+                setFilter(tab.key);
+              }}
               style={[styles.tabBtn, active ? styles.tabBtnActive : null]}
             >
               <Text style={[styles.tabText, active ? styles.tabTextActive : null]}>
@@ -165,7 +171,7 @@ export function StudentDirectoryScreen({ navigation }) {
                     style={styles.contactItem}
                     onPress={() => Linking.openURL(`mailto:${card.email}`).catch(() => {})}
                   >
-                    <Ionicons name="mail-outline" size={14} color={COLORS.goldDark} />
+                    <Envelope size={14} color={COLORS.goldDark} weight="duotone" />
                     <Text style={styles.contactText}>{card.email}</Text>
                   </TouchableOpacity>
                 ) : null}
@@ -174,13 +180,13 @@ export function StudentDirectoryScreen({ navigation }) {
                     style={styles.contactItem}
                     onPress={() => Linking.openURL(`tel:${card.phone}`).catch(() => {})}
                   >
-                    <Ionicons name="call-outline" size={14} color={COLORS.goldDark} />
+                    <Phone size={14} color={COLORS.goldDark} weight="duotone" />
                     <Text style={[styles.contactText, TYPOGRAPHY.tabular]}>{card.phone}</Text>
                   </TouchableOpacity>
                 ) : null}
                 {card.officeHours ? (
                   <View style={styles.contactItem}>
-                    <Ionicons name="business-outline" size={14} color={COLORS.goldDark} />
+                    <Buildings size={14} color={COLORS.goldDark} weight="duotone" />
                     <Text style={styles.contactMuted}>{card.officeHours}</Text>
                   </View>
                 ) : null}
@@ -189,6 +195,7 @@ export function StudentDirectoryScreen({ navigation }) {
               <Button
                 title="Contact / Raise Query"
                 icon="chatbox-ellipses-outline"
+                iconWeight="duotone"
                 variant="navy"
                 onPress={() =>
                   navigation.navigate('StudentSupport', {
@@ -235,8 +242,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.navy,
   },
   tabText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   tabTextActive: {
@@ -251,9 +258,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 12,
@@ -285,8 +292,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
+    fontFamily: FONTS.headingExtra,
     fontSize: 20,
-    fontWeight: '800',
     color: COLORS.goldLight,
   },
   roleStrip: {
@@ -300,24 +307,25 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   roleText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 10,
-    fontWeight: '800',
     color: COLORS.goldDark,
     textTransform: 'uppercase',
   },
   name: {
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   designation: {
     marginTop: 1,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   detail: {
     marginTop: 2,
+    fontFamily: FONTS.body,
     fontSize: 11,
     color: COLORS.textMuted,
   },
@@ -325,7 +333,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     gap: 6,
   },
   contactItem: {
@@ -334,11 +342,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   contactText: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.navy,
   },
   contactMuted: {
+    fontFamily: FONTS.body,
     fontSize: 12,
     color: COLORS.textMuted,
   },

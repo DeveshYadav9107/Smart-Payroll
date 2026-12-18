@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
+import { Bell, List, Newspaper, SquaresFour } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { studentApi } from '../api/studentApi';
 import { StudentDrawerModal } from '../components/StudentDrawerModal';
@@ -25,7 +25,8 @@ import { StudentScholarshipsScreen } from '../screens/student/StudentScholarship
 import { StudentSupportScreen } from '../screens/student/StudentSupportScreen';
 import { StudentTimetableScreen } from '../screens/student/StudentTimetableScreen';
 import { StudentTransportScreen } from '../screens/student/StudentTransportScreen';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../theme/theme';
+import { triggerLight } from '../utils/haptics';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -36,24 +37,30 @@ function StudentTopBar({ title, badgeCount, onOpenDrawer, onOpenNotifications })
   return (
     <View style={[styles.topBar, { paddingTop: Math.max(insets.top, 10) }]}>
       <TouchableOpacity
-        onPress={onOpenDrawer}
+        onPress={() => {
+          triggerLight();
+          onOpenDrawer();
+        }}
         style={styles.topIconBtn}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
-        <Ionicons name="menu-outline" size={24} color={COLORS.navy} />
+        <List size={22} color={COLORS.navy} weight="bold" />
       </TouchableOpacity>
 
       <Text style={styles.topTitle}>{title}</Text>
 
       <TouchableOpacity
-        onPress={onOpenNotifications}
+        onPress={() => {
+          triggerLight();
+          onOpenNotifications();
+        }}
         style={styles.topIconBtn}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
-        <Ionicons name="notifications-outline" size={22} color={COLORS.navy} />
+        <Bell size={21} color={COLORS.navy} weight="duotone" />
         {badgeCount > 0 ? (
           <View style={styles.bellBadge}>
-            <Text style={[styles.bellBadgeText, TYPOGRAPHY.tabular]}>
+            <Text style={[styles.bellBadgeText, TYPOGRAPHY.tabularSemi]}>
               {badgeCount > 99 ? '99+' : badgeCount}
             </Text>
           </View>
@@ -95,6 +102,9 @@ function StudentTabsScreen({ navigation }) {
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.canvas }}>
       <Tab.Navigator
+        screenListeners={{
+          tabPress: () => triggerLight(),
+        }}
         screenOptions={({ route }) => ({
           header: () => (
             <StudentTopBar
@@ -118,23 +128,16 @@ function StudentTabsScreen({ navigation }) {
           tabBarActiveTintColor: COLORS.navy,
           tabBarInactiveTintColor: COLORS.textMuted,
           tabBarLabelStyle: {
+            fontFamily: FONTS.bodySemi,
             fontSize: 11,
-            fontWeight: '700',
           },
           tabBarIcon: ({ focused, color, size }) => {
-            const iconName =
-              route.name === 'HappeningsTab'
-                ? focused
-                  ? 'newspaper'
-                  : 'newspaper-outline'
-                : focused
-                  ? 'grid'
-                  : 'grid-outline';
+            const IconComp = route.name === 'HappeningsTab' ? Newspaper : SquaresFour;
             return (
-              <Ionicons
-                name={iconName}
+              <IconComp
                 size={size || 21}
                 color={focused ? COLORS.goldDark : color}
+                weight={focused ? 'duotone' : 'regular'}
               />
             );
           },
@@ -173,7 +176,7 @@ export function StudentNavigator() {
       screenOptions={{
         headerStyle: { backgroundColor: COLORS.navy },
         headerTintColor: COLORS.white,
-        headerTitleStyle: { fontWeight: '700', fontSize: 16 },
+        headerTitleStyle: { fontFamily: FONTS.headingBold, fontSize: 16 },
         headerBackTitleVisible: false,
       }}
     >
@@ -294,8 +297,9 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   topTitle: {
+    fontFamily: FONTS.headingBold,
     fontSize: 17,
-    fontWeight: '800',
+    letterSpacing: -0.3,
     color: COLORS.navy,
   },
   bellBadge: {
@@ -314,7 +318,6 @@ const styles = StyleSheet.create({
   },
   bellBadgeText: {
     fontSize: 9,
-    fontWeight: '800',
     color: COLORS.navy,
   },
 });

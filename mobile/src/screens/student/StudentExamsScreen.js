@@ -7,18 +7,19 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { CalendarBlank, Clock, MapPin } from 'phosphor-react-native';
 import { extractApiError } from '../../api/authApi';
 import { studentApi } from '../../api/studentApi';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
 import { StatusBadge } from '../../components/StatusBadge';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatDayAndUtcDate, getExamCountdown } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 export function StudentExamsScreen() {
-  const [filterMode, setFilterMode] = useState('upcoming'); // 'upcoming' | 'all'
+  const [filterMode, setFilterMode] = useState('upcoming');
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -62,6 +63,8 @@ export function StudentExamsScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -72,7 +75,10 @@ export function StudentExamsScreen() {
     >
       <View style={styles.tabRow}>
         <TouchableOpacity
-          onPress={() => setFilterMode('upcoming')}
+          onPress={() => {
+            triggerLight();
+            setFilterMode('upcoming');
+          }}
           style={[styles.tabBtn, filterMode === 'upcoming' ? styles.tabBtnActive : null]}
         >
           <Text
@@ -85,13 +91,16 @@ export function StudentExamsScreen() {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => setFilterMode('all')}
+          onPress={() => {
+            triggerLight();
+            setFilterMode('all');
+          }}
           style={[styles.tabBtn, filterMode === 'all' ? styles.tabBtnActive : null]}
         >
           <Text
             style={[
               styles.tabText,
-              TYPOGRAPHY.tabular,
+              TYPOGRAPHY.tabularSemi,
               filterMode === 'all' ? styles.tabTextActive : null,
             ]}
           >
@@ -132,19 +141,19 @@ export function StudentExamsScreen() {
 
                 <View style={styles.metaGrid}>
                   <View style={styles.metaItem}>
-                    <Ionicons name="calendar-outline" size={14} color={COLORS.goldDark} />
+                    <CalendarBlank size={14} color={COLORS.goldDark} weight="duotone" />
                     <Text style={[styles.metaText, TYPOGRAPHY.tabular]}>
                       {day}, {date}
                     </Text>
                   </View>
                   <View style={styles.metaItem}>
-                    <Ionicons name="time-outline" size={14} color={COLORS.goldDark} />
+                    <Clock size={14} color={COLORS.goldDark} weight="duotone" />
                     <Text style={[styles.metaText, TYPOGRAPHY.tabular]}>
                       {s.startTime} - {s.endTime}
                     </Text>
                   </View>
                   <View style={styles.metaItem}>
-                    <Ionicons name="location-outline" size={14} color={COLORS.goldDark} />
+                    <MapPin size={14} color={COLORS.goldDark} weight="duotone" />
                     <Text style={[styles.metaText, TYPOGRAPHY.tabular]}>
                       Room: {s.roomNumber || 'TBA'} • Max: {s.maxMarks}
                     </Text>
@@ -187,8 +196,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.navy,
   },
   tabText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   tabTextActive: {
@@ -203,9 +212,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   listGap: {
     gap: 10,
@@ -220,22 +229,22 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   examName: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.goldDark,
     textTransform: 'uppercase',
   },
   subject: {
     marginTop: 2,
+    fontFamily: FONTS.headingBold,
     fontSize: 15,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   metaGrid: {
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     gap: 6,
   },
   metaItem: {
@@ -244,8 +253,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   metaText: {
+    fontFamily: FONTS.bodyMedium,
     fontSize: 12,
-    fontWeight: '600',
     color: COLORS.textSecondary,
   },
 });

@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Constants from 'expo-constants';
-import { Ionicons } from '@expo/vector-icons';
+import { ArrowRight, CloudArrowDown, Wrench } from 'phosphor-react-native';
 import { isApiConfigured } from '../api/apiClient';
 import { authApi } from '../api/authApi';
-import { COLORS, RADIUS, SHADOWS, SPACING } from '../theme/theme';
+import { COLORS, FONTS, RADIUS, SHADOWS, SPACING } from '../theme/theme';
+import { triggerLight } from '../utils/haptics';
 
 function compareSemver(current = '1.0.0', minimum = '1.0.0') {
   const a = String(current)
@@ -23,7 +24,7 @@ function compareSemver(current = '1.0.0', minimum = '1.0.0') {
 }
 
 export function ForceUpdateModal() {
-  const [gateState, setGateState] = useState(null); // null | { mode: 'update' | 'maintenance', latestVersion }
+  const [gateState, setGateState] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -69,6 +70,7 @@ export function ForceUpdateModal() {
   const androidPackage = Constants.expoConfig?.android?.package || 'com.rmsworldschool.erp';
 
   const openStore = () => {
+    triggerLight();
     const storeUrl =
       Platform.OS === 'android'
         ? `https://play.google.com/store/apps/details?id=${androidPackage}`
@@ -81,11 +83,11 @@ export function ForceUpdateModal() {
       <View style={styles.backdrop}>
         <View style={styles.card}>
           <View style={styles.iconCircle}>
-            <Ionicons
-              name={isMaintenance ? 'construct-outline' : 'cloud-download-outline'}
-              size={30}
-              color={COLORS.navy}
-            />
+            {isMaintenance ? (
+              <Wrench size={30} color={COLORS.navy} weight="duotone" />
+            ) : (
+              <CloudArrowDown size={30} color={COLORS.navy} weight="duotone" />
+            )}
           </View>
           <Text style={styles.title}>
             {isMaintenance ? 'Scheduled Maintenance' : 'App Update Required'}
@@ -99,7 +101,7 @@ export function ForceUpdateModal() {
           {!isMaintenance && (
             <TouchableOpacity style={styles.btn} onPress={openStore} activeOpacity={0.85}>
               <Text style={styles.btnText}>Update App</Text>
-              <Ionicons name="arrow-forward" size={16} color={COLORS.navy} />
+              <ArrowRight size={16} color={COLORS.navy} weight="bold" />
             </TouchableOpacity>
           )}
         </View>
@@ -139,13 +141,14 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
   },
   title: {
+    fontFamily: FONTS.headingBold,
     fontSize: 18,
-    fontWeight: '800',
     color: COLORS.navy,
     textAlign: 'center',
     marginBottom: SPACING.sm,
   },
   body: {
+    fontFamily: FONTS.body,
     fontSize: 13,
     lineHeight: 20,
     color: COLORS.textSecondary,
@@ -163,8 +166,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   btnText: {
+    fontFamily: FONTS.headingSemi,
     fontSize: 14,
-    fontWeight: '800',
     color: COLORS.navy,
   },
 });

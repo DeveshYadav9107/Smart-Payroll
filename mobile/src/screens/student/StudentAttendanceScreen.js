@@ -12,8 +12,9 @@ import { studentApi } from '../../api/studentApi';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { LoadingView } from '../../components/LoadingView';
-import { COLORS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
+import { COLORS, FONTS, RADIUS, SPACING, TYPOGRAPHY } from '../../theme/theme';
 import { formatDayAndUtcDate } from '../../utils/formatters';
+import { triggerLight } from '../../utils/haptics';
 
 const MONTHS = [
   { label: 'All', value: '' },
@@ -125,6 +126,8 @@ export function StudentAttendanceScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      overScrollMode="never"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -140,13 +143,16 @@ export function StudentAttendanceScreen() {
           return (
             <TouchableOpacity
               key={y}
-              onPress={() => setYear(y)}
+              onPress={() => {
+                triggerLight();
+                setYear(y);
+              }}
               style={[styles.yearPill, active ? styles.yearPillActive : null]}
             >
               <Text
                 style={[
                   styles.yearText,
-                  TYPOGRAPHY.tabular,
+                  TYPOGRAPHY.tabularSemi,
                   active ? styles.yearTextActive : null,
                 ]}
               >
@@ -161,6 +167,7 @@ export function StudentAttendanceScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        overScrollMode="never"
         contentContainerStyle={styles.monthRow}
       >
         {MONTHS.map((m) => {
@@ -168,7 +175,10 @@ export function StudentAttendanceScreen() {
           return (
             <TouchableOpacity
               key={m.label}
-              onPress={() => setMonth(m.value)}
+              onPress={() => {
+                triggerLight();
+                setMonth(m.value);
+              }}
               style={[styles.monthPill, active ? styles.monthPillActive : null]}
             >
               <Text style={[styles.monthText, active ? styles.monthTextActive : null]}>
@@ -189,7 +199,7 @@ export function StudentAttendanceScreen() {
       <Card style={styles.summaryCard}>
         <View style={styles.summaryTopRow}>
           <Text style={styles.summaryLabel}>Attendance Percentage</Text>
-          <Text style={[styles.summaryPct, TYPOGRAPHY.tabular]}>{pct}%</Text>
+          <Text style={[styles.summaryPct, TYPOGRAPHY.tabularSemi]}>{pct}%</Text>
         </View>
         <View style={styles.progressTrack}>
           <View
@@ -212,7 +222,7 @@ export function StudentAttendanceScreen() {
             { label: 'Absent', val: summary.absent ?? 0, color: COLORS.dangerText },
           ].map((k) => (
             <View key={k.label} style={styles.kpiItem}>
-              <Text style={[styles.kpiVal, TYPOGRAPHY.tabular, { color: k.color }]}>
+              <Text style={[styles.kpiVal, TYPOGRAPHY.tabularSemi, { color: k.color }]}>
                 {k.val}
               </Text>
               <Text style={styles.kpiLbl}>{k.label}</Text>
@@ -249,7 +259,7 @@ export function StudentAttendanceScreen() {
                 </View>
 
                 <View style={{ flex: 1 }}>
-                  <Text style={[styles.dateTitle, TYPOGRAPHY.tabular, { color: theme.text }]}>
+                  <Text style={[styles.dateTitle, TYPOGRAPHY.tabularSemi, { color: theme.text }]}>
                     {date}
                   </Text>
                   <Text style={[styles.rowSub, { color: theme.text }]} numberOfLines={1}>
@@ -298,7 +308,6 @@ const styles = StyleSheet.create({
   },
   yearText: {
     fontSize: 12,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   yearTextActive: {
@@ -321,8 +330,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.gold,
   },
   monthText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 11,
-    fontWeight: '700',
     color: COLORS.textSecondary,
   },
   monthTextActive: {
@@ -337,9 +346,9 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   errorText: {
+    fontFamily: FONTS.bodySemi,
     fontSize: 12,
     color: COLORS.dangerText,
-    fontWeight: '600',
   },
   summaryCard: {
     marginBottom: SPACING.md,
@@ -350,13 +359,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   summaryLabel: {
+    fontFamily: FONTS.headingSemi,
     fontSize: 13,
-    fontWeight: '700',
     color: COLORS.navy,
   },
   summaryPct: {
     fontSize: 18,
-    fontWeight: '800',
     color: COLORS.navy,
   },
   progressTrack: {
@@ -374,7 +382,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: COLORS.divider,
+    borderTopColor: COLORS.borderHairline,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
@@ -384,12 +392,11 @@ const styles = StyleSheet.create({
   },
   kpiVal: {
     fontSize: 16,
-    fontWeight: '800',
   },
   kpiLbl: {
     marginTop: 2,
+    fontFamily: FONTS.bodyMedium,
     fontSize: 10,
-    fontWeight: '600',
     color: COLORS.textMuted,
   },
   rowsGap: {
@@ -413,17 +420,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dayText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 10,
-    fontWeight: '800',
     textTransform: 'uppercase',
     color: COLORS.navy,
   },
   dateTitle: {
     fontSize: 13,
-    fontWeight: '800',
   },
   rowSub: {
     marginTop: 1,
+    fontFamily: FONTS.body,
     fontSize: 11,
     opacity: 0.85,
   },
@@ -433,8 +440,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   statusPillText: {
+    fontFamily: FONTS.headingBold,
     fontSize: 10,
-    fontWeight: '800',
     color: COLORS.white,
   },
 });
