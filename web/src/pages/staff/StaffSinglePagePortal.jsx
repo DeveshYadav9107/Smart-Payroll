@@ -772,7 +772,7 @@ export function StaffSinglePagePortal() {
           endTime: examForm.endTime,
           roomNumber: examForm.roomNumber,
         });
-        const newId = created.data?.subjectExam?.id;
+        const newId = created.data?.subject?.id || created.data?.subjectExam?.id;
         if (newId) setSelectedExamId(newId);
         showToast('Exam subject schedule created.');
       }

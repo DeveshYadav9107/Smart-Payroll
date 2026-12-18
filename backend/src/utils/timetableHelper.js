@@ -141,12 +141,16 @@ export function enrichSlotWithOverride(slot, override) {
 }
 
 export async function findStudentsForClassSection(prismaClient, target, select) {
+  const safeSelect = select
+    ? { ...select, className: true, section: true }
+    : undefined;
+
   const candidates = await prismaClient.student.findMany({
     where: {
       isActive: true,
       OR: buildClassSectionPrismaOr([target]),
     },
-    select,
+    ...(safeSelect ? { select: safeSelect } : {}),
     orderBy: [{ rollNumber: 'asc' }, { firstName: 'asc' }],
   });
 
