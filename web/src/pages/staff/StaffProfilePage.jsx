@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Camera } from 'lucide-react';
 import { staffApi } from '../../api/staffApi.js';
 import { extractApiError } from '../../api/authApi.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 function formatMoney(v) {
   return Number(v || 0).toLocaleString(undefined, {
@@ -15,6 +17,7 @@ function toInputDate(v) {
 }
 
 export function StaffProfilePage() {
+  const { refreshProfile } = useAuth();
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({
     phone: '',
@@ -25,6 +28,7 @@ export function StaffProfilePage() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -76,6 +80,27 @@ export function StaffProfilePage() {
     }
   };
 
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    setSuccess('');
+    setUploadingPhoto(true);
+    try {
+      const res = await staffApi.uploadPhoto(file);
+      if (res.data?.profile) {
+        setProfile(res.data.profile);
+      }
+      await refreshProfile();
+      setSuccess(res.message || 'Profile photo updated.');
+    } catch (err) {
+      setError(extractApiError(err, 'Failed to upload profile photo.'));
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = '';
+    }
+  };
+
   if (loading) {
     return (
       <div className="rounded-xl border border-[#E5E9F2] bg-white p-6 text-xs text-slate-500">
@@ -91,6 +116,42 @@ export function StaffProfilePage() {
         <p className="text-xs text-slate-500">
           Update your contact details and review your employment & salary structure
         </p>
+      </div>
+
+      {/* Circular Photo Banner */}
+      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#E5E9F2] bg-white p-4 shadow-xs">
+        {profile?.photoUrl ? (
+          <img
+            src={profile.photoUrl}
+            alt={`${profile.firstName} ${profile.lastName}`}
+            className="h-16 w-16 rounded-full border-2 border-[#C5A059] object-cover"
+          />
+        ) : (
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#C5A059] bg-[#0B2545] text-base font-bold text-[#E3C68A]">
+            {(profile?.firstName || 'S').charAt(0).toUpperCase()}
+            {(profile?.lastName || '').charAt(0).toUpperCase()}
+          </div>
+        )}
+        <div>
+          <h2 className="text-sm font-bold text-[#0B2545]">
+            {profile?.firstName} {profile?.lastName}
+          </h2>
+          <p className="text-xs text-slate-500">
+            {profile?.designation || profile?.employeeRole} • {profile?.department?.name || 'Staff'} •{' '}
+            <span className="font-mono">{profile?.staffId}</span>
+          </p>
+          <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C5A059] bg-[#FAF6EC] px-3 py-1 text-xs font-semibold text-[#0B2545] hover:bg-[#F2E6CA]">
+            <Camera className="h-3.5 w-3.5 text-[#85662D]" />
+            <span>{uploadingPhoto ? 'Uploading...' : 'Change Photo (max 3 MB)'}</span>
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={uploadingPhoto}
+              onChange={handlePhotoUpload}
+              className="hidden"
+            />
+          </label>
+        </div>
       </div>
 
       {error && (

@@ -415,4 +415,30 @@ export const adminApi = {
     const res = await axiosClient.delete(`/admin/happenings/${id}`);
     return res.data;
   },
+
+  // School Authorities / Heads
+  async listAuthorities() {
+    const res = await axiosClient.get('/admin/authorities');
+    return res.data;
+  },
+  async createAuthority(payload) {
+    const res = await axiosClient.post('/admin/authorities', payload);
+    return res.data;
+  },
+  async updateAuthority(id, payload) {
+    const res = await axiosClient.put(`/admin/authorities/${id}`, payload);
+    return res.data;
+  },
+  async uploadAuthorityPhoto(id, file) {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const res = await axiosClient.post(`/admin/authorities/${id}/photo`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+  async deleteAuthority(id) {
+    const res = await axiosClient.delete(`/admin/authorities/${id}`);
+    return res.data;
+  },
 };

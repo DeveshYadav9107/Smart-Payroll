@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
+import { Camera, Pencil, Plus, Power, Search, Trash2 } from 'lucide-react';
 import { adminApi } from '../../api/adminApi.js';
 import { employeeApi } from '../../api/employeeApi.js';
 import { extractApiError } from '../../api/authApi.js';
@@ -78,6 +78,8 @@ export function EmployeesPage() {
   const [form, setForm] = useState(() => createEmptyEmployeeForm());
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [photoFile, setPhotoFile] = useState(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -149,12 +151,14 @@ export function EmployeesPage() {
   const openAddModal = () => {
     setEditingEmployee(null);
     setForm(createEmptyEmployeeForm(departments[0]?.id || ''));
+    setPhotoFile(null);
     setFormError('');
     setModalOpen(true);
   };
 
   const openEditModal = async (emp) => {
     setFormError('');
+    setPhotoFile(null);
     setEditingEmployee(emp);
     setForm({
       firstName: emp.firstName || '',
@@ -222,11 +226,21 @@ export function EmployeesPage() {
 
       if (editingEmployee) {
         await employeeApi.updateEmployee(editingEmployee.id, payload);
+        if (photoFile) {
+          await employeeApi.uploadEmployeePhoto(editingEmployee.id, photoFile);
+        }
         setNotice('Employee updated successfully.');
       } else {
         const plainPassword = form.password;
         const res = await employeeApi.createEmployee({ ...payload, password: plainPassword });
         const created = res.data?.employee;
+        if (created && photoFile) {
+          try {
+            await employeeApi.uploadEmployeePhoto(created.id, photoFile);
+          } catch {
+            // Non-blocking photo upload
+          }
+        }
         setNotice('Employee added successfully.');
         if (created) {
           setIssuedCreds({
@@ -415,7 +429,22 @@ export function EmployeesPage() {
                       {emp.staffId}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">
-                      {emp.firstName} {emp.lastName}
+                      <div className="flex items-center gap-2.5">
+                        {emp.photoUrl ? (
+                          <img
+                            src={emp.photoUrl}
+                            alt={emp.firstName}
+                            className="h-7 w-7 shrink-0 rounded-full border border-[#DEBF81] object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FAF6EC] text-[10px] font-bold text-[#0B2545]">
+                            {(emp.firstName || 'E').charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        <span>
+                          {emp.firstName} {emp.lastName}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-slate-600">{emp.email}</td>
                     <td className="px-4 py-3 text-slate-700">
@@ -509,6 +538,68 @@ export function EmployeesPage() {
               {formError}
             </div>
           )}
+
+          {/* Profile Photo Picker / Upload */}
+          <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[#E5E9F2] bg-[#FAF6EC]/50 p-3">
+            {editingEmployee?.photoUrl ? (
+              <img
+                src={editingEmployee.photoUrl}
+                alt={editingEmployee.firstName}
+                className="h-14 w-14 rounded-full border-2 border-[#C5A059] object-cover"
+              />
+            ) : (
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C5A059] bg-[#0B2545] text-sm font-bold text-[#E3C68A]">
+                {(form.firstName || editingEmployee?.firstName || 'T').charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="flex-1 text-xs">
+              <p className="font-semibold text-[#0B2545]">
+                Teacher / Staff Profile Photo (Optional)
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Displayed on Student &ldquo;My Teachers&rdquo; directory (PNG/JPEG/WEBP, max 3 MB)
+              </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#C5A059] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0B2545] hover:bg-[#FAF6EC]">
+                  <Camera className="h-3.5 w-3.5 text-[#85662D]" />
+                  <span>{photoFile ? photoFile.name : 'Choose Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+                    className="hidden"
+                  />
+                </label>
+                {editingEmployee && photoFile && (
+                  <button
+                    type="button"
+                    disabled={uploadingPhoto}
+                    onClick={async () => {
+                      setUploadingPhoto(true);
+                      setFormError('');
+                      try {
+                        const res = await employeeApi.uploadEmployeePhoto(
+                          editingEmployee.id,
+                          photoFile
+                        );
+                        setEditingEmployee(res.data?.employee || editingEmployee);
+                        setPhotoFile(null);
+                        setNotice('Employee photo updated.');
+                        await loadEmployees(page);
+                      } catch (err) {
+                        setFormError(extractApiError(err, 'Failed to upload photo.'));
+                      } finally {
+                        setUploadingPhoto(false);
+                      }
+                    }}
+                    className="rounded-lg bg-[#0B2545] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#123663] disabled:opacity-50"
+                  >
+                    {uploadingPhoto ? 'Uploading...' : 'Upload Now'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
 
           {/* Section 1: Basic Info */}
           <div>

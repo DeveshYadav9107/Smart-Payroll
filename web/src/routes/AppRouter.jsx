@@ -21,6 +21,7 @@ import {
   Newspaper,
   Umbrella,
   User,
+  UserCheck,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -47,6 +48,7 @@ import { AdminTransportPage } from '../pages/admin/AdminTransportPage.jsx';
 import { AdminScholarshipsPage } from '../pages/admin/AdminScholarshipsPage.jsx';
 import { TeacherSubjectsPage } from '../pages/admin/TeacherSubjectsPage.jsx';
 import { AdminHappeningsPage } from '../pages/admin/AdminHappeningsPage.jsx';
+import { AdminAuthoritiesPage } from '../pages/admin/AdminAuthoritiesPage.jsx';
 import { StaffDashboard } from '../pages/staff/StaffDashboard.jsx';
 import { StaffProfilePage } from '../pages/staff/StaffProfilePage.jsx';
 import { StaffAttendancePage } from '../pages/staff/StaffAttendancePage.jsx';
@@ -56,7 +58,7 @@ import { StaffDocumentsPage } from '../pages/staff/StaffDocumentsPage.jsx';
 import { StaffSupportPage } from '../pages/staff/StaffSupportPage.jsx';
 import { StaffMarksPage } from '../pages/staff/StaffMarksPage.jsx';
 import { StaffAnnouncementsPage } from '../pages/staff/StaffAnnouncementsPage.jsx';
-import { StudentDashboard } from '../pages/student/StudentDashboard.jsx';
+import { StudentHomePage } from '../pages/student/StudentHomePage.jsx';
 import { StudentProfilePage } from '../pages/student/StudentProfilePage.jsx';
 import { StudentAttendancePage } from '../pages/student/StudentAttendancePage.jsx';
 import { StudentFeesPage } from '../pages/student/StudentFeesPage.jsx';
@@ -88,6 +90,7 @@ const adminNavItems = [
   { to: '/admin/transport', label: 'Transport', icon: Bus },
   { to: '/admin/scholarships', label: 'Scholarships', icon: Award },
   { to: '/admin/happenings', label: 'Happenings', icon: Newspaper },
+  { to: '/admin/authorities', label: 'School Authorities', icon: UserCheck },
   { to: '/admin/payment-gateway', label: 'Payment Gateway', icon: CreditCard },
   { to: '/admin/support', label: 'Help & Support', icon: HelpCircle },
   { to: '/admin/downloads', label: 'Downloads', icon: Download },
@@ -141,6 +144,7 @@ export function AppRouter() {
           <Route path="transport" element={<AdminTransportPage />} />
           <Route path="scholarships" element={<AdminScholarshipsPage />} />
           <Route path="happenings" element={<AdminHappeningsPage />} />
+          <Route path="authorities" element={<AdminAuthoritiesPage />} />
           <Route path="payment-gateway" element={<AdminPaymentGatewayPage />} />
           <Route path="support" element={<AdminSupportPage />} />
           <Route path="downloads" element={<AdminDownloadsPage />} />
@@ -171,7 +175,7 @@ export function AppRouter() {
       {/* Student Portal (Strict STUDENT RBAC, Dual Mobile/Desktop Responsive Shell) */}
       <Route element={<ProtectedRoute allowedRole="STUDENT" />}>
         <Route path="/student" element={<StudentPortalLayout />}>
-          <Route index element={<StudentDashboard />} />
+          <Route index element={<StudentHomePage />} />
           <Route path="happenings" element={<StudentHappeningsPage />} />
           <Route path="profile" element={<StudentProfilePage />} />
           <Route path="attendance" element={<StudentAttendancePage />} />

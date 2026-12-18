@@ -13,6 +13,14 @@ export const staffApi = {
     const res = await axiosClient.put('/staff/profile', payload);
     return res.data;
   },
+  async uploadPhoto(file) {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const res = await axiosClient.post('/staff/profile/photo', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
 
   // Attendance & Corrections
   async getTodayAttendance() {

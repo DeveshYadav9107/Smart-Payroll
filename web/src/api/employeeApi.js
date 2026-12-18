@@ -25,4 +25,12 @@ export const employeeApi = {
     const res = await axiosClient.delete(`/employees/${id}`);
     return res.data;
   },
+  async uploadEmployeePhoto(id, file) {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const res = await axiosClient.post(`/employees/${id}/photo`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
 };

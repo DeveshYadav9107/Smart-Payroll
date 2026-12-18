@@ -142,4 +142,10 @@ export const studentApi = {
     const res = await axiosClient.get('/happenings');
     return res.data;
   },
+
+  // Know Your Authorities & My Subject Teachers
+  async getDirectory() {
+    const res = await axiosClient.get('/student/directory');
+    return res.data;
+  },
 };
