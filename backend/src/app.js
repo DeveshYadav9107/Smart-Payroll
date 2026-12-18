@@ -19,13 +19,20 @@ import { sharedHappeningsRouter } from './modules/happenings/happening.routes.js
 
 const app = express();
 
+// Trust Render / reverse-proxy headers (X-Forwarded-For, X-Forwarded-Proto) for rate limiting & secure cookies
+app.set('trust proxy', 1);
+
 // Security & HTTP hardening
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 app.use(hpp());
 
 const allowedOrigins = (process.env.CLIENT_ORIGIN || '')
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(
@@ -34,7 +41,8 @@ app.use(
       if (!origin) {
         return callback(null, true);
       }
-      if (allowedOrigins.includes(origin)) {
+      const normalizedOrigin = origin.trim().replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }
       return callback(new Error('CORS origin not allowed'));
@@ -42,6 +50,15 @@ app.use(
     credentials: true,
   })
 );
+
+// Root probe for default platform health checks
+app.get('/', (_req, res) => {
+  return res.status(200).json({
+    success: true,
+    message: 'RMS World School ERP API is running',
+    health: '/api/v1/health',
+  });
+});
 
 app.use('/api/v1', generalApiLimiter);
 app.use(express.json({ limit: '1mb' }));

@@ -8,7 +8,7 @@ const resolvedBaseUrl = rawBaseUrl
   ? rawBaseUrl.endsWith('/api/v1')
     ? rawBaseUrl
     : `${rawBaseUrl}/api/v1`
-  : undefined;
+  : '/api/v1';
 
 let inMemoryAccessToken = null;
 let refreshPromise = null;

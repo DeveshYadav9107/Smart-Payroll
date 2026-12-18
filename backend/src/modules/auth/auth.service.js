@@ -748,3 +748,40 @@ export async function changeAuthenticatedPassword({
 
   return { passwordChanged: true };
 }
+
+export async function registerDeviceToken({ userId, role, fcmToken, platform }) {
+  const deviceToken = await prisma.deviceToken.upsert({
+    where: { fcmToken },
+    update: {
+      userId,
+      userRole: role,
+      platform,
+    },
+    create: {
+      userId,
+      userRole: role,
+      fcmToken,
+      platform,
+    },
+    select: {
+      id: true,
+      fcmToken: true,
+      platform: true,
+      updatedAt: true,
+    },
+  });
+
+  return deviceToken;
+}
+
+export async function removeDeviceToken({ userId, role, fcmToken }) {
+  const deleted = await prisma.deviceToken.deleteMany({
+    where: {
+      fcmToken,
+      userId,
+      userRole: role,
+    },
+  });
+
+  return { removed: deleted.count > 0 };
+}

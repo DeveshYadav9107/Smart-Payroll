@@ -113,3 +113,22 @@ export const refreshBodySchema = z
   })
   .optional()
   .default({});
+
+export const registerDeviceTokenSchema = z.object({
+  fcmToken: z
+    .string({ required_error: 'Device token is required' })
+    .trim()
+    .min(10, 'Device token is too short')
+    .max(512, 'Device token must not exceed 512 characters'),
+  platform: z.enum(['android', 'ios'], {
+    errorMap: () => ({ message: 'Platform must be android or ios' }),
+  }),
+});
+
+export const deleteDeviceTokenSchema = z.object({
+  fcmToken: z
+    .string({ required_error: 'Device token is required' })
+    .trim()
+    .min(1, 'Device token is required')
+    .max(512),
+});

@@ -4,15 +4,19 @@ import { authStrictLimiter } from '../../middlewares/rateLimit.middleware.js';
 import { validate } from '../../middlewares/validate.middleware.js';
 import {
   changePasswordController,
+  deleteDeviceTokenController,
   disabledEndpointController,
   logoutController,
   meController,
   refreshController,
+  registerDeviceTokenController,
   unifiedLoginController,
 } from './auth.controller.js';
 import {
   changePasswordSchema,
+  deleteDeviceTokenSchema,
   refreshBodySchema,
+  registerDeviceTokenSchema,
   unifiedLoginSchema,
 } from './auth.schema.js';
 
@@ -53,6 +57,20 @@ router.post(
   authenticate,
   validate(changePasswordSchema),
   changePasswordController
+);
+
+router.post(
+  '/device-token',
+  authenticate,
+  validate(registerDeviceTokenSchema),
+  registerDeviceTokenController
+);
+
+router.delete(
+  '/device-token',
+  authenticate,
+  validate(deleteDeviceTokenSchema),
+  deleteDeviceTokenController
 );
 
 export default router;

@@ -14,7 +14,9 @@ import {
   loginStudent,
   loginUnified,
   logoutSession,
+  registerDeviceToken,
   registerStaff,
+  removeDeviceToken,
   resetPassword,
   rotateRefreshToken,
   verifyStaffOtp,
@@ -190,6 +192,33 @@ export const changePasswordController = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     statusCode: 200,
     message: 'Password changed successfully. Other active sessions were signed out.',
+    data: result,
+  });
+});
+
+export const registerDeviceTokenController = asyncHandler(async (req, res) => {
+  const deviceToken = await registerDeviceToken({
+    userId: req.user.id,
+    role: req.user.role,
+    fcmToken: req.body.fcmToken,
+    platform: req.body.platform,
+  });
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Device token registered.',
+    data: { deviceToken },
+  });
+});
+
+export const deleteDeviceTokenController = asyncHandler(async (req, res) => {
+  const result = await removeDeviceToken({
+    userId: req.user.id,
+    role: req.user.role,
+    fcmToken: req.body.fcmToken,
+  });
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Device token removed.',
     data: result,
   });
 });

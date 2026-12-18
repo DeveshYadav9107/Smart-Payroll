@@ -19,7 +19,7 @@ async function startServer() {
     process.exit(1);
   }
 
-  const server = app.listen(port, () => {
+  const server = app.listen(port, '0.0.0.0', () => {
     console.log(
       `[Server] Smart-Payroll backend listening on port ${port} (${process.env.NODE_ENV})`
     );

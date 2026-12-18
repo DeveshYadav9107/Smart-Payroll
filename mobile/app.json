@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "RMS World School",
+    "slug": "rms-world-school",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/rms-logo.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/rms-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF9F6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rmsworldschool.erp"
+    },
+    "android": {
+      "package": "com.rmsworldschool.erp",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/rms-logo.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/rms-logo.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-web-browser",
+      "expo-font",
+      "expo-splash-screen"
+    ]
+  }
+}
