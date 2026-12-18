@@ -1,61 +1,83 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
-import { StatusBadge } from '../components/StatusBadge';
-import { useAuth } from '../context/AuthContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AdminApprovalsScreen } from '../screens/admin/AdminApprovalsScreen';
+import { AdminFeedScreen } from '../screens/admin/AdminFeedScreen';
+import { AdminMoreScreen } from '../screens/admin/AdminMoreScreen';
+import { AdminOverviewScreen } from '../screens/admin/AdminOverviewScreen';
+import { AdminSupportScreen } from '../screens/admin/AdminSupportScreen';
+import { AdminTodayAttendanceScreen } from '../screens/admin/AdminTodayAttendanceScreen';
+import { AccountComplianceScreen } from '../screens/common/AccountComplianceScreen';
 import { ChangePasswordScreen } from '../screens/common/ChangePasswordScreen';
 import { HolidaysScreen } from '../screens/common/HolidaysScreen';
-import { COLORS, SPACING } from '../theme/theme';
+import { COLORS } from '../theme/theme';
 
+const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
-function AdminPlaceholderHome({ navigation }) {
-  const { user, logout } = useAuth();
+function AdminBottomTabs() {
+  const insets = useSafeAreaInsets();
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Card accentColor={COLORS.navy}>
-        <View style={styles.topRow}>
-          <View style={styles.iconCircle}>
-            <Ionicons name="shield-outline" size={26} color={COLORS.goldLight} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <StatusBadge label="ADMIN PORTAL" tone="navy" />
-            <Text style={styles.name}>{user?.name || 'Administrator'}</Text>
-            <Text style={styles.meta}>{user?.email || user?.userId || 'Admin'}</Text>
-          </View>
-        </View>
-
-        <Text style={styles.desc}>
-          You are securely signed in as School Administrator. Mobile Admin approvals,
-          payroll controls, and verification tools will arrive in Phase 5B.
-        </Text>
-
-        <View style={styles.actions}>
-          <Button
-            title="Holidays"
-            icon="sunny-outline"
-            variant="outline"
-            onPress={() => navigation.navigate('AdminHolidays')}
-          />
-          <Button
-            title="Change Password"
-            icon="key-outline"
-            variant="outline"
-            onPress={() => navigation.navigate('AdminChangePassword')}
-          />
-          <Button
-            title="Sign Out"
-            icon="log-out-outline"
-            variant="navy"
-            onPress={logout}
-          />
-        </View>
-      </Card>
-    </ScrollView>
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerStyle: { backgroundColor: COLORS.navy },
+        headerTintColor: COLORS.white,
+        headerTitleStyle: { fontWeight: '700', fontSize: 16 },
+        tabBarStyle: {
+          backgroundColor: COLORS.surface,
+          borderTopColor: COLORS.border,
+          borderTopWidth: 1,
+          height: 58 + Math.max(insets.bottom, 6),
+          paddingBottom: Math.max(insets.bottom, 8),
+          paddingTop: 6,
+        },
+        tabBarActiveTintColor: COLORS.navy,
+        tabBarInactiveTintColor: COLORS.textMuted,
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '700',
+        },
+        tabBarIcon: ({ focused, color, size }) => {
+          const iconMap = {
+            AdminOverviewTab: focused ? 'stats-chart' : 'stats-chart-outline',
+            AdminApprovalsTab: focused ? 'checkmark-done-circle' : 'checkmark-done-circle-outline',
+            AdminFeedTab: focused ? 'megaphone' : 'megaphone-outline',
+            AdminMoreTab: focused ? 'menu' : 'menu-outline',
+          };
+          return (
+            <Ionicons
+              name={iconMap[route.name] || 'ellipse-outline'}
+              size={size || 21}
+              color={focused ? COLORS.goldDark : color}
+            />
+          );
+        },
+      })}
+    >
+      <Tab.Screen
+        name="AdminOverviewTab"
+        component={AdminOverviewScreen}
+        options={{ title: 'Overview', headerTitle: 'RMS Admin Overview' }}
+      />
+      <Tab.Screen
+        name="AdminApprovalsTab"
+        component={AdminApprovalsScreen}
+        options={{ title: 'Approvals', headerTitle: 'Admin Approvals' }}
+      />
+      <Tab.Screen
+        name="AdminFeedTab"
+        component={AdminFeedScreen}
+        options={{ title: 'Feed', headerTitle: 'Broadcasts & Happenings' }}
+      />
+      <Tab.Screen
+        name="AdminMoreTab"
+        component={AdminMoreScreen}
+        options={{ title: 'More', headerTitle: 'Admin Menu' }}
+      />
+    </Tab.Navigator>
   );
 }
 
@@ -66,12 +88,23 @@ export function AdminTabs() {
         headerStyle: { backgroundColor: COLORS.navy },
         headerTintColor: COLORS.white,
         headerTitleStyle: { fontWeight: '700', fontSize: 16 },
+        headerBackTitleVisible: false,
       }}
     >
       <Stack.Screen
-        name="AdminPlaceholderHome"
-        component={AdminPlaceholderHome}
-        options={{ title: 'RMS Admin Portal' }}
+        name="AdminBottomTabs"
+        component={AdminBottomTabs}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AdminSupport"
+        component={AdminSupportScreen}
+        options={{ title: 'Support Tickets' }}
+      />
+      <Stack.Screen
+        name="AdminTodayAttendance"
+        component={AdminTodayAttendanceScreen}
+        options={{ title: "Today's Staff Attendance" }}
       />
       <Stack.Screen
         name="AdminHolidays"
@@ -83,53 +116,11 @@ export function AdminTabs() {
         component={ChangePasswordScreen}
         options={{ title: 'Change Password' }}
       />
+      <Stack.Screen
+        name="AdminCompliance"
+        component={AccountComplianceScreen}
+        options={{ title: 'Privacy & Account' }}
+      />
     </Stack.Navigator>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: COLORS.canvas,
-  },
-  content: {
-    padding: SPACING.lg,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  iconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: COLORS.navy,
-    borderWidth: 2,
-    borderColor: COLORS.gold,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  name: {
-    marginTop: 4,
-    fontSize: 17,
-    fontWeight: '800',
-    color: COLORS.navy,
-  },
-  meta: {
-    marginTop: 2,
-    fontSize: 12,
-    color: COLORS.textMuted,
-    fontWeight: '600',
-  },
-  desc: {
-    marginTop: SPACING.lg,
-    fontSize: 13,
-    lineHeight: 20,
-    color: COLORS.textSecondary,
-  },
-  actions: {
-    marginTop: SPACING.lg,
-    gap: 10,
-  },
-});
